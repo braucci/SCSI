@@ -1560,6 +1560,21 @@ window.CORSO_CATALOG = {
       ]
     },
     {
+      "id": "doc-101",
+      "section": "esercizi",
+      "area": "esercizi",
+      "title": "Il volo orizzontale rettilineo uniforme — esercizi svolti",
+      "code": "ESR · VORU",
+      "meta": "16 esercizi svolti · 39 pp · Meccanica del volo & Prestazioni",
+      "description": "Raccolta autoconsistente sul <em>volo orizzontale rettilineo uniforme</em>, preceduta da richiami teorici con dimostrazione e da sei <em>algoritmi risolutivi</em> (A–F), uno per tipologia di problema. La teoria muove dall'equilibrio <em>L = W</em>, <em>T = D</em> e dalla polare parabolica <em>C<sub>D</sub> = C<sub>D0</sub> + K·C<sub>L</sub>²</em> per ricavare l'<em>efficienza massima</em> (<em>E<sub>max</sub> = 1/(2√(K·C<sub>D0</sub>))</em>), le due radici dell'assetto a efficienza assegnata, la <em>spinta necessaria</em> <em>T<sub>n</sub> = W/E</em> con le componenti parassita e indotta, la <em>potenza necessaria</em> e l'assetto di minima potenza (<em>√3·C<sub>L</sub>*</em>, <em>0,866·E<sub>max</sub></em>, <em>0,760·V*</em>), l'effetto della quota (<em>V<sub>z</sub> = V<sub>0</sub>/√σ</em>, omotetia delle curve di potenza) e il confronto con spinta e potenza disponibili per <em>V<sub>min</sub></em> e <em>V<sub>max</sub></em>. Sedici esercizi risolti passo per passo — diagrammi di spinte e potenze a varie quote, polare da una condizione di volo nota, assetto di minima potenza da polare tabellata, velocità minima e massima di un motoelica, polare punteggiata con le incidenze — con ogni passo che rimanda al punto dell'algoritmo applicato; chiude un formulario di consultazione rapida.",
+      "links": [
+        {
+          "label": "Apri",
+          "url": "appunti/voru_esercizi.pdf"
+        }
+      ]
+    },
+    {
       "id": "cfd-portale",
       "section": "cfd",
       "area": "cfd",
