@@ -1570,7 +1570,7 @@ window.CORSO_CATALOG = {
       "links": [
         {
           "label": "Apri",
-          "url": "appunti/voru_esercizi.pdf"
+          "url": "pdf/voru_esercizi.pdf"
         }
       ]
     },
