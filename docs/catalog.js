@@ -1575,6 +1575,21 @@ window.CORSO_CATALOG = {
       ]
     },
     {
+      "id": "doc-102",
+      "section": "esercizi",
+      "area": "esercizi",
+      "title": "Il volo in discesa, il volo librato e la picchiata verticale — esercizi svolti",
+      "code": "ESR · DISCESA",
+      "meta": "10 esercizi svolti · 42 pp · Meccanica del volo & Prestazioni",
+      "description": "Raccolta autoconsistente sul <em>volo in discesa</em> con il motore, sul <em>volo librato</em> e sulla <em>picchiata</em>, preceduta da richiami teorici con doppia dimostrazione — algebrica e, nei riquadri «Con le derivate», con il calcolo differenziale — e da sei <em>algoritmi risolutivi</em> (A–F), uno per tipologia di problema. La teoria muove dall'equilibrio lungo la traiettoria inclinata (<em>L = W cos γ</em>, <em>D = T + W sin γ</em>) e dal triangolo delle velocità per ricavare la pendenza in discesa, la velocità allo stesso assetto (<em>V = V<sub>0</sub>√cos γ</em>) e il <em>bilancio delle potenze</em> (<em>V<sub>v</sub> = (Π<sub>n</sub> − Π<sub>d</sub>)/W</em>); nel volo librato, l'angolo di planata (<em>tan γ = 1/E</em>) e la distanza percorsa (<em>x = E·Δz</em>), l'angolo minimo come tangente dall'origine alla polare — anche tabellata, con la parabola per tre punti —, la planata a efficienza assegnata con le sue due radici, l'assetto di minima velocità di discesa (<em>√3·C<sub>L</sub>*</em>, <em>0,866·E<sub>max</sub></em>), l'<em>odografa</em> con l'omotetia per pesi e quote diversi e il vento come spostamento dell'origine; infine la picchiata a spinta nulla e la <em>velocità limite</em> in picchiata verticale (<em>V<sub>lim</sub> = √(2W/(ρSC<sub>D0</sub>))</em>), con il suo raggiungimento solo asintotico. Dieci esercizi risolti passo per passo — discesa a potenza dimezzata e con pendenza assegnata, polare e odografa da un volo di collaudo con vento contrario, planata con polare tabellata, velocità limite e geometria dell'ala, picchiata con aerofreni, picchiata letta sugli strumenti, planata fino a un aeroporto, odografe di un aliante sovraccarico e con aerofreni — con ogni passo che rimanda al punto dell'algoritmo applicato; chiude un formulario di consultazione rapida. Nomenclatura anglosassone, unità SI, valori verificati con script Python indipendente.",
+      "links": [
+        {
+          "label": "Apri",
+          "url": "pdf/volo_discesa.pdf"
+        }
+      ]
+    },
+    {
       "id": "cfd-portale",
       "section": "cfd",
       "area": "cfd",
