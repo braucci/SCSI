@@ -1037,6 +1037,31 @@ window.CORSO_CATALOG = {
       "featured": true
     },
     {
+      "id": "doc-104",
+      "section": "supporto",
+      "area": "laboratorio",
+      "title": "Aliante AP-60 «ITIS Majorana» — dalla stampante 3D al volo",
+      "code": "LAB · AP-60",
+      "meta": "Progetto di laboratorio · Stampa 3D · Kit v1.1 · 4 piatti · procedura in 29 passi",
+      "description": "Il laboratorio di stampa 3D applicato a un velivolo vero, anche se piccolo: un aliante da <em>volo libero</em> di 591 mm di apertura, lanciato a mano, con ala a <strong>centine e longherone</strong> interamente stampata in PLA sulla Prusa i3 MK3S del laboratorio. Il sito del progetto raccoglie tutto ciò che serve per realizzarlo in classe: i <strong>G-code pronti</strong> dei quattro piatti di stampa (0,20 mm, PLA, PrusaSlicer 2.7.2) — tre per l'aliante, 6 h 16 min e 57 g di filamento, più una <em>dima di coda</em> facoltativa che tiene stabilizzatore e deriva centrati e a squadra mentre la colla fa presa —, i progetti 3MF, gli STL dei singoli pezzi, il modello parametrico OpenSCAD e la relazione di progetto completa. <br><br><strong>Il progetto.</strong> Ogni scelta è motivata con un calcolo, come in un avanprogetto. L'ala, divisa in tre tronchi da 200 mm uniti da baionette che danno ai tronchi esterni un <em>diedro poliedrico di 12°</em>, ha profilo piano-convesso <em>PC-8</em> (dorso <em>y<sub>d</sub> = 2·y<sub>t</sub></em> del NACA 00xx, ventre piano): con il ventre piano ogni elemento — centine ogni 50 mm, semicentine, longherone a doppio T, bordi — è una parete verticale, e ogni tronco esce dalla stampante intero e senza supporti. Il profilo sottile è scelto per i bassi numeri di Reynolds del modello (<em>Re</em> ≈ 27 000–36 000), dove a parità di condizioni rende più del doppio di un NACA 4412. I dati di progetto: <em>S</em> = 5,50 dm², <em>AR</em> = 6,45, corda media aerodinamica 92,4 mm, <em>W</em> ≈ 79 g, carico alare 14,4 g/dm², volo a 5,4 m/s con <em>C<sub>L</sub></em> = 0,8. La stabilità è verificata senza timoni: punto neutro al 47% della corda media aerodinamica, baricentro al 40%, margine statico 0,07; il diedro rende stabile il modo a spirale (<em>C<sub>lβ</sub>C<sub>nr</sub> − C<sub>nβ</sub>C<sub>lr</sub></em> &gt; 0). La trave di coda tubolare a parete singola da 0,5 mm porta la zavorra da 36 a 16,5 g, e il longherone, al carico ultimo di un lancio energico (7,28 N), lavora a 16,6 MPa contro i 40–50 MPa del PLA stampato: una lezione concreta sui <em>momenti d'inerzia del second'ordine</em> e sull'effetto di scala. <br><br><strong>La procedura.</strong> Ventinove passi in otto fasi — stampa, prove a secco, ala, fusoliera, impennaggi nella dima, rivestimento in carta velina, zavorra e baricentro, collaudo e centraggio in volo — ciascuno con i <em>controlli</em> da fare prima che il cianoacrilato faccia presa e, dove serve, la dimostrazione: l'estremità alare a 200·sin 12° = 41,6 mm dalla tavola, la zavorra dall'equilibrio dei momenti, lo spessore da 0,6 mm sotto il bordo d'attacco che vale 0,34° di calettamento. Gli studenti spuntano i passi completati e l'avanzamento resta salvato nel browser. Completano il sito il <em>video di montaggio</em> animato in 3D, diviso in capitoli e richiamabile da ogni passo, l'animazione a scorrimento che scompone il modello nei diciotto pezzi stampati e le anteprime dei piatti ricostruite dai cordoni del G-code. Calcoli di progetto svolti in Python; G-code verificati confrontando i cordoni estrusi con la geometria dei pezzi. Masse, velocità ed efficienza sono valori di progetto, da confrontare con il collaudo in volo.",
+      "links": [
+        {
+          "label": "Apri il sito del progetto",
+          "url": "https://braucci.github.io/aliante-ap60/"
+        },
+        {
+          "label": "La procedura passo passo",
+          "url": "https://braucci.github.io/aliante-ap60/#procedura"
+        },
+        {
+          "label": "G-code e file di stampa",
+          "url": "https://braucci.github.io/aliante-ap60/#file"
+        }
+      ],
+      "featured": true,
+      "byline": "Progetto di laboratorio di Costruzioni Aeronautiche — kit di stampa 3D per Original Prusa i3 MK3S, con dima di coda, video di montaggio e procedura in 29 passi"
+    },
+    {
       "id": "doc-056",
       "section": "supporto",
       "area": "aerodinamica",
