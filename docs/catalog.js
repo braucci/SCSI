@@ -789,6 +789,22 @@ window.CORSO_CATALOG = {
       "featured": true
     },
     {
+      "id": "doc-105",
+      "section": "supporto",
+      "area": "propulsione",
+      "title": "L'elica aeronautica — geometria, funzionamento, prestazioni e accoppiamento con il velivolo",
+      "code": "MON · ELICHE",
+      "meta": "Monografia didattica · 57 pp · Propulsione · IV anno · UdA 3–4",
+      "description": "Monografia del <em>quarto anno</em> che accompagna le <em>UdA 3 e 4</em> — «Le eliche» e «Accoppiamento elica–velivolo» — e porta l'elica dal principio fisico fino alla leva del passo in cabina. Si apre guardando l'elica da lontano, per ciò che <em>fa all'aria</em>: la <strong>teoria impulsiva</strong> del disco attuatore, con Bernoulli scritto a monte e a valle, il <em>teorema di Froude</em> (l'aria è accelerata per metà prima del disco e per metà dopo), la trazione <em>T = 2ρA(V + v<sub>i</sub>)v<sub>i</sub></em> e il rendimento ideale <em>η<sub>i</sub> = 1/(1 + v<sub>i</sub>/V)</em> — da cui la regola che governa ogni propulsore: conviene accelerare poco una grande massa d'aria. Segue la <strong>geometria</strong>: calettamento geometrico e aerodinamico, passo <em>H = 2πr·tan β</em>, svergolamento dell'elica a passo uniforme, sezione di riferimento a 0,75 <em>R</em>, avanzo e regresso, con la distinzione — sempre insidiosa — fra passo <em>uniforme/vario</em> e passo <em>fisso/variabile</em>. Il cuore è la <strong>teoria dell'elemento di pala</strong>: triangolo delle velocità, incidenza <em>α = β − φ</em>, rapporto di funzionamento <em>J = V/(nD)</em>, trazione e coppia elementari, rendimento dell'elemento <em>tan φ / tan(φ + ε)</em> dimostrato per intero e limite sonico all'estremità, che spiega perché le eliche grandi debbano girare piano. Le <strong>formule di Renard</strong> sono ricavate per similitudine e scritte nella forma internazionale (<em>C<sub>T</sub></em>, <em>C<sub>Q</sub></em>, <em>C<sub>P</sub></em>), con la tabella di conversione verso la forma italiana delle tracce d'esame (<em>γ</em>, <em>τ</em>, <em>χ</em>) e le curve caratteristiche di un'elica didattica usata in tutti gli esercizi. Un capitolo è dedicato ai <strong>sei stadi di funzionamento</strong> dell'elica a passo fisso — punto fisso, propulsiva, trazione nulla, frenante, coppia nulla, mulinello — letti sulla sezione di pala in una figura a sei pannelli in cui portanza (sempre perpendicolare alla velocità effettiva), resistenza e risultante sono tenute distinte: le due condizioni di confine <em>dL/dD = tan φ</em> e <em>dL/dD = −1/tan φ</em>, il bilancio delle potenze stadio per stadio («chi dà energia a chi») e i numeri dei sei stadi calcolati per l'elica didattica. Si passa poi all'<strong>elica a passo variabile e a giri costanti</strong>: inviluppo dei rendimenti, regolatore centrifugo nelle tre condizioni <em>on speed</em>, <em>overspeed</em> e <em>underspeed</em>, comandi in cabina con l'ordine delle manovre fra manetta e passo, messa in bandiera e passo reversibile. Il <strong>gruppo motopropulsore</strong> segue la potenza dall'albero all'aria — riduttore, <em>Π<sub>d</sub> = η<sub>p</sub>η<sub>r</sub>Π<sub>a</sub></em>, potenza in quota, consumo specifico — fino all'accoppiamento fra motore ed elica a passo fisso, che spiega i «giri statici» della prova motore. La <strong>mutua influenza elica–velivolo</strong> tratta coppia di reazione, flusso elicoidale, fattore P ed effetto giroscopico (<em>M = IωΩ</em>, con il verso ricavato dal prodotto vettoriale), mostrando perché su un monomotore con elica destrorsa in decollo i quattro effetti spingano tutti il muso a sinistra. Chiudono costruzione e manutenzione: sollecitazioni sulla pala e forza centrifuga, materiali, numero di pale, bilanciamento statico e dinamico, protezione dal ghiaccio. <em>Dodici esercizi svolti</em> passo passo, ciascuno agganciato a uno dei sei <em>algoritmi risolutivi</em> (A–F) che precedono ogni tipologia di problema, più <em>otto esercizi proposti</em> con risultati, domande di verifica e formulario. Notazione internazionale e unità SI; tutti i valori numerici verificati con script Python indipendente. Per altri esercizi si veda <em>ESR · ELICHE</em>; per le teorie aerodinamiche avanzate dell'elica, <em>MON · PROP</em>.",
+      "links": [
+        {
+          "label": "Apri la monografia",
+          "url": "pdf/eliche_aeronautiche.pdf"
+        }
+      ],
+      "featured": true
+    },
+    {
       "id": "doc-042",
       "section": "supporto",
       "area": "meccanica",
