@@ -1,0 +1,2667 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cavità di Ghia — banco di validazione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fff;--ink:#000;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:16px/1.35 "Pixelify Sans","Trebuchet MS",Verdana,sans-serif;overflow-x:clip;scrollbar-width:thin;scrollbar-color:var(--ink) var(--paper)}
+.n,input[type=number],.vt{font-family:VT323,"Courier New",monospace;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:var(--ink)}
+:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--paper);border:2px solid var(--ink)}::-webkit-scrollbar-thumb{background:var(--ink)}
+.stripes{background:repeating-linear-gradient(to bottom,var(--ink) 0 2px,var(--paper) 2px 4px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.tbar{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px;border-bottom:2px solid var(--ink)}
+.tbar .ttl{display:flex;align-items:center;gap:8px;background:var(--paper);padding:2px 10px 2px 4px;border:2px solid var(--ink)}
+.tbar .ttl b{font-weight:600;letter-spacing:1px;font-size:17px;white-space:nowrap}
+.tbar canvas{width:32px;height:32px;image-rendering:pixelated}
+.tbar .sp{flex:1}
+.tbar .auth{background:var(--paper);border:2px solid var(--ink);padding:2px 10px;white-space:nowrap}
+.mbar{display:flex;flex-wrap:wrap;align-items:stretch;border-bottom:2px solid var(--ink);position:relative;z-index:20;background:var(--paper)}
+.menu{position:relative}
+.menu>button{background:var(--paper);border:0;padding:0 14px;min-height:38px;cursor:pointer}
+.menu>button[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.mlist{position:absolute;left:0;top:100%;min-width:300px;max-width:calc(100vw - 12px);background:var(--paper);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:none;padding:2px 0;z-index:30}
+.mlist.open{display:block}
+.mlist button{display:flex;width:100%;align-items:center;gap:8px;background:none;border:0;padding:6px 12px 6px 6px;min-height:36px;text-align:left;cursor:pointer}
+.mlist button .ck{width:16px;text-align:center}
+.mlist button .sc{margin-left:auto;font-family:VT323,monospace;font-size:19px;padding-left:16px}
+.mlist button:hover,.mlist button:focus-visible{background:var(--ink);color:var(--paper);outline:0}
+.mlist button:disabled{text-decoration:line-through;cursor:default}
+@media (min-width:700px){.mlist button span:nth-child(2){white-space:nowrap}}
+.mlist hr{border:0;border-top:2px solid var(--ink);margin:2px 0}
+.mstatus{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 8px}
+.mstatus span{display:inline-flex;align-items:center;gap:4px;font-family:VT323,monospace;font-size:20px;white-space:nowrap}
+.mstatus i{font-style:normal;background:var(--ink);color:var(--paper);font-family:"Pixelify Sans",sans-serif;font-size:13px;padding:0 5px;line-height:18px}
+.mstatus .act{display:none;align-items:center;gap:6px;background:var(--ink);color:var(--paper);padding:1px 8px;font-size:14px}
+.mstatus .act.on{display:inline-flex}
+.mstatus .act::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--paper);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+</style>
+<header class="tbar stripes">
+  <div class="ttl"><canvas id="icon" width="16" height="16" aria-hidden="true"></canvas><b>CAVITÀ · BANCO DI VALIDAZIONE GHIA 1982</b></div>
+  <div class="sp"></div>
+  <div class="auth">Biagio Raucci</div>
+</header>
+<nav class="mbar" id="mbar">
+  <div class="menu"><button aria-expanded="false" aria-haspopup="true" data-m="file">File</button><div class="mlist" id="m-file"></div></div>
+  <div class="menu"><button aria-expanded="false" aria-haspopup="true" data-m="sim">Simulazione</button><div class="mlist" id="m-sim"></div></div>
+  <div class="menu"><button aria-expanded="false" aria-haspopup="true" data-m="casi">Casi</button><div class="mlist" id="m-casi"></div></div>
+  <div class="menu"><button aria-expanded="false" aria-haspopup="true" data-m="vista">Vista</button><div class="mlist" id="m-vista"></div></div>
+  <div class="menu"><button aria-expanded="false" aria-haspopup="true" data-m="aiuto">Aiuto</button><div class="mlist" id="m-aiuto"></div></div>
+  <div class="mstatus">
+    <span class="act" id="act">CALCOLO</span><span class="act" id="rec">REC</span>
+    <span><i>Re</i><b id="s-re">—</b></span>
+    <span><i>GRIGLIA</i><b id="s-n">—</b></span>
+    <span><i>IT</i><b id="s-it">0</b></span>
+    <span><i>RES</i><b id="s-res">—</b></span>
+  </div>
+</nav>
+
+<style>
+.app{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;padding:16px 18px 30px;align-items:start}
+.side{display:grid;gap:16px}
+.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.win{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.win>.tt{display:flex;align-items:center;gap:8px;height:28px;padding:0 6px;border-bottom:2px solid var(--ink);overflow:hidden}
+.win>.tt b{background:var(--paper);padding:0 8px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.win>.tt .r{margin-left:auto;background:var(--paper);padding:0 6px;font-family:VT323,monospace;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.win>.bd{padding:10px}
+.row{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.row:last-child{margin-bottom:0}
+.row>label:first-child,.lab{flex:0 0 104px;font-size:15px}
+.row .val{font-family:VT323,monospace;font-size:20px;min-width:64px;text-align:right}
+.btn{background:var(--paper);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);min-height:36px;padding:4px 12px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.def{border:4px double var(--ink)}
+.btn small{font-family:VT323,monospace;font-size:16px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+select{appearance:none;-webkit-appearance:none;background:var(--paper) linear-gradient(45deg,transparent 50%,var(--ink) 50%) calc(100% - 13px) 50%/6px 6px no-repeat;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);border-radius:0;min-height:36px;padding:4px 30px 4px 8px;flex:1;width:100%}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 16px) 55%,calc(100% - 10px) 55%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+input[type=number]{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);border-radius:0;min-height:36px;padding:2px 6px;font-size:20px;width:100%;background:var(--paper)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;flex:1;height:36px;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-10px;background:var(--paper);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);border-radius:0}
+input[type=range]::-moz-range-thumb{width:10px;height:18px;background:var(--paper);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);border-radius:0}
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:2px solid var(--ink);margin:0;background:var(--paper);display:inline-grid;place-content:center;flex:none;cursor:pointer}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked::after{content:"";width:10px;height:10px;background:var(--ink)}
+input[type=radio]:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;font-size:15px}
+.walls{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.walls label{display:grid;gap:2px;font-size:13px}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gauge{border:2px solid var(--ink);padding:4px 6px 2px;text-align:center}
+.gauge .v{font-family:VT323,monospace;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.gauge .u{border-top:2px dashed var(--ink);margin-top:4px;padding-top:1px;font-size:13px}
+.log{margin-top:10px;border:2px solid var(--ink);padding:4px 6px;font-family:VT323,monospace;font-size:17px;line-height:1.15;min-height:64px;max-height:110px;overflow:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 6px 0;border-bottom:2px solid var(--ink)}
+.tabs button{background:var(--paper);border:2px solid var(--ink);border-bottom:0;min-height:32px;padding:2px 10px;cursor:pointer;margin-bottom:-2px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.cv{display:block;width:100%;touch-action:pan-y}
+#cv-c{cursor:crosshair}
+.btn:disabled{border-style:dashed;box-shadow:none;cursor:default}
+.btn:disabled:active{transform:none}
+.w-campo{align-self:stretch;display:flex;flex-direction:column}
+.stack{display:grid;gap:16px;align-content:start}
+.pbar{padding:8px 10px;border-top:2px solid var(--ink)}
+.pctl{display:flex;flex-wrap:wrap;gap:8px}
+.btn.sm{padding:2px 10px;font-size:15px}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.prd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.prd .vt{font-size:19px;margin-right:auto}
+#leg-tr,#leg-pt,#leg-gh{display:none}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding:8px 10px;border-top:2px solid var(--ink);font-size:14px;margin-top:auto}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg svg{flex:none}
+.full{grid-column:1/-1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--ink);padding:3px 6px;text-align:right;font-family:VT323,monospace;font-size:18px;font-weight:400;vertical-align:top;white-space:nowrap}
+th{font-family:"Pixelify Sans",sans-serif;font-size:14px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td:first-child,th:first-child{text-align:left;font-family:"Pixelify Sans",sans-serif;font-size:14px}
+td .g{display:block;border-top:1px dashed var(--ink)}
+tr.bad td{text-decoration:line-through}
+.note{font-size:14px;margin:8px 0 0}
+.tip{position:fixed;z-index:60;background:var(--paper);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:2px 8px;font-family:VT323,monospace;font-size:18px;line-height:1.1;pointer-events:none;display:none;white-space:pre}
+.dlg{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.dlg.open{display:flex}
+.dlg::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,var(--ink) 0 1px,transparent 1px 4px);opacity:1}
+.dlg>.win{position:relative;max-width:760px;width:100%;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.dlg .bd{overflow:auto}
+.dlg .foot{display:flex;justify-content:flex-end;gap:10px;padding:10px;border-top:2px solid var(--ink)}
+.dlg p,.dlg li{font-size:15px;margin:0 0 8px}
+.dlg h3{font-size:16px;margin:12px 0 6px;font-weight:600}
+.eq{font-family:VT323,monospace;font-size:20px;border:2px solid var(--ink);padding:4px 8px;margin:4px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:1180px){.work{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);padding:12px}.side{order:2}.tbar .ttl b{font-size:14px}.tbar .auth{display:none}.mstatus{margin-left:0;width:100%;border-top:2px solid var(--ink)}}
+@media (max-width:420px){.tbar .ttl b{font-size:12px;letter-spacing:0}}
+</style>
+<main class="app">
+  <aside class="side">
+    <section class="win">
+      <div class="tt stripes"><b>Caso</b><span class="r" id="case-tag">Ghia</span></div>
+      <div class="bd">
+        <div class="row"><label for="preset">Preimpostato</label><select id="preset"></select></div>
+        <div class="row"><label for="re-r">Reynolds</label><input type="range" id="re-r" min="0" max="4.301" step="0.001"><input type="number" id="re-n" min="1" max="20000" step="1" style="flex:0 0 92px"></div>
+        <div class="row"><label for="grid">Griglia</label><select id="grid"><option value="32">33²</option><option value="64">65²</option><option value="128">129²</option><option value="256">257²</option></select></div>
+        <div class="row"><label for="ar">Rapporto H/L</label><select id="ar"><option value="0.5">0.5 (bassa)</option><option value="1">1 (quadrata)</option><option value="1.5">1.5</option><option value="2">2 (profonda)</option></select></div>
+        <div class="row"><label for="lid">Coperchio</label><select id="lid"><option value="uniform">uniforme (Ghia)</option><option value="reg">regolarizzato 16x²(1−x)²</option></select></div>
+        <div class="lab" style="margin:4px 0 6px">Velocità tangenziali di parete</div>
+        <div class="walls">
+          <label>U superiore<input type="number" id="w-ut" step="0.1" min="-2" max="2"></label>
+          <label>U inferiore<input type="number" id="w-ub" step="0.1" min="-2" max="2"></label>
+          <label>V sinistra<input type="number" id="w-vl" step="0.1" min="-2" max="2"></label>
+          <label>V destra<input type="number" id="w-vr" step="0.1" min="-2" max="2"></label>
+        </div>
+        <label class="chk" style="margin-top:8px"><input type="checkbox" id="cont">Continuazione dalla soluzione attuale</label>
+      </div>
+    </section>
+    <section class="win">
+      <div class="tt stripes"><b>Solutore</b><span class="r" id="mode-tag">stazionario</span></div>
+      <div class="bd">
+        <div class="row" role="radiogroup" aria-label="Modalità"><span class="lab">Modalità</span>
+          <label class="chk"><input type="radio" name="mode" value="steady" checked>stazionaria</label>
+          <label class="chk"><input type="radio" name="mode" value="time">tempo</label></div>
+        <div id="steady-ctl">
+          <div class="row"><label for="dt-r">Δτ</label><input type="range" id="dt-r" min="-2.5" max="0" step="0.01"><span class="val" id="dt-v">—</span></div>
+          <label class="chk" style="margin:-6px 0 6px"><input type="checkbox" id="autodt">Δτ automatico e adattivo</label>
+          <div class="row"><label for="al-r">α parete</label><input type="range" id="al-r" min="0.05" max="1" step="0.05"><span class="val" id="al-v">—</span></div>
+          <label class="chk" style="margin:-4px 0 6px"><input type="checkbox" id="seq">Sequenza di griglie (N/4, N/2, N)</label>
+        </div>
+        <div id="time-ctl" hidden>
+          <div class="row"><label for="dtt">Δt</label><input type="number" id="dtt" step="0.0005" min="0.0002" max="0.2"></div>
+          <label class="chk" style="margin:-6px 0 6px"><input type="checkbox" id="dtta">Δt automatico (CFL ≈ 2.5, BDF2)</label>
+          <div class="row"><label for="tend">t finale</label><input type="number" id="tend" step="1" min="0" max="10000"></div>
+          <label class="chk" style="margin:-6px 0 6px"><input type="checkbox" id="stopst">Ferma allo stazionario: |∂ω/∂t| &lt; tolleranza</label>
+        </div>
+        <div class="row"><label for="tol">Tolleranza</label><select id="tol"><option value="1e-4">1E-4</option><option value="1e-5">1E-5</option><option value="1e-6">1E-6</option><option value="1e-7">1E-7</option><option value="1e-8">1E-8</option></select></div>
+        <label class="chk" style="margin:-4px 0 4px"><input type="checkbox" id="rec-on">Registra i fotogrammi</label>
+        <div class="row"><label for="rec-int" id="rec-lab">ogni Δt</label><input type="number" id="rec-int" step="0.05" min="0.01"></div>
+        <div class="row"><label for="bc">ω di parete</label><select id="bc"><option value="jensen">Jenson (Ghia, 2° ord.)</option><option value="thom">Thom (1° ord.)</option></select></div>
+        <div class="btns">
+          <button class="btn def" id="b-run">Avvia<small>SPAZIO</small></button>
+          <button class="btn" id="b-step">Passo<small>S</small></button>
+          <button class="btn" id="b-reset">Azzera<small>R</small></button>
+          <button class="btn" id="b-study">Studio griglia<small>G</small></button>
+        </div>
+      </div>
+    </section>
+    <section class="win">
+      <div class="tt stripes"><b>Stato</b><span class="r" id="st-tag">pronto</span></div>
+      <div class="bd">
+        <div class="gauges">
+          <div class="gauge"><div class="v" id="g-it">0</div><div class="u">iterazioni</div></div>
+          <div class="gauge"><div class="v" id="g-res">—</div><div class="u">residuo ω (RMS)</div></div>
+          <div class="gauge"><div class="v" id="g-dt">—</div><div class="u" id="g-dt-u">Δτ</div></div>
+          <div class="gauge"><div class="v" id="g-cpu">0.0</div><div class="u">tempo di calcolo s</div></div>
+        </div>
+        <div class="log" id="log" aria-live="polite"></div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="work">
+    <section class="win w-campo">
+      <div class="tt stripes"><b id="t-campo">Campo ψ · ω</b><span class="r" id="r-campo">—</span></div>
+      <div class="tabs" role="toolbar" aria-label="Campo">
+        <button data-v="psi" aria-pressed="true">ψ</button><button data-v="om" aria-pressed="false">ω</button>
+        <button data-v="bg" aria-pressed="false">sfondo ω</button><button data-v="vec" aria-pressed="false">vettori</button>
+        <button data-v="ctr" aria-pressed="true">centri</button><button data-v="parts" aria-pressed="false">particelle</button>
+        <button data-v="traj" aria-pressed="true">traiettoria</button><button data-v="gfield" aria-pressed="true">Ghia</button>
+      </div>
+      <canvas class="cv" id="cv-campo" aria-label="Campo della cavità"></canvas>
+      <div class="pbar" id="pbar">
+        <div class="pctl">
+          <button class="btn sm" id="p-first" aria-label="Primo fotogramma">|◀</button>
+          <button class="btn sm" id="p-prev" aria-label="Fotogramma precedente">◀ 1</button>
+          <button class="btn sm def" id="p-play">▶ Riproduci</button>
+          <button class="btn sm" id="p-next" aria-label="Fotogramma successivo">1 ▶</button>
+          <button class="btn sm" id="p-last" aria-label="Ultimo fotogramma">▶|</button>
+          <button class="btn sm" id="p-live" aria-pressed="true">Dal vivo</button>
+          <button class="btn sm" id="p-rec" aria-pressed="false">● Video…</button>
+        </div>
+        <div class="row" style="margin:6px 0 0"><input type="range" id="p-slider" min="0" max="0" value="0" aria-label="Fotogramma da mostrare"></div>
+        <div class="prd"><span class="vt" id="p-read">dal vivo</span>
+          <label class="chk"><span>velocità</span><select id="p-rate" style="width:auto;flex:none"><option value="0.25">0.25 t/s</option><option value="0.5">0.5 t/s</option><option value="1">1 t/s</option><option value="2">2 t/s</option><option value="5">5 t/s</option><option value="10">10 t/s</option><option value="20">20 t/s</option></select></label>
+          <label class="chk"><input type="checkbox" id="p-loop">ciclo</label></div>
+      </div>
+      <div class="leg" id="leg-campo">
+        <span><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="#000" stroke-width="2"/></svg>ψ &lt; 0, rotazione oraria</span>
+        <span><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="#000" stroke-width="2" stroke-dasharray="5 3"/></svg>ψ &gt; 0, antioraria</span>
+        <span><svg width="14" height="14"><path d="M2 7h10M7 2v10" stroke="#000" stroke-width="2"/></svg>centro orario</span>
+        <span><svg width="14" height="14"><circle cx="7" cy="7" r="4" fill="#fff" stroke="#000" stroke-width="2"/></svg>centro antiorario</span>
+        <span id="leg-tr"><svg width="30" height="8"><line x1="0" y1="4" x2="30" y2="4" stroke="#000" stroke-width="2" stroke-dasharray="1 3"/></svg>traiettoria del centro</span>
+        <span id="leg-pt"><svg width="26" height="10"><rect x="2" y="3" width="4" height="4" fill="#000"/><path d="M18 1v8M14 5h8" stroke="#000" stroke-width="2"/></svg>particelle dalla metà superiore / inferiore</span>
+        <span id="leg-gh"><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="none" stroke="#000" stroke-width="2"/></svg>centro di Ghia (Tab. V) · profili di mezzeria u(y), v(x) con i punti di Ghia, scala 0.3 L per U</span>
+        <span class="vt" id="leg-lev" style="font-size:17px">livelli: Tab. III di Ghia</span>
+      </div>
+    </section>
+    <div class="stack">
+      <section class="win"><div class="tt stripes"><b>u(y) a x = 0.5 · Tab. I</b><span class="r" id="r-u">—</span></div><canvas class="cv" id="cv-u"></canvas></section>
+      <section class="win"><div class="tt stripes"><b id="t-v">v(x) a y = 0.5 · Tab. II</b><span class="r" id="r-v">—</span></div><canvas class="cv" id="cv-v"></canvas></section>
+      <section class="win"><div class="tt stripes"><b>−ω = ω<sub>G</sub> sul coperchio · Tab. IV</b><span class="r" id="r-w">—</span></div><canvas class="cv" id="cv-w"></canvas></section>
+    </div>
+    <section class="win full"><div class="tt stripes"><b>Evoluzione verso lo stazionario</b><span class="r" id="r-c">—</span></div><canvas class="cv" id="cv-c" aria-label="Evoluzione temporale: trascina per scegliere il fotogramma"></canvas></section>
+    <section class="win full"><div class="tt stripes"><b>Vortici · Tab. V</b><span class="r" id="r-vt">—</span></div><div class="bd scroll" id="vort"></div></section>
+    <section class="win full"><div class="tt stripes"><b>Scarti dalle tabelle di Ghia</b><span class="r" id="r-sc">—</span></div><div class="bd" id="scarti"></div></section>
+    <section class="win full"><div class="tt stripes"><b>Studio di convergenza di griglia</b><span class="r" id="r-st">Richardson · GCI</span></div><div class="bd" id="study"></div></section>
+  </div>
+</main>
+
+<div class="tip" id="tip"></div>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+  <section class="win"><div class="tt stripes"><b id="dlg-t">—</b></div><div class="bd" id="dlg-b"></div><div class="foot" id="dlg-f"></div></section>
+</div>
+
+<script type="text/plain" id="wsrc">/* ===================================================================
+   Solutore psi-omega per la cavità con parete mobile (lid-driven cavity)
+   - omega = dv/dx - du/dy  (convenzione standard, antioraria positiva)
+   - lap(psi) = -omega,  u = dpsi/dy, v = -dpsi/dx
+   - trasporto: d(omega)/dt + (u omega)_x + (v omega)_y = (1/Re) lap(omega)
+   Discretizzazione centrata al 2° ordine (forma conservativa, come Ghia).
+   Iterazione in pseudo-tempo, fattorizzazione approssimata in forma delta:
+     (I + dt Ax)(I + dt Ay) dW = -dt R(W^n)
+   con Ax, Ay = upwind del 1° ordine + diffusione (diagonale dominante):
+   a convergenza R = 0 -> soluzione centrata del 2° ordine (correzione
+   differita alla Khosla-Rubin). Poisson per psi: multigrid V-cycle,
+   Gauss-Seidel rosso-nero, full weighting, prolungamento bilineare.
+   Pareti: psi = 0; vorticità di parete di Jenson (2° ordine, = Ghia eq. 3.4-3.5)
+   oppure di Thom (1° ordine), con sottorilassamento alpha.
+   =================================================================== */
+function createSolver(p) {
+  const Nx = p.Nx, Ny = p.Ny, nx = Nx + 1, ny = Ny + 1, n = nx * ny;
+  const h = 1 / Nx, ih2 = 1 / (h * h), i2h = 0.5 / h;
+  const S = {
+    Nx, Ny, nx, ny, h,
+    Re: p.Re, nu: 1 / p.Re,
+    Ut: p.Ut ?? 1, Ub: p.Ub ?? 0, Vl: p.Vl ?? 0, Vr: p.Vr ?? 0,
+    lid: p.lid || 'uniform', wallBC: p.wallBC || 'jensen',
+    dt: p.dt ?? 0.5, alpha: p.alpha ?? 0.5, mgCycles: p.mgCycles ?? 1,
+    cfl: p.cfl ?? 10, dmax: p.dmax ?? 4, local: p.local ?? true,
+    psi: new Float64Array(n), om: new Float64Array(n),
+    u: new Float64Array(n), v: new Float64Array(n),
+    R: new Float64Array(n), dw: new Float64Array(n), DT: new Float64Array(n),
+    it: 0, t: 0, resW: 1, resP: 1, dPsi: 1, hist: []
+  };
+  const { psi, om, u, v, R, dw, DT } = S;
+  const maxn = Math.max(nx, ny);
+  const ta = new Float64Array(maxn), tb = new Float64Array(maxn),
+        tc = new Float64Array(maxn), td = new Float64Array(maxn), tx = new Float64Array(maxn);
+
+  /* velocità tangenziali di parete */
+  const uTop = new Float64Array(nx), uBot = new Float64Array(nx),
+        vLeft = new Float64Array(ny), vRight = new Float64Array(ny);
+  S.setWalls = function () {
+    for (let i = 0; i < nx; i++) {
+      const x = i * h;
+      const f = S.lid === 'reg' ? 16 * x * x * (1 - x) * (1 - x) : 1;
+      uTop[i] = (i === 0 || i === Nx) ? 0 : S.Ut * f;
+      uBot[i] = (i === 0 || i === Nx) ? 0 : S.Ub;
+    }
+    for (let j = 0; j < ny; j++) {
+      vLeft[j] = (j === 0 || j === Ny) ? 0 : S.Vl;
+      vRight[j] = (j === 0 || j === Ny) ? 0 : S.Vr;
+    }
+  };
+  S.setWalls();
+  S.uTop = uTop;
+
+  /* ---------------- multigrid per lap(psi) = f ---------------- */
+  const levels = [];
+  (function build() {
+    let mx = Nx, my = Ny, hh = h;
+    while (true) {
+      const L = { mx, my, h: hh, n: (mx + 1) * (my + 1) };
+      L.x = (levels.length === 0) ? null : new Float64Array(L.n);
+      L.f = new Float64Array(L.n);
+      L.r = new Float64Array(L.n);
+      levels.push(L);
+      if (mx % 2 || my % 2 || Math.min(mx, my) < 4) break;
+      mx /= 2; my /= 2; hh *= 2;
+    }
+  })();
+  S.levels = levels.length;
+
+  function smooth(L, x, f, sweeps) {
+    const mx = L.mx, my = L.my, w = mx + 1, h2 = L.h * L.h;
+    for (let s = 0; s < sweeps; s++) {
+      for (let c = 0; c < 2; c++) {
+        for (let j = 1; j < my; j++) {
+          let i0 = 1 + ((j + c + 1) & 1);
+          let k = j * w + i0;
+          for (let i = i0; i < mx; i += 2, k += 2)
+            x[k] = 0.25 * (x[k - 1] + x[k + 1] + x[k - w] + x[k + w] - h2 * f[k]);
+        }
+      }
+    }
+  }
+  function residual(L, x, f, r) {
+    const mx = L.mx, my = L.my, w = mx + 1, q = 1 / (L.h * L.h);
+    let s = 0;
+    for (let j = 1; j < my; j++) {
+      let k = j * w + 1;
+      for (let i = 1; i < mx; i++, k++) {
+        const rr = f[k] - (x[k - 1] + x[k + 1] + x[k - w] + x[k + w] - 4 * x[k]) * q;
+        r[k] = rr; s += rr * rr;
+      }
+    }
+    return Math.sqrt(s / ((mx - 1) * (my - 1)));
+  }
+  function restrict(F, C) {          // full weighting di F.r su C.f
+    const wf = F.mx + 1, wc = C.mx + 1, r = F.r, f = C.f;
+    for (let J = 1; J < C.my; J++) {
+      for (let I = 1; I < C.mx; I++) {
+        const k = 2 * J * wf + 2 * I;
+        f[J * wc + I] = 0.25 * r[k] + 0.125 * (r[k - 1] + r[k + 1] + r[k - wf] + r[k + wf])
+          + 0.0625 * (r[k - wf - 1] + r[k - wf + 1] + r[k + wf - 1] + r[k + wf + 1]);
+      }
+    }
+  }
+  function prolongAdd(C, F, xf) {     // bilineare: xf += P xc
+    const wf = F.mx + 1, wc = C.mx + 1, xc = C.x;
+    for (let j = 1; j < F.my; j++) {
+      const J = j >> 1, oj = j & 1;
+      for (let i = 1; i < F.mx; i++) {
+        const I = i >> 1, oi = i & 1, k = J * wc + I;
+        let e;
+        if (!oi && !oj) e = xc[k];
+        else if (oi && !oj) e = 0.5 * (xc[k] + xc[k + 1]);
+        else if (!oi && oj) e = 0.5 * (xc[k] + xc[k + wc]);
+        else e = 0.25 * (xc[k] + xc[k + 1] + xc[k + wc] + xc[k + wc + 1]);
+        xf[j * wf + i] += e;
+      }
+    }
+  }
+  function vcycle(l, x) {
+    const L = levels[l];
+    if (l === levels.length - 1) { smooth(L, x, L.f, 60); return; }
+    smooth(L, x, L.f, 2);
+    residual(L, x, L.f, L.r);
+    const C = levels[l + 1];
+    restrict(L, C);
+    C.x.fill(0);
+    vcycle(l + 1, C.x);
+    prolongAdd(C, L, x);
+    smooth(L, x, L.f, 2);
+  }
+  /* risolve lap(psi) = -omega con ncyc V-cycle o fino a tol */
+  S.poisson = function (ncyc, tol) {
+    const L = levels[0], f = L.f;
+    for (let k = 0; k < n; k++) f[k] = -om[k];
+    let r = 0;
+    for (let c = 0; c < ncyc; c++) {
+      vcycle(0, psi);
+      if (tol) { r = residual(L, psi, f, L.r); if (r < tol) break; }
+    }
+    return r;
+  };
+
+  /* ---------------- velocità e vorticità di parete ---------------- */
+  S.velocity = function () {
+    for (let j = 1; j < Ny; j++) {
+      let k = j * nx + 1;
+      for (let i = 1; i < Nx; i++, k++) {
+        u[k] = (psi[k + nx] - psi[k - nx]) * i2h;
+        v[k] = -(psi[k + 1] - psi[k - 1]) * i2h;
+      }
+    }
+    for (let i = 0; i < nx; i++) {
+      u[Ny * nx + i] = uTop[i]; v[Ny * nx + i] = 0;
+      u[i] = uBot[i]; v[i] = 0;
+    }
+    for (let j = 1; j < Ny; j++) {
+      u[j * nx] = 0; v[j * nx] = vLeft[j];
+      u[j * nx + Nx] = 0; v[j * nx + Nx] = vRight[j];
+    }
+  };
+  S.wallVorticity = function (a) {
+    const jen = S.wallBC === 'jensen';
+    const q = ih2, ih = 1 / h;
+    // parete superiore (j = Ny): psi_y = uTop
+    for (let i = 1; i < Nx; i++) {
+      const k = Ny * nx + i, p1 = psi[k - nx], p2 = psi[k - 2 * nx];
+      const w = jen ? -(8 * p1 - p2) * 0.5 * q - 3 * uTop[i] * ih : -2 * p1 * q - 2 * uTop[i] * ih;
+      om[k] = a * w + (1 - a) * om[k];
+    }
+    // parete inferiore (j = 0): psi_y = uBot
+    for (let i = 1; i < Nx; i++) {
+      const k = i, p1 = psi[k + nx], p2 = psi[k + 2 * nx];
+      const w = jen ? -(8 * p1 - p2) * 0.5 * q + 3 * uBot[i] * ih : -2 * p1 * q + 2 * uBot[i] * ih;
+      om[k] = a * w + (1 - a) * om[k];
+    }
+    // parete sinistra (i = 0): psi_x = -vLeft
+    for (let j = 1; j < Ny; j++) {
+      const k = j * nx, p1 = psi[k + 1], p2 = psi[k + 2];
+      const w = jen ? -(8 * p1 - p2) * 0.5 * q - 3 * vLeft[j] * ih : -2 * p1 * q - 2 * vLeft[j] * ih;
+      om[k] = a * w + (1 - a) * om[k];
+    }
+    // parete destra (i = Nx): psi_x = -vRight
+    for (let j = 1; j < Ny; j++) {
+      const k = j * nx + Nx, p1 = psi[k - 1], p2 = psi[k - 2];
+      const w = jen ? -(8 * p1 - p2) * 0.5 * q + 3 * vRight[j] * ih : -2 * p1 * q + 2 * vRight[j] * ih;
+      om[k] = a * w + (1 - a) * om[k];
+    }
+    // spigoli: solo per la visualizzazione (non entrano nello schema a 5 punti)
+    om[0] = 0.5 * (om[1] + om[nx]);
+    om[Nx] = 0.5 * (om[Nx - 1] + om[nx + Nx]);
+    om[Ny * nx] = 0.5 * (om[Ny * nx + 1] + om[(Ny - 1) * nx]);
+    om[Ny * nx + Nx] = 0.5 * (om[Ny * nx + Nx - 1] + om[(Ny - 1) * nx + Nx]);
+  };
+
+  /* ---------------- residuo stazionario dell'eq. del trasporto ---------------- */
+  S.resid = function () {
+    const nu = S.nu;
+    let s = 0;
+    for (let j = 1; j < Ny; j++) {
+      let k = j * nx + 1;
+      for (let i = 1; i < Nx; i++, k++) {
+        const conv = (u[k + 1] * om[k + 1] - u[k - 1] * om[k - 1]
+                    + v[k + nx] * om[k + nx] - v[k - nx] * om[k - nx]) * i2h;
+        const diff = nu * (om[k + 1] + om[k - 1] + om[k + nx] + om[k - nx] - 4 * om[k]) * ih2;
+        const r = conv - diff;
+        R[k] = r; s += r * r;
+      }
+    }
+    return Math.sqrt(s / ((Nx - 1) * (Ny - 1)));
+  };
+
+  /* ---------------- passo di fattorizzazione approssimata ---------------- */
+  function setDT(dt, local) {
+    if (!local) { DT.fill(dt); return; }
+    const dtd = S.dmax * h * h / S.nu, c = S.cfl * h;
+    for (let k = 0; k < n; k++) {
+      const a = Math.abs(u[k]) + Math.abs(v[k]);
+      let d = a > 1e-12 ? c / a : 1e30;
+      if (d > dtd) d = dtd;
+      if (d > dt) d = dt;
+      DT[k] = d;
+    }
+  }
+  function afStep() {
+    const nu = S.nu, d = nu * ih2, ih = 1 / h;
+    // sweep in x: (I + dt Ax) z = -dt R
+    for (let j = 1; j < Ny; j++) {
+      const m = Nx - 1;
+      for (let i = 1; i < Nx; i++) {
+        const k = j * nx + i, uk = u[k], dt = DT[k];
+        const up = uk > 0 ? uk * ih : 0, um = uk < 0 ? -uk * ih : 0;
+        ta[i - 1] = -dt * (up + d); tc[i - 1] = -dt * (um + d);
+        tb[i - 1] = 1 + dt * (up + um + 2 * d); td[i - 1] = -dt * R[k];
+      }
+      thomas(m);
+      for (let i = 1; i < Nx; i++) dw[j * nx + i] = tx[i - 1];
+    }
+    // sweep in y: (I + dt Ay) dW = z
+    for (let i = 1; i < Nx; i++) {
+      const m = Ny - 1;
+      for (let j = 1; j < Ny; j++) {
+        const k = j * nx + i, vk = v[k], dt = DT[k];
+        const vp = vk > 0 ? vk * ih : 0, vm = vk < 0 ? -vk * ih : 0;
+        ta[j - 1] = -dt * (vp + d); tc[j - 1] = -dt * (vm + d);
+        tb[j - 1] = 1 + dt * (vp + vm + 2 * d); td[j - 1] = dw[k];
+      }
+      thomas(m);
+      for (let j = 1; j < Ny; j++) om[j * nx + i] += tx[j - 1];
+    }
+  }
+  function thomas(m) {
+    // ta: sotto-diagonale, tb: diagonale, tc: sopra-diagonale, td: termine noto
+    for (let i = 1; i < m; i++) {
+      const w = ta[i] / tb[i - 1];
+      tb[i] -= w * tc[i - 1]; td[i] -= w * td[i - 1];
+    }
+    tx[m - 1] = td[m - 1] / tb[m - 1];
+    for (let i = m - 2; i >= 0; i--) tx[i] = (td[i] - tc[i] * tx[i + 1]) / tb[i];
+  }
+
+  const psiOld = new Float64Array(n);
+  /* un'iterazione: mode 'steady' (pseudo-tempo) o 'time' (tempo fisico) */
+  S.step = function (mode) {
+    if (mode === 'time') return S.stepTime();
+    S.resW = S.resid();
+    setDT(S.dt, S.local);
+    afStep();
+    psiOld.set(psi);
+    S.resP = S.poisson(S.mgCycles, 0);
+    let dm = 0;
+    for (let k = 0; k < n; k++) { const dd = Math.abs(psi[k] - psiOld[k]); if (dd > dm) dm = dd; }
+    S.dPsi = dm;
+    S.velocity();
+    S.wallVorticity(S.alpha);
+    S.it++; S.t += S.dt;
+  };
+  /* ---------- passo in tempo fisico: BDF2 (o Eulero implicito) con sotto-iterazioni ----------
+     F(w) = R(w) + (a0 w + a1 w^n + a2 w^(n-1)) / dt = 0, risolta con l'operatore fattorizzato
+     (I + dt/a0 Ax)(I + dt/a0 Ay) dW = -(dt/a0) F, un V-ciclo di Poisson e la parete sottorilassata
+     a ogni sotto-iterazione: a convergenza l'accoppiamento parete-interno è implicito. */
+  const omN = new Float64Array(n), omNm1 = new Float64Array(n);
+  S.nTime = 0; S.order = p.order ?? 2; S.maxSub = p.maxSub ?? 40; S.subTol = p.subTol ?? 1e-3;
+  S.nSub = 0;
+  const psiN = new Float64Array(n);
+  S.stepTime = function () {
+    const dt = S.dt, bdf2 = S.order === 2 && S.nTime > 0;
+    const a0 = bdf2 ? 1.5 : 1, a1 = bdf2 ? -2 : -1, a2 = bdf2 ? 0.5 : 0, idt = 1 / dt;
+    if (S.nTime > 0) omNm1.set(omN);
+    omN.set(om); psiN.set(psi);
+    // sottorilassamento della parete adattato al numero di diffusione del passo
+    const D = (dt / a0) * S.nu * ih2;
+    let aw = Math.min(0.5, 0.7 / (1 + D)) * (S.alphaScale || 1);
+    let r0 = 0, rf = 0, k = 0, tries = 0;
+    DT.fill(dt / a0);
+    for (k = 0; k <= S.maxSub; k++) {
+      S.resid();
+      let s = 0;
+      for (let j = 1; j < Ny; j++) {
+        let q = j * nx + 1;
+        for (let i = 1; i < Nx; i++, q++) {
+          const f = R[q] + (a0 * om[q] + a1 * omN[q] + a2 * omNm1[q]) * idt;
+          R[q] = f; s += f * f;
+        }
+      }
+      rf = Math.sqrt(s / ((Nx - 1) * (Ny - 1)));
+      if (k === 0) r0 = rf;
+      if ((!isFinite(rf) || rf > 20 * r0) && tries < 4) {
+        // sotto-iterazioni instabili: si riparte dal livello n con parete più rilassata
+        om.set(omN); psi.set(psiN); S.velocity(); aw *= 0.4; tries++; k = -1;
+        S.alphaScale = (S.alphaScale || 1) * 0.5;
+        continue;
+      }
+      if (k === S.maxSub || rf <= S.subTol * r0 || rf < 1e-12) break;
+      afStep();
+      S.poisson(1, 0);
+      S.velocity();
+      S.wallVorticity(aw);
+    }
+    S.alphaWall = aw;
+    S.nSub = k; S.subRes = r0 > 0 ? rf / r0 : 0;
+    // velocità di variazione (RMS di dw/dt): misura della distanza dallo stazionario
+    let s = 0;
+    for (let j = 1; j < Ny; j++) { let q = j * nx + 1; for (let i = 1; i < Nx; i++, q++) { const d = (om[q] - omN[q]) * idt; s += d * d; } }
+    S.resW = Math.sqrt(s / ((Nx - 1) * (Ny - 1)));
+    S.resP = S.poissonResidual();
+    S.nTime++; S.it++; S.t += dt;
+  };
+  S.init = function () {
+    S.nTime = 0;
+    psi.fill(0); om.fill(0); S.it = 0; S.t = 0;
+    S.velocity(); S.wallVorticity(1);
+  };
+  /* inizializzazione da una soluzione su griglia di passo doppio (sequenza di griglie) */
+  S.initFrom = function (C) {
+    const wc = C.nx;
+    for (let j = 0; j <= Ny; j++) for (let i = 0; i <= Nx; i++) {
+      const I = i >> 1, J = j >> 1, oi = i & 1, oj = j & 1, kc = J * wc + I, k = j * nx + i;
+      for (const [A, B] of [[psi, C.psi], [om, C.om]]) {
+        let e;
+        if (!oi && !oj) e = B[kc];
+        else if (oi && !oj) e = 0.5 * (B[kc] + B[kc + 1]);
+        else if (!oi && oj) e = 0.5 * (B[kc] + B[kc + wc]);
+        else e = 0.25 * (B[kc] + B[kc + 1] + B[kc + wc] + B[kc + wc + 1]);
+        A[k] = e;
+      }
+    }
+    for (let i = 0; i <= Nx; i++) { psi[i] = 0; psi[Ny * nx + i] = 0; }
+    for (let j = 0; j <= Ny; j++) { psi[j * nx] = 0; psi[j * nx + Nx] = 0; }
+    S.poisson(4, 0);
+    S.velocity(); S.wallVorticity(1);
+  };
+  S.poissonResidual = function () {
+    const L = levels[0];
+    for (let k = 0; k < n; k++) L.f[k] = -om[k];
+    return residual(L, psi, L.f, L.r);
+  };
+  S.init();
+  return S;
+}
+if (typeof module !== 'undefined') module.exports = { createSolver };
+
+/* Post-processing: profili, interpolazione, vortici */
+function lagr4(xs, ys, x) {            // interpolazione cubica di Lagrange su griglia uniforme
+  const n = xs.length, h = xs[1] - xs[0];
+  let k = Math.floor((x - xs[0]) / h) - 1;
+  k = Math.max(0, Math.min(n - 4, k));
+  let s = 0;
+  for (let a = 0; a < 4; a++) {
+    let L = 1;
+    for (let b = 0; b < 4; b++) if (b !== a) L *= (x - xs[k + b]) / (xs[k + a] - xs[k + b]);
+    s += L * ys[k + a];
+  }
+  return s;
+}
+function profiles(S) {
+  const { Nx, Ny, nx, h, u, v, om } = S;
+  const ic = Nx / 2, jc = Ny / 2;
+  const Y = [], U = [], X = [], V = [], XW = [], W = [];
+  for (let j = 0; j <= Ny; j++) { Y.push(j * h); U.push(u[j * nx + ic]); }
+  for (let i = 0; i <= Nx; i++) { X.push(i * h); V.push(v[jc * nx + i]); }
+  for (let i = 1; i < Nx; i++) { XW.push(i * h); W.push(-om[Ny * nx + i]); } // segno di Ghia
+  return { Y, U, X, V, XW, W };
+}
+/* estremi locali di psi (8 vicini) con raffinamento parabolico */
+function extrema(S) {
+  const { Nx, Ny, nx, h, psi, om } = S;
+  const out = [];
+  for (let j = 1; j < Ny; j++) for (let i = 1; i < Nx; i++) {
+    const k = j * nx + i, p = psi[k];
+    if (p === 0) continue;
+    let isMax = true, isMin = true;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const q = psi[k + dj * nx + di];
+      if (q >= p) isMax = false;
+      if (q <= p) isMin = false;
+    }
+    if (!(isMax && p > 0) && !(isMin && p < 0)) continue;
+    // raffinamento: parabola in x e in y
+    const fx = [psi[k - 1], p, psi[k + 1]], fy = [psi[k - nx], p, psi[k + nx]];
+    const cx = fx[0] - 2 * p + fx[2], cy = fy[0] - 2 * p + fy[2];
+    let dx = cx !== 0 ? 0.5 * (fx[0] - fx[2]) / cx : 0, dy = cy !== 0 ? 0.5 * (fy[0] - fy[2]) / cy : 0;
+    dx = Math.max(-0.5, Math.min(0.5, dx)); dy = Math.max(-0.5, Math.min(0.5, dy));
+    const pv = p - 0.125 * ((fx[2] - fx[0]) ** 2 / (cx || 1e-300) + (fy[2] - fy[0]) ** 2 / (cy || 1e-300));
+    // vorticità bilineare nel punto raffinato
+    const xi = i + dx, yj = j + dy, i0 = Math.floor(xi), j0 = Math.floor(yj), a = xi - i0, b = yj - j0;
+    const k0 = j0 * nx + i0;
+    const w = (1 - a) * (1 - b) * om[k0] + a * (1 - b) * om[k0 + 1] + (1 - a) * b * om[k0 + nx] + a * b * om[k0 + nx + 1];
+    out.push({ i, j, psi: pv, psiNode: p, om: w, x: xi * h, y: yj * h });
+  }
+  return out;
+}
+/* zero della vorticità di parete: scansione da k0 verso k1 lungo una parete */
+function wallZero(S, wall, from, to) {
+  const { Nx, Ny, nx, h, om } = S;
+  const get = (s) => wall === 'B' ? om[s] : wall === 'T' ? om[Ny * nx + s] : wall === 'L' ? om[s * nx] : om[s * nx + Nx];
+  const step = to > from ? 1 : -1;
+  const s0 = Math.sign(get(from));
+  for (let s = from; s !== to; s += step) {
+    const a = get(s), b = get(s + step);
+    if (Math.sign(b) !== s0 && b !== 0) { const f = a / (a - b); return (s + step * f) * h; }
+  }
+  return null;
+}
+/* classificazione alla Ghia (cavità quadrata, solo coperchio mobile) */
+function ghiaVortices(S) {
+  const E = extrema(S), { Nx, Ny, h } = S, Lx = Nx * h, Ly = Ny * h;
+  const res = {};
+  const neg = E.filter(e => e.psi < 0).sort((a, b) => a.psi - b.psi);
+  if (neg.length) res.P = neg[0];
+  const pick = (cond, sgn) => {
+    const c = E.filter(e => Math.sign(e.psi) === sgn && cond(e) && e !== res.P);
+    c.sort((a, b) => Math.abs(b.psi) - Math.abs(a.psi));
+    return c[0] || null;
+  };
+  res.BL1 = pick(e => e.x < 0.5 * Lx && e.y < 0.5 * Ly, 1);
+  res.BR1 = pick(e => e.x > 0.5 * Lx && e.y < 0.5 * Ly, 1);
+  res.TL1 = pick(e => e.x < 0.5 * Lx && e.y > 0.5 * Ly, 1);
+  res.BL2 = pick(e => e.x < 0.15 && e.y < 0.15, -1);
+  res.BR2 = pick(e => e.x > Lx - 0.2 && e.y < 0.2, -1);
+  const mid = Math.round(Nx / 2), midy = Math.round(Ny / 2);
+  if (res.BL1) {
+    const xb = wallZero(S, 'B', mid, 0), yl = wallZero(S, 'L', midy, 0);
+    res.BL1.H = xb; res.BL1.V = yl;
+  }
+  if (res.BR1) {
+    const xb = wallZero(S, 'B', mid, Nx), yr = wallZero(S, 'R', midy, 0);
+    res.BR1.H = xb !== null ? Lx - xb : null; res.BR1.V = yr;
+  }
+  // vortici di secondo livello: scansione dall'interno del primo vortice verso lo spigolo
+  if (res.BL2 && res.BL1 && res.BL1.H && res.BL1.V) {
+    const xb = wallZero(S, 'B', Math.max(1, Math.floor(res.BL1.H / h) - 1), 0);
+    const yl = wallZero(S, 'L', Math.max(1, Math.floor(res.BL1.V / h) - 1), 0);
+    res.BL2.H = xb; res.BL2.V = yl;
+  }
+  if (res.BR2 && res.BR1 && res.BR1.H && res.BR1.V) {
+    const xb = wallZero(S, 'B', Math.min(Nx - 1, Math.ceil((Lx - res.BR1.H) / h) + 1), Nx);
+    const yr = wallZero(S, 'R', Math.max(1, Math.floor(res.BR1.V / h) - 1), 0);
+    res.BR2.H = xb !== null ? Lx - xb : null; res.BR2.V = yr;
+  }
+  if (res.TL1) {
+    const ya = wallZero(S, 'L', midy, Ny);           // bordo inferiore lungo la parete sinistra
+    let yb = null;
+    if (ya !== null) { const ja = Math.ceil(ya / h) + 1; yb = wallZero(S, 'L', ja, Ny); }
+    if (yb === null) yb = Ly;
+    res.TL1.V = ya !== null ? yb - ya : null;
+    // estensione orizzontale: primo zero di psi lungo x, massimo sulle righe dell'eddy
+    let hx = 0;
+    const { psi, nx } = S;
+    if (ya !== null) for (let j = Math.ceil(ya / h); j <= Math.floor(yb / h) && j < Ny; j++) {
+      for (let i = 1; i < Nx / 2; i++) {
+        const a = psi[j * nx + i], b = psi[j * nx + i + 1];
+        if (a > 0 && b <= 0) { const x = (i + a / (a - b)) * h; if (x > hx) hx = x; break; }
+        if (a <= 0) break;
+      }
+    }
+    res.TL1.H = hx || null;
+  }
+  return res;
+}
+if (typeof module !== 'undefined') module.exports = { lagr4, profiles, extrema, ghiaVortices, wallZero };
+
+/* ---------------- controllore del calcolo (Web Worker) ---------------- */
+let S = null, P = null, running = false, mode = 'steady', timer = null;
+let stages = [], stageIdx = 0, itTot = 0, lastPost = 0, hist = [];
+let best = Infinity, bestIt = 0, ckpt = null, lastDtCut = 0, study = null, state = 'idle', clock = 0;
+
+function autoDt(Re, N) { const h = 1 / N; return Math.min(12 * h, 6 * Re * h * h, 350 / Re); }
+function timeDt(N) { const h = 1 / N; return P.dtTimeAuto ? Math.min(2.5 * h, 0.05) : P.dtTime; }
+let nextSnap = 0, snapDt = 0.25, snapIt = 20, lastSnapTot = -1;
+function diag() {
+  const { psi, u, v, Nx, Ny, nx, h } = S; let mn = 0, km = -1, e = 0;
+  for (let j = 1; j < Ny; j++) { let k = j * nx + 1; for (let i = 1; i < Nx; i++, k++) { const p = psi[k]; if (p < mn) { mn = p; km = k; } e += u[k] * u[k] + v[k] * v[k]; } }
+  e *= 0.5 * h * h;
+  let xc = NaN, yc = NaN, pm = mn;
+  if (km > 0) {
+    const i = km % nx, j = (km - i) / nx, a = psi[km - 1], b = psi[km + 1], c = psi[km - nx], d = psi[km + nx];
+    const cx = a - 2 * mn + b, cy = c - 2 * mn + d;
+    let dx = cx ? 0.5 * (a - b) / cx : 0, dy = cy ? 0.5 * (c - d) / cy : 0;
+    dx = Math.max(-0.5, Math.min(0.5, dx)); dy = Math.max(-0.5, Math.min(0.5, dy));
+    pm = mn - 0.125 * ((b - a) ** 2 / (cx || 1e-300) + (d - c) ** 2 / (cy || 1e-300));
+    xc = (i + dx) * h; yc = (j + dy) * h;
+  }
+  return [itTot, S.resW, S.resP > 0 ? S.resP : S.poissonResidual(), S.t, pm, e, xc, yc];
+}
+/* fotogramma per la riproduzione; conv = true marca lo stato finale a convergenza */
+function maybeSnap(force, conv) {
+  if (!P.rec) return;
+  let due = force;
+  if (mode === 'time') { if (S.t >= nextSnap - 1e-9) due = true; }
+  else if (S.it % snapIt === 0) due = true;
+  if (!due) return;
+  const same = lastSnapTot === itTot;          // già registrato a questo passo
+  if (same && !conv) return;
+  lastSnapTot = itTot;
+  if (mode === 'time') nextSnap = (Math.floor(S.t / snapDt + 1e-6) + 1) * snapDt;
+  const psi = new Float32Array(S.psi), om = new Float32Array(S.om);
+  postMessage({ type: 'snap', t: S.t, it: S.it, itTot, Nx: S.Nx, Ny: S.Ny, h: S.h, resW: S.resW, mode, conv: !!conv, replace: same,
+    walls: { Ut: P.Ut, Ub: P.Ub, Vl: P.Vl, Vr: P.Vr, lid: P.lid, AR: P.AR }, psi, om }, [psi.buffer, om.buffer]);
+}
+function mkSolver(N) {
+  const s = createSolver({
+    Nx: N, Ny: Math.round(N * P.AR), Re: P.Re, Ut: P.Ut, Ub: P.Ub, Vl: P.Vl, Vr: P.Vr,
+    lid: P.lid, wallBC: P.bc, alpha: P.alpha, mgCycles: 1, local: false
+  });
+  s.dt = P.mode === 'time' ? timeDt(N) : (P.autoDt ? autoDt(P.Re, N) : P.dt);
+  return s;
+}
+function planStages(N) {
+  const L = [];
+  if (P.seq && P.mode !== 'time') { let n = Math.max(32, N >> 2); while (n < N) { L.push(n); n <<= 1; } }
+  L.push(N);
+  return L;
+}
+function resetCtl() { best = Infinity; bestIt = S ? S.it : 0; ckpt = null; lastDtCut = S ? S.it : 0; }
+function setup(p, keep) {
+  const prev = S;
+  P = p; mode = p.mode;
+  const sameGrid = prev && prev.Nx === p.N && prev.Ny === Math.round(p.N * p.AR);
+  if (keep && sameGrid) {
+    // continuazione: si conservano psi e omega, si aggiornano i parametri
+    S = mkSolver(p.N); S.psi.set(prev.psi); S.om.set(prev.om); S.velocity(); S.wallVorticity(1);
+    stages = [p.N]; stageIdx = 0;
+  } else {
+    stages = planStages(p.N); stageIdx = 0; S = mkSolver(stages[0]);
+  }
+  itTot = 0; hist = []; clock = 0;
+  snapDt = p.snapDt || 0.25; snapIt = p.snapIt || 20; nextSnap = 0; lastSnapTot = -1;
+  resetCtl(); state = 'ready';
+  hist.push(diag()); maybeSnap(true);
+}
+function snapshot() { ckpt = { psi: S.psi.slice(), om: S.om.slice(), it: S.it }; }
+function restore() { S.psi.set(ckpt.psi); S.om.set(ckpt.om); S.velocity(); S.wallVorticity(1); }
+
+function tolFor(N) { return N === stages[stages.length - 1] ? P.tol : Math.max(P.tol * 10, 1e-5); }
+
+function iterate(budgetMs) {
+  const tEnd = Date.now() + budgetMs;
+  while (Date.now() < tEnd) {
+    S.step(mode);
+    itTot++;
+    if (mode === 'time' || itTot % 5 === 0) hist.push(diag());
+    maybeSnap(false);
+    if (!isFinite(S.resW) || (best < Infinity && S.resW > 1e5 * Math.max(best, 1e-4))) {
+      if (mode === 'time') {
+        // divergenza nel transitorio: si riparte dalla quiete con passo dimezzato
+        S.init(); S.dt *= 0.5; itTot = 0; hist = []; nextSnap = 0; lastSnapTot = -1; resetCtl();
+        post('reset'); post('log', { msg: 'Divergenza: si riparte da t = 0 con Δt = ' + S.dt.toPrecision(3) });
+        hist.push(diag()); maybeSnap(true);
+      } else {
+        // divergenza: si torna all'ultimo punto sicuro e si dimezza il passo
+        if (ckpt) restore(); else S.init();
+        S.dt *= 0.5; resetCtl();
+        post('log', { msg: 'Divergenza: Δτ ridotto a ' + S.dt.toPrecision(3) });
+      }
+      continue;
+    }
+    if (mode === 'steady') {
+      if (S.resW < 0.5 * best) { best = S.resW; bestIt = S.it; }
+      if (S.it % 400 === 0 && S.resW < 10 * best) snapshot();
+      const win = Math.max(3000, 12 * S.Nx);
+      if (P.autoDt && S.it - bestIt > win && S.it - lastDtCut > win) {
+        S.dt *= 0.6; lastDtCut = S.it; bestIt = S.it; best = S.resW;
+        post('log', { msg: 'Ristagno del residuo: Δτ ridotto a ' + S.dt.toPrecision(3) });
+      }
+      if (S.resW < tolFor(S.Nx) && S.it > 20) return 'conv';
+      if (S.it >= P.maxIt) return 'max';
+    } else {
+      if (P.stopSteady && S.t > 0.5 && S.resW < P.tol) return 'conv';
+      if (P.tEnd > 0 && S.t >= P.tEnd - 1e-9) return 'tend';
+    }
+    if (P.stopN > 0 && itTot >= P.stopN) return 'nstep';
+  }
+  return 'run';
+}
+function loop() {
+  timer = null;
+  if (!running) return;
+  const t1 = Date.now();
+  const r = iterate(40);
+  clock += Date.now() - t1;
+  if (r === 'conv' && stageIdx < stages.length - 1) {
+    const C = S; stageIdx++;
+    S = mkSolver(stages[stageIdx]); S.initFrom(C); resetCtl();
+    const g = (s) => (s.Nx + 1) + (s.Ny !== s.Nx ? '×' + (s.Ny + 1) : '²');
+    post('log', { msg: 'Griglia ' + g(C) + ' convergente: si passa a ' + g(S) });
+    hist.push(diag()); maybeSnap(true);
+    sendFrame(true);
+  } else if (r !== 'run') {
+    running = false;
+    state = r;                                  // conv | max | tend | nstep
+    if (!study) maybeSnap(true, r === 'conv');
+    sendFrame(true);
+    if (study) studyNext();
+    else post('stopped', { why: state });
+    return;
+  }
+  if (Date.now() - lastPost > 160) sendFrame(false);
+  timer = setTimeout(loop, 0);
+}
+function post(type, o) { postMessage(Object.assign({ type }, o || {})); }
+
+function sendFrame(force) {
+  lastPost = Date.now();
+  const pr = profiles(S);
+  const ex = extrema(S);
+  const std = Math.abs(P.AR - 1) < 1e-9 && P.Ub === 0 && P.Vl === 0 && P.Vr === 0 && P.Ut > 0;
+  const gv = std ? ghiaVortices(S) : null;
+  const H = hist; hist = [];
+  const psi = new Float32Array(S.psi), om = new Float32Array(S.om);
+  postMessage({
+    type: 'frame', Nx: S.Nx, Ny: S.Ny, h: S.h, it: S.it, itTot, t: S.t, resW: S.resW,
+    resP: S.poissonResidual(), dt: S.dt, stage: stageIdx, stages, state: running ? 'run' : state,
+    clock, psi, om, pr, ex: ex.sort((a, b) => Math.abs(b.psi) - Math.abs(a.psi)).slice(0, 24),
+    gv, std, hist: H, mode
+  }, [psi.buffer, om.buffer]);
+}
+
+/* ---------------- studio di convergenza di griglia ---------------- */
+function functionals(s) {
+  const pr = profiles(s), ex = extrema(s).filter(e => e.psi < 0).sort((a, b) => a.psi - b.psi);
+  const P0 = ex[0] || { psi: NaN, om: NaN, x: NaN, y: NaN };
+  const mn = (X, Y, sgn) => {      // estremo di un profilo con raffinamento parabolico
+    let k = 1; for (let i = 1; i < Y.length - 1; i++) if (sgn * Y[i] > sgn * Y[k]) k = i;
+    const a = Y[k - 1], b = Y[k], c = Y[k + 1], d = a - 2 * b + c;
+    return d !== 0 ? b - (c - a) * (c - a) / (8 * d) : b;
+  };
+  const xw = 0.5, W = pr.W; const iw = Math.round(xw / s.h) - 1;
+  return {
+    psi: P0.psi, om: -P0.om, xc: P0.x, yc: P0.y,
+    umin: mn(pr.Y, pr.U, -1), vmax: mn(pr.X, pr.V, 1), vmin: mn(pr.X, pr.V, -1), wlid: W[iw]
+  };
+}
+function startStudy(p) {
+  const N = p.N, list = [N >> 2, N >> 1, N].filter(n => n >= 16);
+  study = { list, k: 0, res: [], p };
+  P = Object.assign({}, p, { seq: false, mode: 'steady', rec: false }); mode = 'steady';
+  stages = [list[0]]; stageIdx = 0; S = mkSolver(list[0]); itTot = 0; hist = []; clock = 0;
+  resetCtl(); running = true; post('study', { phase: 'start', list });
+  loop();
+}
+function studyNext() {
+  const f = functionals(S); f.N = S.Nx; f.it = S.it; f.conv = state === 'conv';
+  study.res.push(f);
+  post('study', { phase: 'grid', res: study.res, list: study.list });
+  study.k++;
+  if (study.k < study.list.length) {
+    const C = S; const n = study.list[study.k];
+    stages = [n]; stageIdx = 0; S = mkSolver(n); S.initFrom(C); resetCtl();
+    running = true; timer = setTimeout(loop, 0);
+  } else {
+    post('study', { phase: 'end', res: study.res, list: study.list });
+    // si ripristinano i parametri dell'utente (lo studio forza modalità stazionaria senza fotogrammi)
+    P = study.p; mode = P.mode; stages = [S.Nx]; stageIdx = 0;
+    study = null; post('stopped', { why: state });
+  }
+}
+
+onmessage = (e) => {
+  const m = e.data;
+  if (m.cmd === 'setup') { running = false; study = null; if (timer) clearTimeout(timer); setup(m.p, m.keep); sendFrame(true); }
+  else if (m.cmd === 'run') { if (!S) return; if (!running) { running = true; state = 'run'; resetCtl(); best = Infinity; loop(); } }
+  else if (m.cmd === 'pause') { running = false; state = 'pause'; if (timer) clearTimeout(timer); sendFrame(true); post('stopped', { why: 'pause' }); }
+  else if (m.cmd === 'step') { if (!S || running) return; for (let k = 0; k < (m.n || 1); k++) { S.step(mode); itTot++; hist.push(diag()); maybeSnap(false); } sendFrame(true); }
+  else if (m.cmd === 'tune') {           // parametri modificabili a calcolo in corso
+    Object.assign(P, m.p);
+    if (S) {
+      if ('alpha' in m.p) S.alpha = P.alpha;
+      if ('snapDt' in m.p) { snapDt = P.snapDt; nextSnap = (Math.floor(S.t / snapDt + 1e-6) + 1) * snapDt; }
+      if ('snapIt' in m.p) snapIt = P.snapIt;
+      if ('bc' in m.p) S.wallBC = P.bc;
+      if ('dt' in m.p || 'autoDt' in m.p || 'dtTime' in m.p || 'dtTimeAuto' in m.p) S.dt = P.mode === 'time' ? timeDt(S.Nx) : (P.autoDt ? autoDt(P.Re, S.Nx) : P.dt);
+      resetCtl();
+    }
+  }
+  else if (m.cmd === 'study') { running = false; if (timer) clearTimeout(timer); startStudy(m.p); }
+};
+</script>
+<script>/* Dati di riferimento: U. Ghia, K.N. Ghia, C.T. Shin, J. Comput. Phys. 48 (1982) 387-411.
+   Convenzione di Ghia per la vorticità: positiva in senso orario (omega_G = -omega). */
+const GHIA = {
+  Re: [100, 400, 1000, 3200, 5000, 7500, 10000],
+  grid: { 100: 129, 400: 129, 1000: 129, 3200: 129, 5000: 257, 7500: 257, 10000: 257 },
+  /* Tabella I: u lungo la verticale x = 0.5 */
+  y: [1.0000, 0.9766, 0.9688, 0.9609, 0.9531, 0.8516, 0.7344, 0.6172, 0.5000, 0.4531, 0.2813, 0.1719, 0.1016, 0.0703, 0.0625, 0.0547, 0.0000],
+  u: {
+    100: [1, 0.84123, 0.78871, 0.73722, 0.68717, 0.23151, 0.00332, -0.13641, -0.20581, -0.21090, -0.15662, -0.10150, -0.06434, -0.04775, -0.04192, -0.03717, 0],
+    400: [1, 0.75837, 0.68439, 0.61756, 0.55892, 0.29093, 0.16256, 0.02135, -0.11477, -0.17119, -0.32726, -0.24299, -0.14612, -0.10338, -0.09266, -0.08186, 0],
+    1000: [1, 0.65928, 0.57492, 0.51117, 0.46604, 0.33304, 0.18719, 0.05702, -0.06080, -0.10648, -0.27805, -0.38289, -0.29730, -0.22220, -0.20196, -0.18109, 0],
+    3200: [1, 0.53236, 0.48296, 0.46547, 0.46101, 0.34682, 0.19791, 0.07156, -0.04272, -0.86636, -0.24427, -0.34323, -0.41933, -0.37827, -0.35344, -0.32407, 0],
+    5000: [1, 0.48223, 0.46120, 0.45992, 0.46036, 0.33556, 0.20087, 0.08183, -0.03039, -0.07404, -0.22855, -0.33050, -0.40435, -0.43643, -0.42901, -0.41165, 0],
+    7500: [1, 0.47244, 0.47048, 0.47323, 0.47167, 0.34228, 0.20591, 0.08342, -0.03800, -0.07503, -0.23176, -0.32393, -0.38324, -0.43025, -0.43590, -0.43154, 0],
+    10000: [1, 0.47221, 0.47783, 0.48070, 0.47804, 0.34635, 0.20673, 0.08344, 0.03111, -0.07540, -0.23186, -0.32709, -0.38000, -0.41657, -0.42537, -0.42735, 0]
+  },
+  /* Tabella II: v lungo l'orizzontale y = 0.5 */
+  x: [1.0000, 0.9688, 0.9609, 0.9531, 0.9453, 0.9063, 0.8594, 0.8047, 0.5000, 0.2344, 0.2266, 0.1563, 0.0938, 0.0781, 0.0703, 0.0625, 0.0000],
+  v: {
+    100: [0, -0.05906, -0.07391, -0.08864, -0.10313, -0.16914, -0.22445, -0.24533, 0.05454, 0.17527, 0.17507, 0.16077, 0.12317, 0.10890, 0.10091, 0.09233, 0],
+    400: [0, -0.12146, -0.15663, -0.19254, -0.22847, -0.23827, -0.44993, -0.38598, 0.05188, 0.30174, 0.30203, 0.28124, 0.22965, 0.20920, 0.19713, 0.18360, 0],
+    1000: [0, -0.21388, -0.27669, -0.33714, -0.39188, -0.51550, -0.42665, -0.31966, 0.02526, 0.32235, 0.33075, 0.37095, 0.32627, 0.30353, 0.29012, 0.27485, 0],
+    3200: [0, -0.39017, -0.47425, -0.52357, -0.54053, -0.44307, -0.37401, -0.31184, 0.00999, 0.28188, 0.29030, 0.37119, 0.42768, 0.41906, 0.40917, 0.39560, 0],
+    5000: [0, -0.49774, -0.55069, -0.55408, -0.52876, -0.41442, -0.36214, -0.30018, 0.00945, 0.27280, 0.28066, 0.35368, 0.42951, 0.43648, 0.43329, 0.42447, 0],
+    7500: [0, -0.53858, -0.55216, -0.52347, -0.48590, -0.41050, -0.36213, -0.30448, 0.00824, 0.27348, 0.28117, 0.35060, 0.41824, 0.43564, 0.44030, 0.43979, 0],
+    10000: [0, -0.54302, -0.52987, -0.49099, -0.45863, -0.41496, -0.36737, -0.30719, 0.00831, 0.27224, 0.28003, 0.35070, 0.41487, 0.43124, 0.43733, 0.43983, 0]
+  },
+  /* Tabella IV: vorticità (omega_G) lungo la parete mobile, x = 0.0625 ... 0.9375 */
+  xw: [0.0625, 0.1250, 0.1875, 0.2500, 0.3125, 0.3750, 0.4375, 0.5000, 0.5625, 0.6250, 0.6875, 0.7500, 0.8125, 0.8750, 0.9375],
+  w: {
+    100: [40.0110, 22.5378, 16.2862, 12.7844, 10.4199, 8.69628, 7.43218, 6.57451, 6.13973, 6.18946, 6.82674, 8.22110, 10.7414, 15.6591, 30.7923],
+    400: [53.6863, 34.6351, 26.5825, 21.0985, 16.8900, 13.7040, 11.4537, 10.0545, 9.38889, 9.34599, 9.88979, 11.2018, 13.9068, 19.6859, 35.0773],
+    1000: [75.5980, 51.0557, 40.5437, 32.2953, 25.4341, 20.2666, 16.8350, 14.8901, 14.0928, 14.1374, 14.8061, 16.0458, 18.3120, 23.8707, 42.1124],
+    3200: [126.670, 89.3391, 75.6401, 61.7864, 47.1443, 35.8795, 28.9413, 25.3889, 24.1457, 24.4639, 25.8572, 27.9514, 30.4779, 34.2327, 49.9664],
+    5000: [146.702, 103.436, 91.5682, 77.9509, 60.0065, 45.8622, 37.3609, 33.0115, 31.3793, 31.5791, 33.0486, 35.3504, 38.0436, 41.3394, 56.7091],
+    7500: [180.927, 125.131, 111.115, 98.2364, 75.6334, 56.9345, 45.9128, 40.3982, 38.3834, 38.6951, 40.6123, 43.5641, 46.8901, 50.0769, 61.4046],
+    10000: [209.452, 145.073, 127.928, 116.275, 90.0231, 67.1400, 53.5905, 46.8271, 44.3287, 44.6303, 46.8672, 50.3792, 54.3725, 57.7756, 66.0352]
+  },
+  /* Tabella V: vortici. psi, omega_G, x, y, H_L, V_L */
+  vort: {
+    P: {
+      100: [-0.103423, 3.16646, 0.6172, 0.7344], 400: [-0.113909, 2.29469, 0.5547, 0.6055],
+      1000: [-0.117929, 2.04968, 0.5313, 0.5625], 3200: [-0.120377, 1.98860, 0.5165, 0.5469],
+      5000: [-0.118966, 1.86016, 0.5117, 0.5352], 7500: [-0.119976, 1.87987, 0.5117, 0.5322],
+      10000: [-0.119731, 1.88082, 0.5117, 0.5333]
+    },
+    TL1: {
+      3200: [7.27682e-4, -1.71161, 0.0547, 0.8984, 0.0859, 0.2057], 5000: [1.45641e-3, -2.08843, 0.0625, 0.9102, 0.1211, 0.2693],
+      7500: [2.04620e-3, -2.15507, 0.0664, 0.9141, 0.1445, 0.2993], 10000: [2.42103e-3, -2.18276, 0.0703, 0.9141, 0.1589, 0.3203]
+    },
+    BL1: {
+      100: [1.74877e-6, -1.55509e-2, 0.0313, 0.0391, 0.0781, 0.0781], 400: [1.41951e-5, -5.69697e-2, 0.0508, 0.0469, 0.1273, 0.1081],
+      1000: [2.31129e-4, -0.36175, 0.0859, 0.0781, 0.2188, 0.1680], 3200: [9.7823e-4, -1.06301, 0.0859, 0.1094, 0.2844, 0.2305],
+      5000: [1.36119e-3, -1.53055, 0.0703, 0.1367, 0.3184, 0.2643], 7500: [1.46709e-3, -1.78511, 0.0645, 0.1504, 0.3339, 0.2793],
+      10000: [1.51829e-3, -2.08560, 0.0586, 0.1641, 0.3438, 0.2891]
+    },
+    BR1: {
+      100: [1.25374e-5, -3.30749e-2, 0.9453, 0.0625, 0.1328, 0.1484], 400: [6.42352e-4, -4.33519e-1, 0.8906, 0.1250, 0.2617, 0.3203],
+      1000: [1.75102e-3, -1.15465, 0.8594, 0.1094, 0.3034, 0.3536], 3200: [3.13955e-3, -2.27365, 0.8125, 0.0859, 0.3406, 0.4102],
+      5000: [3.08358e-3, -2.66354, 0.8086, 0.0742, 0.3565, 0.4180], 7500: [3.28484e-3, -3.49312, 0.7813, 0.0625, 0.3779, 0.4375],
+      10000: [3.41831e-3, -4.05310, 0.7656, 0.0586, 0.3906, 0.4492]
+    },
+    BL2: {
+      400: [-7.67738e-10, 9.18377e-4, 0.0039, 0.0039, 0.0039, 0.0039], 3200: [-6.33001e-8, 1.44550e-2, 0.0078, 0.0078, 0.0078, 0.0078],
+      5000: [-7.08860e-8, 1.88395e-2, 0.0117, 0.0078, 0.0156, 0.0163], 7500: [-1.83167e-7, 1.72980e-2, 0.0117, 0.0117, 0.0234, 0.0254],
+      10000: [-7.75652e-7, 2.75450e-2, 0.0156, 0.0195, 0.0352, 0.0441]
+    },
+    BR2: {
+      400: [-1.86595e-8, 4.38726e-3, 0.9922, 0.0078, 0.0156, 0.0156], 1000: [-9.31929e-8, 8.52782e-3, 0.9922, 0.0078, 0.0078, 0.0078],
+      3200: [-2.51648e-7, 9.74230e-3, 0.9844, 0.0078, 0.0254, 0.0234], 5000: [-1.43226e-6, 3.19311e-2, 0.9805, 0.0195, 0.0528, 0.0417],
+      7500: [-3.28148e-5, 1.41058e-1, 0.9492, 0.0430, 0.1270, 0.0938], 10000: [-1.31321e-4, 3.12583e-1, 0.9336, 0.0625, 0.1706, 0.1367]
+    }
+  }
+};
+if (typeof module !== 'undefined') module.exports = { GHIA };
+
+/* Post-processing: profili, interpolazione, vortici */
+function lagr4(xs, ys, x) {            // interpolazione cubica di Lagrange su griglia uniforme
+  const n = xs.length, h = xs[1] - xs[0];
+  let k = Math.floor((x - xs[0]) / h) - 1;
+  k = Math.max(0, Math.min(n - 4, k));
+  let s = 0;
+  for (let a = 0; a < 4; a++) {
+    let L = 1;
+    for (let b = 0; b < 4; b++) if (b !== a) L *= (x - xs[k + b]) / (xs[k + a] - xs[k + b]);
+    s += L * ys[k + a];
+  }
+  return s;
+}
+function profiles(S) {
+  const { Nx, Ny, nx, h, u, v, om } = S;
+  const ic = Nx / 2, jc = Ny / 2;
+  const Y = [], U = [], X = [], V = [], XW = [], W = [];
+  for (let j = 0; j <= Ny; j++) { Y.push(j * h); U.push(u[j * nx + ic]); }
+  for (let i = 0; i <= Nx; i++) { X.push(i * h); V.push(v[jc * nx + i]); }
+  for (let i = 1; i < Nx; i++) { XW.push(i * h); W.push(-om[Ny * nx + i]); } // segno di Ghia
+  return { Y, U, X, V, XW, W };
+}
+/* estremi locali di psi (8 vicini) con raffinamento parabolico */
+function extrema(S) {
+  const { Nx, Ny, nx, h, psi, om } = S;
+  const out = [];
+  for (let j = 1; j < Ny; j++) for (let i = 1; i < Nx; i++) {
+    const k = j * nx + i, p = psi[k];
+    if (p === 0) continue;
+    let isMax = true, isMin = true;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if (!di && !dj) continue;
+      const q = psi[k + dj * nx + di];
+      if (q >= p) isMax = false;
+      if (q <= p) isMin = false;
+    }
+    if (!(isMax && p > 0) && !(isMin && p < 0)) continue;
+    // raffinamento: parabola in x e in y
+    const fx = [psi[k - 1], p, psi[k + 1]], fy = [psi[k - nx], p, psi[k + nx]];
+    const cx = fx[0] - 2 * p + fx[2], cy = fy[0] - 2 * p + fy[2];
+    let dx = cx !== 0 ? 0.5 * (fx[0] - fx[2]) / cx : 0, dy = cy !== 0 ? 0.5 * (fy[0] - fy[2]) / cy : 0;
+    dx = Math.max(-0.5, Math.min(0.5, dx)); dy = Math.max(-0.5, Math.min(0.5, dy));
+    const pv = p - 0.125 * ((fx[2] - fx[0]) ** 2 / (cx || 1e-300) + (fy[2] - fy[0]) ** 2 / (cy || 1e-300));
+    // vorticità bilineare nel punto raffinato
+    const xi = i + dx, yj = j + dy, i0 = Math.floor(xi), j0 = Math.floor(yj), a = xi - i0, b = yj - j0;
+    const k0 = j0 * nx + i0;
+    const w = (1 - a) * (1 - b) * om[k0] + a * (1 - b) * om[k0 + 1] + (1 - a) * b * om[k0 + nx] + a * b * om[k0 + nx + 1];
+    out.push({ i, j, psi: pv, psiNode: p, om: w, x: xi * h, y: yj * h });
+  }
+  return out;
+}
+/* zero della vorticità di parete: scansione da k0 verso k1 lungo una parete */
+function wallZero(S, wall, from, to) {
+  const { Nx, Ny, nx, h, om } = S;
+  const get = (s) => wall === 'B' ? om[s] : wall === 'T' ? om[Ny * nx + s] : wall === 'L' ? om[s * nx] : om[s * nx + Nx];
+  const step = to > from ? 1 : -1;
+  const s0 = Math.sign(get(from));
+  for (let s = from; s !== to; s += step) {
+    const a = get(s), b = get(s + step);
+    if (Math.sign(b) !== s0 && b !== 0) { const f = a / (a - b); return (s + step * f) * h; }
+  }
+  return null;
+}
+/* classificazione alla Ghia (cavità quadrata, solo coperchio mobile) */
+function ghiaVortices(S) {
+  const E = extrema(S), { Nx, Ny, h } = S, Lx = Nx * h, Ly = Ny * h;
+  const res = {};
+  const neg = E.filter(e => e.psi < 0).sort((a, b) => a.psi - b.psi);
+  if (neg.length) res.P = neg[0];
+  const pick = (cond, sgn) => {
+    const c = E.filter(e => Math.sign(e.psi) === sgn && cond(e) && e !== res.P);
+    c.sort((a, b) => Math.abs(b.psi) - Math.abs(a.psi));
+    return c[0] || null;
+  };
+  res.BL1 = pick(e => e.x < 0.5 * Lx && e.y < 0.5 * Ly, 1);
+  res.BR1 = pick(e => e.x > 0.5 * Lx && e.y < 0.5 * Ly, 1);
+  res.TL1 = pick(e => e.x < 0.5 * Lx && e.y > 0.5 * Ly, 1);
+  res.BL2 = pick(e => e.x < 0.15 && e.y < 0.15, -1);
+  res.BR2 = pick(e => e.x > Lx - 0.2 && e.y < 0.2, -1);
+  const mid = Math.round(Nx / 2), midy = Math.round(Ny / 2);
+  if (res.BL1) {
+    const xb = wallZero(S, 'B', mid, 0), yl = wallZero(S, 'L', midy, 0);
+    res.BL1.H = xb; res.BL1.V = yl;
+  }
+  if (res.BR1) {
+    const xb = wallZero(S, 'B', mid, Nx), yr = wallZero(S, 'R', midy, 0);
+    res.BR1.H = xb !== null ? Lx - xb : null; res.BR1.V = yr;
+  }
+  // vortici di secondo livello: scansione dall'interno del primo vortice verso lo spigolo
+  if (res.BL2 && res.BL1 && res.BL1.H && res.BL1.V) {
+    const xb = wallZero(S, 'B', Math.max(1, Math.floor(res.BL1.H / h) - 1), 0);
+    const yl = wallZero(S, 'L', Math.max(1, Math.floor(res.BL1.V / h) - 1), 0);
+    res.BL2.H = xb; res.BL2.V = yl;
+  }
+  if (res.BR2 && res.BR1 && res.BR1.H && res.BR1.V) {
+    const xb = wallZero(S, 'B', Math.min(Nx - 1, Math.ceil((Lx - res.BR1.H) / h) + 1), Nx);
+    const yr = wallZero(S, 'R', Math.max(1, Math.floor(res.BR1.V / h) - 1), 0);
+    res.BR2.H = xb !== null ? Lx - xb : null; res.BR2.V = yr;
+  }
+  if (res.TL1) {
+    const ya = wallZero(S, 'L', midy, Ny);           // bordo inferiore lungo la parete sinistra
+    let yb = null;
+    if (ya !== null) { const ja = Math.ceil(ya / h) + 1; yb = wallZero(S, 'L', ja, Ny); }
+    if (yb === null) yb = Ly;
+    res.TL1.V = ya !== null ? yb - ya : null;
+    // estensione orizzontale: primo zero di psi lungo x, massimo sulle righe dell'eddy
+    let hx = 0;
+    const { psi, nx } = S;
+    if (ya !== null) for (let j = Math.ceil(ya / h); j <= Math.floor(yb / h) && j < Ny; j++) {
+      for (let i = 1; i < Nx / 2; i++) {
+        const a = psi[j * nx + i], b = psi[j * nx + i + 1];
+        if (a > 0 && b <= 0) { const x = (i + a / (a - b)) * h; if (x > hx) hx = x; break; }
+        if (a <= 0) break;
+      }
+    }
+    res.TL1.H = hx || null;
+  }
+  return res;
+}
+if (typeof module !== 'undefined') module.exports = { lagr4, profiles, extrema, ghiaVortices, wallZero };
+
+{
+'use strict';
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const C_CALC = '#d4500c', C_REF = '#1272b6', INK = '#000', PAPER = '#fff';
+const VERSION = '1.2';
+
+/* ================= icona in pixel art ================= */
+(function icon() {
+  const P = [
+    '.............#..', '##############..', '.............#..', '#..............#',
+    '#....######....#', '#...#......#...#', '#..#..####..#..#', '#..#.#....#.#..#',
+    '#..#.#.##.#.#..#', '#..#.#..#.#.#..#', '#..#..#...#..#.#', '#...#..###..#..#',
+    '#....#.....#...#', '#.....#####....#', '#..............#', '################'];
+  const c = $('#icon').getContext('2d');
+  c.fillStyle = PAPER; c.fillRect(0, 0, 16, 16); c.fillStyle = INK;
+  P.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') c.fillRect(x, y, 1, 1); }));
+})();
+
+/* ================= formattazione ================= */
+const fx = (x, d = 4) => (x == null || !isFinite(x)) ? '—' : x.toFixed(d);
+function fe(x, d = 3) {
+  if (x == null || !isFinite(x)) return '—';
+  const s = x.toExponential(d).toUpperCase().replace('E+', 'E');
+  return s;
+}
+function fg(x, p = 6) {
+  if (x == null || !isFinite(x)) return '—';
+  const a = Math.abs(x);
+  if (a !== 0 && (a < 1e-3 || a >= 1e5)) return fe(x, p - 1);
+  return x.toPrecision(p);
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ================= stato ================= */
+const st = {
+  p: { Re: 1000, N: 128, AR: 1, Ut: 1, Ub: 0, Vl: 0, Vr: 0, lid: 'uniform', bc: 'jensen', alpha: 0.3,
+       autoDt: true, dt: 0.1, dtTime: 0.02, dtTimeAuto: true, tEnd: 0, mode: 'steady', seq: true, tol: 1e-6, maxIt: 400000,
+       rec: true, snapDt: 0.25, snapIt: 20, stopSteady: true, stopN: 0 },
+  view: { psi: true, om: false, bg: false, vec: false, ctr: true, color: false, levels: 'ghia', grid: false, ghia: true, parts: false, traj: true,
+          gfield: true, gconv: true },
+  f: null, hist: [], running: false, cont: true, logs: [], study: null, preset: 'g1000',
+  snaps: [], snapBytes: 0, play: { on: false, k: 0, playing: false, acc: 0, rate: 1, loop: false },
+  rec0: { dt: 0.25, it: 20 },          // intervalli di registrazione scelti dall'utente
+  liveRate: 1, lastVideo: null
+};
+let job = null;                        // registrazione video guidata (simulazione intera o fotogrammi)
+let rec = null;                        // registratore video attivo
+const BUDGET = (innerWidth < 900 ? 70 : 160) * 1048576;
+/* errata individuati nelle tabelle di Ghia (indice della stazione) */
+const ERRATA = {
+  u: { 3200: { 9: 'y = 0.4531: −0.86636 (refuso evidente, valore atteso ≈ −0.086)' },
+       10000: { 8: 'y = 0.5000: +0.03111 (segno: le altre colonne e il calcolo danno ≈ −0.03)' } },
+  v: { 400: { 5: 'x = 0.9063: −0.23827 (refuso, il calcolo dà ≈ −0.389)' } }
+};
+
+const PRESETS = [
+  ['g100', 'Ghia · Re = 100', { Re: 100, N: 128 }], ['g400', 'Ghia · Re = 400', { Re: 400, N: 128 }],
+  ['g1000', 'Ghia · Re = 1000', { Re: 1000, N: 128 }], ['g3200', 'Ghia · Re = 3200', { Re: 3200, N: 128 }],
+  ['g5000', 'Ghia · Re = 5000 (257²)', { Re: 5000, N: 256 }], ['g7500', 'Ghia · Re = 7500 (257²)', { Re: 7500, N: 256 }],
+  ['g10000', 'Ghia · Re = 10000 (257²)', { Re: 10000, N: 256 }], null,
+  ['reg', 'Coperchio regolarizzato · Re = 1000', { Re: 1000, N: 128, lid: 'reg' }],
+  ['par', 'Due coperchi paralleli · Re = 1000', { Re: 1000, N: 128, Ub: 1 }],
+  ['anti', 'Due coperchi antiparalleli · Re = 1000', { Re: 1000, N: 128, Ub: -1 }],
+  ['deep', 'Cavità profonda H/L = 2 · Re = 1000', { Re: 1000, N: 128, AR: 2 }],
+  ['shal', 'Cavità bassa H/L = 0.5 · Re = 400', { Re: 400, N: 128, AR: 0.5 }],
+  ['four', 'Quattro pareti concordi · Re = 1000', { Re: 1000, N: 128, Ub: -1, Vl: 1, Vr: -1 }],
+  ['stokes', 'Regime di Stokes · Re = 1', { Re: 1, N: 128 }], null,
+  ['tr100', 'Avviamento impulsivo · Re = 100', { Re: 100, N: 128, mode: 'time' }],
+  ['tr400', 'Avviamento impulsivo · Re = 400', { Re: 400, N: 128, mode: 'time' }],
+  ['tr1000', 'Avviamento impulsivo · Re = 1000', { Re: 1000, N: 128, mode: 'time' }],
+  ['tr3200', 'Avviamento impulsivo · Re = 3200', { Re: 3200, N: 128, mode: 'time' }],
+  ['trpar', 'Avviamento · due coperchi paralleli', { Re: 1000, N: 128, Ub: 1, mode: 'time' }]
+];
+const BASE = { AR: 1, Ut: 1, Ub: 0, Vl: 0, Vr: 0, lid: 'uniform', mode: 'steady' };
+const isStd = (p) => p.AR === 1 && p.Ub === 0 && p.Vl === 0 && p.Vr === 0 && p.Ut === 1 && p.lid === 'uniform';
+const ghiaRe = (p) => isStd(p) && GHIA.Re.includes(p.Re) ? p.Re : null;
+
+/* ================= worker ================= */
+const W = new Worker(URL.createObjectURL(new Blob([$('#wsrc').textContent], { type: 'text/javascript' })));
+W.onmessage = (e) => {
+  const m = e.data;
+  if (m.type === 'frame') {
+    const prev = st.f, now = performance.now();
+    if (prev && m.mode === 'time' && m.state === 'run' && m.t > prev.t && st.fWall) {
+      const r = (m.t - prev.t) / Math.max(0.02, (now - st.fWall) / 1000);
+      st.liveRate = 0.7 * st.liveRate + 0.3 * Math.min(50, r);     // tempo fisico calcolato per secondo reale
+    }
+    st.fWall = now; m.conv = m.state === 'conv';
+    st.f = m;
+    for (const h of m.hist) st.hist.push(h);
+    if (st.hist.length > 30000) st.hist = st.hist.filter((_, i) => i % 2 === 0);
+    schedule();
+  } else if (m.type === 'snap') addSnap(m);
+  else if (m.type === 'log') log(m.msg);
+  else if (m.type === 'reset') { clearFrames(); st.hist = []; }
+  else if (m.type === 'stopped') {
+    setRunning(false);
+    const tm = st.f && st.f.mode === 'time';
+    const w = { conv: tm ? 'stazionario raggiunto' : 'convergenza raggiunta', max: 'numero massimo di iterazioni', tend: 't finale raggiunto',
+      nstep: 'numero di passi raggiunto', pause: 'in pausa' }[m.why] || m.why;
+    $('#st-tag').textContent = w;
+    if (m.why === 'conv' && st.f) log(tm ? 'Stazionario raggiunto a t = ' + st.f.t.toFixed(2) + ' (' + st.f.it + ' passi, ' + (st.f.clock / 1000).toFixed(1) + ' s): |∂ω/∂t| = ' + fe(st.f.resW, 2)
+      : 'Convergenza: ' + st.f.it + ' iterazioni, ' + (st.f.clock / 1000).toFixed(1) + ' s, residuo ' + fe(st.f.resW, 2));
+    if (m.why === 'conv' && st.f && !st.studyRun) { const b = ghiaBanner(st.f, true); if (b) log(b); }
+    if (m.why !== 'pause') st.studyRun = false;
+    if (job && job.phase === 'calc' && (m.why !== 'pause' || job.conclude)) startMontage();
+    else if (st.snaps.length > 1 && m.why !== 'pause') log(st.snaps.length + ' fotogrammi registrati: premi Riproduci o trascina il cursore');
+  } else if (m.type === 'study') {
+    st.study = m; renderStudy();
+    if (m.phase === 'grid') log('Studio: griglia ' + (m.res[m.res.length - 1].N + 1) + '² completata');
+    if (m.phase === 'end') log('Studio di convergenza di griglia completato');
+  }
+};
+function clearFrames() {
+  st.snaps = []; st.snapBytes = 0; snapCache.length = 0;
+  Object.assign(st.play, { on: false, k: 0, playing: false, acc: 0 });
+}
+function setup(keep) {
+  if (job && !job.starting) cancelJob('Registrazione video annullata: il caso è stato cambiato');
+  st.p.Re = Math.max(1, Math.min(20000, st.p.Re));
+  st.hist = []; clearFrames(); st.studyRun = false; tablesKey = '';
+  // intervalli di registrazione: quelli dell'utente (o del video in corso), non quelli raddoppiati per memoria
+  st.p.snapDt = job ? job.snapDt : st.rec0.dt; st.p.snapIt = job ? job.snapIt : st.rec0.it;
+  if (!job) st.p.stopN = 0;
+  seedParts(); updatePbar();
+  W.postMessage({ cmd: 'setup', p: Object.assign({}, st.p), keep: !!keep });
+  syncUI();
+}
+function run() { W.postMessage({ cmd: 'run' }); setRunning(true); $('#st-tag').textContent = 'in calcolo'; }
+function pause() { W.postMessage({ cmd: 'pause' }); }
+function toggle() {
+  if (job && job.phase === 'video') { log('Montaggio del video in corso: attendi la fine o concludi la registrazione'); return; }
+  st.running ? pause() : run();
+}
+function setRunning(r) {
+  st.running = r; $('#act').classList.toggle('on', r);
+  $('#b-run').firstChild.textContent = r ? 'Pausa' : 'Avvia';
+  buildMenus();
+}
+function applyCase(keep, go) { const was = st.running; setup(keep); if (was || go) run(); }
+function log(msg) {
+  st.logs.push(msg); if (st.logs.length > 40) st.logs.shift();
+  const el = $('#log'); el.textContent = st.logs.slice(-8).join('\n'); el.scrollTop = el.scrollHeight;
+}
+
+/* ================= interfaccia: pannelli ================= */
+const sel = $('#preset');
+sel.innerHTML = PRESETS.map((p) => p ? `<option value="${p[0]}">${esc(p[1])}</option>` : '<option disabled>──────────</option>').join('') + '<option value="custom">Personalizzato</option>';
+function loadPreset(id, go) {
+  const pr = PRESETS.find((p) => p && p[0] === id); if (!pr) return;
+  Object.assign(st.p, BASE, pr[2]); st.preset = id;
+  if (st.p.mode === 'time') { st.view.parts = true; st.view.traj = true; } else st.view.parts = false;
+  syncTabs(); seedParts();
+  applyCase(false, go);
+}
+sel.onchange = () => { if (sel.value !== 'custom') loadPreset(sel.value, true); };
+const reR = $('#re-r'), reN = $('#re-n');
+reR.oninput = () => { reN.value = Math.round(10 ** +reR.value); };
+reR.onchange = () => { st.p.Re = Math.round(10 ** +reR.value); custom(); applyCase(st.cont); };
+reN.onchange = () => { st.p.Re = Math.max(1, Math.min(20000, Math.round(+reN.value || 1))); custom(); applyCase(st.cont); };
+$('#grid').onchange = (e) => { st.p.N = +e.target.value; custom(); applyCase(false); };
+$('#ar').onchange = (e) => { st.p.AR = +e.target.value; custom(); applyCase(false); };
+$('#lid').onchange = (e) => { st.p.lid = e.target.value; custom(); applyCase(st.cont); };
+[['#w-ut', 'Ut'], ['#w-ub', 'Ub'], ['#w-vl', 'Vl'], ['#w-vr', 'Vr']].forEach(([s, k]) => {
+  $(s).onchange = (e) => { st.p[k] = Math.max(-2, Math.min(2, +e.target.value || 0)); custom(); applyCase(st.cont); };
+});
+$('#cont').onchange = (e) => { st.cont = e.target.checked; };
+function custom() {
+  const K = ['Re', 'N', 'AR', 'Ut', 'Ub', 'Vl', 'Vr', 'lid', 'mode'];
+  const id = PRESETS.find((p) => p && K.every((k) => Object.assign({}, BASE, p[2])[k] === st.p[k]));
+  st.preset = id ? id[0] : 'custom';
+}
+function setMode(m) { st.p.mode = m; custom(); applyCase(true); }
+$$('input[name=mode]').forEach((r) => r.onchange = () => setMode(r.value));
+const dtR = $('#dt-r');
+dtR.oninput = () => { $('#dt-v').textContent = (10 ** +dtR.value).toFixed(3); };
+dtR.onchange = () => { st.p.dt = 10 ** +dtR.value; st.p.autoDt = false; tune({ dt: st.p.dt, autoDt: false }); syncUI(); };
+$('#autodt').onchange = (e) => { st.p.autoDt = e.target.checked; tune({ autoDt: st.p.autoDt }); syncUI(); };
+const alR = $('#al-r');
+alR.oninput = () => { $('#al-v').textContent = (+alR.value).toFixed(2); };
+alR.onchange = () => { st.p.alpha = +alR.value; tune({ alpha: st.p.alpha }); };
+$('#tol').onchange = (e) => { st.p.tol = +e.target.value; tune({ tol: st.p.tol }); };
+$('#seq').onchange = (e) => { st.p.seq = e.target.checked; };
+$('#bc').onchange = (e) => { st.p.bc = e.target.value; tune({ bc: st.p.bc }); };
+$('#dtt').onchange = (e) => {
+  st.p.dtTime = Math.max(0.0002, Math.min(0.2, +e.target.value || 0.02)); st.p.dtTimeAuto = false; tune({ dtTime: st.p.dtTime, dtTimeAuto: false }); syncUI();
+  const cfl = st.p.dtTime * st.p.N; if (cfl > 8) log('Attenzione: CFL = Δt/h = ' + cfl.toFixed(1) + ': il transitorio resta stabile ma perde accuratezza');
+};
+$('#dtta').onchange = (e) => { st.p.dtTimeAuto = e.target.checked; tune({ dtTimeAuto: st.p.dtTimeAuto }); syncUI(); };
+$('#tend').onchange = (e) => { st.p.tEnd = Math.max(0, +e.target.value || 0); tune({ tEnd: st.p.tEnd }); };
+$('#stopst').onchange = (e) => { st.p.stopSteady = e.target.checked; tune({ stopSteady: st.p.stopSteady }); };
+$('#rec-on').onchange = (e) => { st.p.rec = e.target.checked; tune({ rec: st.p.rec }); };
+$('#rec-int').onchange = (e) => {
+  if (st.p.mode === 'time') { st.p.snapDt = st.rec0.dt = Math.max(0.01, +e.target.value || 0.25); tune({ snapDt: st.p.snapDt }); }
+  else { st.p.snapIt = st.rec0.it = Math.max(1, Math.round(+e.target.value || 20)); tune({ snapIt: st.p.snapIt }); }
+  syncUI();
+};
+function tune(o) { W.postMessage({ cmd: 'tune', p: o }); }
+$('#b-run').onclick = toggle;
+$('#b-step').onclick = () => { if (!st.running) W.postMessage({ cmd: 'step', n: 1 }); };
+$('#b-reset').onclick = () => { applyCase(false); log('Campo azzerato (fluido in quiete)'); };
+$('#b-study').onclick = () => studyDialog();
+
+function autoDtUI() { const h = 1 / st.p.N; return Math.min(12 * h, 6 * st.p.Re * h * h, 350 / st.p.Re); }
+function syncUI() {
+  const p = st.p;
+  sel.value = st.preset;
+  reR.value = Math.log10(p.Re); reN.value = p.Re;
+  $('#grid').value = p.N; $('#ar').value = p.AR; $('#lid').value = p.lid;
+  $('#w-ut').value = p.Ut; $('#w-ub').value = p.Ub; $('#w-vl').value = p.Vl; $('#w-vr').value = p.Vr;
+  $('#cont').checked = st.cont;
+  $$('input[name=mode]').forEach((r) => r.checked = r.value === p.mode);
+  $('#steady-ctl').hidden = p.mode !== 'steady'; $('#time-ctl').hidden = p.mode !== 'time';
+  $('#mode-tag').textContent = p.mode === 'steady' ? 'stazionario' : 'tempo fisico';
+  const dt = p.autoDt ? autoDtUI() : p.dt;
+  dtR.value = Math.log10(dt); $('#dt-v').textContent = dt.toFixed(3);
+  $('#autodt').checked = p.autoDt; alR.value = p.alpha; $('#al-v').textContent = p.alpha.toFixed(2);
+  [...$('#tol').options].forEach((o) => { o.selected = +o.value === p.tol; });
+  $('#seq').checked = p.seq; $('#bc').value = p.bc; $('#tend').value = p.tEnd;
+  $('#dtta').checked = p.dtTimeAuto; $('#dtt').value = (p.dtTimeAuto ? Math.min(2.5 / p.N, 0.05) : p.dtTime).toPrecision(3);
+  $('#stopst').checked = p.stopSteady; $('#rec-on').checked = p.rec;
+  $('#rec-lab').textContent = p.mode === 'time' ? 'ogni Δt' : 'ogni N iter.'; $('#rec-int').value = p.mode === 'time' ? p.snapDt : p.snapIt;
+  $('#rec-int').step = p.mode === 'time' ? '0.05' : '1';
+  const g = ghiaRe(p);
+  $('#case-tag').textContent = g ? 'Ghia ' + (GHIA.grid[g]) + '²' : (isStd(p) ? 'Re fuori tabella' : 'personalizzato');
+  $('#s-re').textContent = p.Re; $('#s-n').textContent = (p.N + 1) + (p.AR !== 1 ? '×' + (Math.round(p.N * p.AR) + 1) : '²');
+  $('#g-dt-u').textContent = p.mode === 'time' ? 'tempo fisico t' : 'Δτ pseudo-tempo';
+  $('#t-v').textContent = p.AR === 1 ? 'v(x) a y = 0.5 · Tab. II' : 'v(x) a y = H/2';
+  buildMenus();
+}
+
+/* ================= menu ================= */
+const MENUS = {
+  file: () => [
+    ['Esporta figura…', 'Ctrl+E', exportDialog, false, !canSave()],
+    ['Esporta dati CSV', '', exportCSV, false, !canSave()],
+    [rec || job ? 'Concludi la registrazione video' : 'Registra video…', 'V', videoDialog, !!(rec || job), !canSave()],
+    ['Salva di nuovo l\'ultimo video', '', () => st.lastVideo && save(st.lastVideo.name, st.lastVideo.blob), false, !st.lastVideo || !canSave()], null,
+    ['Informazioni', '', about]],
+  sim: () => [
+    [st.running ? 'Pausa' : 'Avvia', 'SPAZIO', toggle], ['Un passo', 'S', () => $('#b-step').click()],
+    ['Azzera', 'R', () => $('#b-reset').click()], null,
+    ['Modalità stazionaria (pseudo-tempo)', '', () => setMode('steady'), st.p.mode === 'steady'],
+    ['Modalità tempo fisico', '', () => setMode('time'), st.p.mode === 'time'], null,
+    ['Sequenza di griglie', '', () => { st.p.seq = !st.p.seq; syncUI(); }, st.p.seq],
+    ['Δτ automatico e adattivo', '', () => { st.p.autoDt = !st.p.autoDt; tune({ autoDt: st.p.autoDt }); syncUI(); }, st.p.autoDt],
+    ['Continuazione dalla soluzione attuale', '', () => { st.cont = !st.cont; syncUI(); }, st.cont], null,
+    ['Registra i fotogrammi', '', () => { st.p.rec = !st.p.rec; tune({ rec: st.p.rec }); syncUI(); }, st.p.rec],
+    [st.play.playing ? 'Ferma la riproduzione' : 'Riproduci i fotogrammi', 'P', () => $('#p-play').click(), false, !st.snaps.length],
+    ['Fotogramma precedente', '←', () => $('#p-prev').click(), false, !st.snaps.length],
+    ['Fotogramma successivo', '→', () => $('#p-next').click(), false, !st.snaps.length],
+    ['Torna alla vista dal vivo', 'L', () => $('#p-live').click(), !st.play.on], null,
+    ['Studio di convergenza di griglia…', 'G', studyDialog]],
+  casi: () => PRESETS.map((p) => p ? [p[1], '', () => loadPreset(p[0], true), st.preset === p[0]] : null),
+  vista: () => [
+    ['Linee di corrente ψ', '', () => togV('psi'), st.view.psi], ['Isolinee di vorticità ω', '', () => togV('om'), st.view.om],
+    ['Sfondo: vorticità retinata', '', () => togV('bg'), st.view.bg], ['Vettori velocità', '', () => togV('vec'), st.view.vec],
+    ['Centri dei vortici', '', () => togV('ctr'), st.view.ctr], ['Griglia di calcolo', '', () => togV('grid'), st.view.grid],
+    ['Particelle traccianti', 'T', () => togV('parts'), st.view.parts], ['Rimescola le particelle', '', () => { seedParts(); schedule(); }],
+    ['Traiettoria del centro del vortice', '', () => togV('traj'), st.view.traj], null,
+    ['Livelli di Ghia (Tab. III)', '', () => { st.view.levels = 'ghia'; draw(); buildMenus(); }, st.view.levels === 'ghia'],
+    ['Livelli uniformi', '', () => { st.view.levels = 'uni'; draw(); buildMenus(); }, st.view.levels === 'uni'], null,
+    ['Punti di Ghia sui profili', '', () => togV('ghia'), st.view.ghia],
+    ['Dati di Ghia sul campo (centri Tab. V, profili in mezzeria)', 'H', () => togV('gfield'), st.view.gfield],
+    ['… solo a convergenza', '', () => togV('gconv'), st.view.gconv, !st.view.gfield],
+    ['Colore (blu riferimento, arancio calcolo)', 'C', () => togV('color'), st.view.color]],
+  aiuto: () => [['Metodo numerico', '', method], ['Note sui dati di Ghia', '', errataDlg], ['Scorciatoie', '', keysDlg], null, ['Informazioni', '', about]]
+};
+function togV(k) { st.view[k] = !st.view[k]; syncTabs(); draw(); buildMenus(); }
+function buildMenus() {
+  for (const k in MENUS) {
+    const el = $('#m-' + k);
+    const items = MENUS[k]();
+    el.innerHTML = items.map((it, i) => it ? `<button role="menuitem" data-i="${i}"${it[4] ? ' disabled' : ''}><span class="ck">${it[3] ? '✓' : ''}</span><span>${esc(it[0])}</span><span class="sc">${esc(it[1] || '')}</span></button>` : '<hr>').join('');
+    el.querySelectorAll('button').forEach((b) => b.onclick = () => { closeMenus(); items[+b.dataset.i][2](); });
+  }
+}
+function closeMenus() { $$('.mlist').forEach((m) => m.classList.remove('open')); $$('.menu>button').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
+$$('.menu>button').forEach((b) => b.onclick = (e) => {
+  e.stopPropagation();
+  const l = $('#m-' + b.dataset.m), open = l.classList.contains('open');
+  closeMenus();
+  if (!open) { l.classList.add('open'); b.setAttribute('aria-expanded', 'true'); const r = l.getBoundingClientRect(); l.style.left = r.right > innerWidth - 4 ? (innerWidth - 4 - r.right) + 'px' : '0'; l.querySelector('button')?.focus(); }
+});
+document.addEventListener('click', closeMenus);
+$$('.tabs button').forEach((b) => b.onclick = () => togV(b.dataset.v));
+function syncTabs() {
+  $$('.tabs button').forEach((b) => b.setAttribute('aria-pressed', String(!!st.view[b.dataset.v])));
+  $('#leg-tr').style.display = st.view.traj ? 'inline-flex' : 'none'; $('#leg-pt').style.display = st.view.parts ? 'inline-flex' : 'none';
+}
+document.addEventListener('keydown', (e) => {
+  if ($('#dlg').classList.contains('open')) { if (e.key === 'Escape') closeDlg(); return; }
+  if (e.key === 'Escape') { closeMenus(); return; }
+  if (e.target.closest('input,select,textarea')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') { e.preventDefault(); if (canSave()) exportDialog(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ') { e.preventDefault(); toggle(); }
+  else if (k === 's') $('#b-step').click();
+  else if (k === 'r') $('#b-reset').click();
+  else if (k === 'g') studyDialog();
+  else if (k === 'c') togV('color');
+  else if (k === 't') togV('parts');
+  else if (k === 'h') togV('gfield');
+  else if (k === 'v') { if (canSave()) videoDialog(); }
+  else if (k === 'p') $('#p-play').click();
+  else if (k === 'l') $('#p-live').click();
+  else if (e.key === 'ArrowLeft' && st.snaps.length) { e.preventDefault(); $('#p-prev').click(); }
+  else if (e.key === 'ArrowRight' && st.snaps.length) { e.preventDefault(); $('#p-next').click(); }
+});
+
+/* ================= finestra di dialogo ================= */
+function dialog(title, html, buttons) {
+  $('#dlg-t').textContent = title; $('#dlg-b').innerHTML = html;
+  const f = $('#dlg-f'); f.innerHTML = '';
+  (buttons || [['Chiudi', closeDlg, true]]).forEach(([t, fn, def]) => {
+    const b = document.createElement('button'); b.className = 'btn' + (def ? ' def' : ''); b.textContent = t; b.onclick = fn; f.appendChild(b);
+  });
+  $('#dlg').classList.add('open'); f.lastChild.focus();
+}
+function closeDlg() { $('#dlg').classList.remove('open'); }
+$('#dlg').addEventListener('click', (e) => { if (e.target.id === 'dlg') closeDlg(); });
+function about() {
+  dialog('Informazioni', `<p style="font-size:20px;font-weight:600">CAVITÀ · BANCO DI VALIDAZIONE GHIA 1982</p>
+  <p>Versione ${VERSION} · dicembre 2026</p><p>Autore: <b>Biagio Raucci</b></p>
+  <p>Solutore ψ–ω delle equazioni di Navier–Stokes incomprimibili 2D per la cavità con pareti mobili, con confronto sistematico con
+  U. Ghia, K. N. Ghia, C. T. Shin, <i>High-Re solutions for incompressible flow using the Navier–Stokes equations and a multigrid method</i>,
+  J. Comput. Phys. 48 (1982) 387–411.</p><p>Il calcolo gira nel browser, in un Web Worker; nessun dato lascia il dispositivo.</p>`);
+}
+function keysDlg() {
+  dialog('Scorciatoie', `<table><tbody>
+  <tr><td>Avvia / pausa</td><td>SPAZIO</td></tr><tr><td>Un passo</td><td>S</td></tr><tr><td>Azzera</td><td>R</td></tr>
+  <tr><td>Studio di griglia</td><td>G</td></tr><tr><td>Colore</td><td>C</td></tr><tr><td>Esporta figura</td><td>CTRL+E</td></tr>
+  <tr><td>Riproduci / pausa fotogrammi</td><td>P</td></tr><tr><td>Fotogramma precedente / successivo</td><td>← →</td></tr>
+  <tr><td>Torna dal vivo</td><td>L</td></tr><tr><td>Particelle traccianti</td><td>T</td></tr>
+  <tr><td>Dati di Ghia sul campo</td><td>H</td></tr><tr><td>Registra video / concludi</td><td>V</td></tr>
+  <tr><td>Chiudi menu e finestre</td><td>ESC</td></tr></tbody></table>`);
+}
+function method() {
+  dialog('Metodo numerico', `
+  <h3>Equazioni</h3>
+  <div class="eq">∇²ψ = −ω ,  u = ∂ψ/∂y ,  v = −∂ψ/∂x ,  ω = ∂v/∂x − ∂u/∂y</div>
+  <div class="eq">∂ω/∂t + ∂(uω)/∂x + ∂(vω)/∂y = Re⁻¹ ∇²ω</div>
+  <p>Grandezze adimensionali con il lato L della cavità e la velocità U del coperchio; Re = UL/ν. La convezione è in forma conservativa, come in Ghia (eq. 3.2).</p>
+  <h3>Convenzione di segno</h3>
+  <p>L'app usa ω = ∂v/∂x − ∂u/∂y (positiva antioraria). Nel vortice primario Ghia tabula ψ &lt; 0 e ω &gt; 0: i suoi valori corrispondono quindi a ω<sub>G</sub> = −ω, cioè ∇²ψ = ω<sub>G</sub>, anche se l'eq. (3.1) è stampata come ψ<sub>xx</sub> + ψ<sub>yy</sub> + ω = 0. Nelle tabelle di confronto e sul coperchio si riporta ω<sub>G</sub>.</p>
+  <h3>Discretizzazione</h3>
+  <p>Differenze centrate del 2° ordine su griglia uniforme (N+1)² nodi, passo h = 1/N. ψ = 0 su tutte le pareti.</p>
+  <div class="eq">ω_w = −(8ψ₁ − ψ₂)/(2h²) ∓ 3U_w/h     (Jenson, 2° ordine = eq. 3.4–3.5 di Ghia)</div>
+  <div class="eq">ω_w = −2ψ₁/h² ∓ 2U_w/h     (Thom, 1° ordine, opzionale)</div>
+  <p>ψ₁, ψ₂ sono i valori sul primo e secondo nodo interno lungo la normale; U_w è la velocità tangenziale della parete.</p>
+  <h3>Iterazione stazionaria (pseudo-tempo)</h3>
+  <div class="eq">(I + Δτ A_x)(I + Δτ A_y) Δω = −Δτ R(ωⁿ) ,   ωⁿ⁺¹ = ωⁿ + Δω</div>
+  <p>R è il residuo dell'equazione stazionaria discretizzata al 2° ordine; A_x, A_y contengono la convezione upwind del 1° ordine e la diffusione, così che ogni fattore è tridiagonale a diagonale dominante (algoritmo di Thomas lungo righe e colonne). A convergenza R = 0: la soluzione è quella centrata del 2° ordine — è la correzione differita di Khosla e Rubin, la stessa adottata da Ghia. Dopo ogni passo si risolve ∇²ψ = −ω con un V-ciclo multigrid (Gauss–Seidel rosso-nero, full weighting, prolungamento bilineare) e si aggiorna la vorticità di parete con sottorilassamento α.</p>
+  <p>Δτ automatico: Δτ = min(12h, 6 Re h², 350/Re), ridotto se il residuo ristagna o diverge. Arresto quando il valore RMS di R scende sotto la tolleranza. La sequenza di griglie (N/4 → N/2 → N, interpolazione bilineare) fornisce la prima approssimazione, come la FMG di Ghia.</p>
+  <h3>Tempo fisico (transitorio)</h3>
+  <p>Il coperchio parte impulsivamente con il fluido in quiete. Ogni passo è una formula alle differenze all'indietro del 2° ordine (BDF2; il primo passo con Eulero implicito):</p>
+  <div class="eq">F(ωⁿ⁺¹) = (3ωⁿ⁺¹ − 4ωⁿ + ωⁿ⁻¹)/(2Δt) + R(ωⁿ⁺¹) = 0</div>
+  <p>F = 0 si risolve con sotto-iterazioni in pseudo-tempo (lo stesso operatore fattorizzato, un V-ciclo di Poisson e la parete sottorilassata a ogni sotto-iterazione) finché ‖F‖ cala di tre ordini: a convergenza vorticità interna, ψ e vorticità di parete sono accoppiate implicitamente, per cui Δt non è limitato dal numero di diffusione. Δt automatico = min(2.5h, 0.05). Il calcolo si ferma quando il valore RMS di ∂ω/∂t scende sotto la tolleranza: è il criterio di raggiungimento dello stazionario.</p>
+  <h3>Riproduzione</h3>
+  <p>Durante il calcolo si registrano fotogrammi di ψ e ω a intervalli regolari di tempo fisico (o di iterazioni nella modalità stazionaria). Se la memoria dedicata si riempie si tiene un fotogramma su due e l'intervallo raddoppia. Ogni fotogramma ricalcola profili, vortici e scarti, così si vede come u(y) e v(x) si avvicinano ai punti di Ghia. Le particelle traccianti sono trasportate con Runge–Kutta del 2° ordine nel campo mostrato; la traiettoria è quella del minimo di ψ (centro del vortice primario).</p>
+  <h3>Dati di Ghia sul campo</h3>
+  <p>Con la scheda «Ghia» (tasto H) il campo riporta i centri dei vortici di Tab. V come quadrati vuoti e i due profili di mezzeria del calcolo, u(y) lungo x = 0.5 e v(x) lungo y = 0.5, disegnati dentro la cavità con scala 0.3 L per U, insieme ai punti delle Tab. I e II. Per impostazione compaiono solo a convergenza (ultimo fotogramma compreso); dal menu Vista si possono tenere sempre visibili, per vedere il calcolo raggiungerli.</p>
+  <h3>Video</h3>
+  <p>«Simulazione intera»: il campo viene azzerato, il calcolo riparte e si conclude a convergenza oppure dopo il numero di passi fissato; i fotogrammi registrati sono poi montati a cadenza uniforme (nel tempo fisico, o nelle iterazioni) nella durata scelta, a 30 fotogrammi al secondo, con le particelle trasportate del tempo fisico corrispondente. Se il computer non riesce a disegnare 30 fotogrammi al secondo la durata resta quella richiesta e il filmato ha meno fotogrammi. Se il calcolo è a convergenza e Re è tabulato, il filmato si chiude con la sovrapposizione ai dati di Ghia e gli scarti massimi. «Fotogrammi già registrati» monta ciò che è in memoria; «Schermo» riprende in tempo reale fino all'arresto manuale.</p>
+  <h3>Studio di convergenza di griglia</h3>
+  <div class="eq">p = ln[(f₁ − f₂)/(f₂ − f₃)] / ln 2 ,  f_ext = f₃ + (f₃ − f₂)/(2ᵖ − 1) ,  GCI = 1.25 |f₃ − f₂| / [(2ᵖ − 1) |f₃|]</div>
+  <p>f₁, f₂, f₃ sono la stessa grandezza su griglie di passo 4h, 2h, h (Roache).</p>`);
+}
+function errataDlg() {
+  const li = [];
+  for (const t of ['u', 'v']) for (const re in ERRATA[t]) for (const k in ERRATA[t][re])
+    li.push(`<li>Tabella ${t === 'u' ? 'I' : 'II'}, Re = ${re}, ${esc(ERRATA[t][re][k])}</li>`);
+  dialog('Note sui dati di Ghia', `<p>I dati sono trascritti dalle Tabelle I, II, IV e V dell'articolo. Le stazioni seguenti contengono valori incoerenti con il resto della colonna e con il calcolo: sono indicate con × nei grafici e escluse dalle statistiche degli scarti.</p><ul>${li.join('')}</ul>
+  <p>Ghia usa griglie 129² fino a Re = 3200 e 257² per Re ≥ 5000; le sue soluzioni sono convergenti entro l'errore di troncamento stimato (FMG), non a residuo nullo, per cui anche sulla stessa griglia sono attese differenze dell'ordine di 10⁻³ su ψ.</p>
+  <p>Per Re ≳ 8000 il flusso 2D reale perde stazionarietà (biforcazione di Hopf); le soluzioni a Re = 10000 sono soluzioni stazionarie delle equazioni discrete.</p>`);
+}
+
+/* ================= disegno ================= */
+let pend = false;
+function schedule() { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; draw(); updateStatus(); }); } }
+function updateStatus() {
+  const f = st.f; if (!f) return;
+  $('#s-it').textContent = f.itTot; $('#s-res').textContent = fe(f.resW, 1);
+  $('#g-it').textContent = f.itTot; $('#g-res').textContent = fe(f.resW, 2);
+  $('#g-dt').textContent = f.mode === 'time' ? f.t.toFixed(2) : f.dt.toFixed(4);
+  $('#g-cpu').textContent = (f.clock / 1000).toFixed(1);
+  $('#s-n').textContent = (f.Nx + 1) + (f.Ny !== f.Nx ? '×' + (f.Ny + 1) : '²');
+  const stg = f.stages.length > 1 ? ' · griglia ' + (f.stage + 1) + '/' + f.stages.length : '';
+  $('#r-campo').textContent = (f.Nx + 1) + (f.Ny !== f.Nx ? '×' + (f.Ny + 1) : '²') + stg;
+  if (f.state === 'run') $('#st-tag').textContent = 'in calcolo' + stg;
+}
+function sizeCanvas(cv, aspect) {
+  const w = cv.parentElement.clientWidth, h = Math.round(w * aspect), d = devicePixelRatio || 1;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px'; }
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return [c, w, h];
+}
+const layer = document.createElement('canvas');
+function draw() {
+  const f = dispFrame(); if (!f) return;
+  const ar = f.Ny / f.Nx;
+  let [c, w, h] = sizeCanvas($('#cv-campo'), Math.min(1.5, Math.max(0.62, ar * 0.9 + 0.1)));
+  const cv = $('#cv-campo'), d = devicePixelRatio || 1;
+  if (layer.width !== cv.width || layer.height !== cv.height) { layer.width = cv.width; layer.height = cv.height; }
+  const lc = layer.getContext('2d'); lc.setTransform(d, 0, 0, d, 0, 0);
+  drawField(lc, w, h, f, st.view, st.view.color);
+  blitCampo();
+  $('#leg-lev').textContent = !st.view.psi ? '' : st.view.levels === 'ghia' && f.std ? 'livelli: Tab. III di Ghia' : 'livelli uniformi';
+  $('#leg-gh').style.display = ghiaShown(f) ? 'inline-flex' : 'none';
+  [c, w, h] = sizeCanvas($('#cv-u'), 0.62); drawProfile(c, w, h, 'u', f, st.view.color, { screen: true });
+  [c, w, h] = sizeCanvas($('#cv-v'), 0.62); drawProfile(c, w, h, 'v', f, st.view.color, { screen: true });
+  [c, w, h] = sizeCanvas($('#cv-w'), 0.62); drawProfile(c, w, h, 'w', f, st.view.color, { screen: true });
+  { const ww = $('#cv-c').parentElement.clientWidth || 600; [c, w, h] = sizeCanvas($('#cv-c'), Math.max(360, Math.min(560, ww * 0.5)) / ww); drawEvo(c, w, h, st.view.color, true); }
+  updatePbar();
+  renderTables();
+  const cs = $('#cv-st'); if (cs && st.study && st.study.res && st.study.res.length) { [c, w, h] = sizeCanvas(cs, 0.42); drawStudy(c, w, h, st.view.color); }
+  if (st.view.parts || st.play.playing) ensureAnim();
+  if (rec && !job) recFrame();
+}
+new ResizeObserver(() => schedule()).observe($('.work'));
+
+/* ---- curve di livello: marching squares ---- */
+function contour(F, nx, ny, lev, seg) {
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const k = j * nx + i, a = F[k], b = F[k + 1], c = F[k + nx + 1], d = F[k + nx];
+    let id = 0; if (a > lev) id |= 1; if (b > lev) id |= 2; if (c > lev) id |= 4; if (d > lev) id |= 8;
+    if (id === 0 || id === 15) continue;
+    const e0 = () => [i + (lev - a) / (b - a), j], e1 = () => [i + 1, j + (lev - b) / (c - b)],
+          e2 = () => [i + (lev - d) / (c - d), j + 1], e3 = () => [i, j + (lev - a) / (d - a)];
+    switch (id) {
+      case 1: case 14: seg(e3(), e0()); break; case 2: case 13: seg(e0(), e1()); break;
+      case 3: case 12: seg(e3(), e1()); break; case 4: case 11: seg(e1(), e2()); break;
+      case 6: case 9: seg(e0(), e2()); break; case 7: case 8: seg(e3(), e2()); break;
+      case 5: case 10: {
+        const m = 0.25 * (a + b + c + d);
+        if ((id === 5) === (m > lev)) { seg(e3(), e2()); seg(e0(), e1()); } else { seg(e3(), e0()); seg(e1(), e2()); }
+        break;
+      }
+    }
+  }
+}
+const PSI_NEG = [-1e-10, -1e-7, -1e-5, -1e-4, -0.01, -0.03, -0.05, -0.07, -0.09, -0.1, -0.11, -0.115, -0.1175];
+const PSI_POS = [1e-8, 1e-7, 1e-6, 1e-5, 5e-5, 1e-4, 2.5e-4, 5e-4, 1e-3, 1.5e-3, 3e-3];
+const OM_G = [0, 0.5, -0.5, 1, -1, 2, -2, 3, -3, 4, 5];
+function levels(f) {
+  if (st.view.levels === 'ghia' && f.std) return { neg: PSI_NEG, pos: PSI_POS };
+  let mn = 0, mx = 0; for (const v of f.psi) { if (v < mn) mn = v; if (v > mx) mx = v; }
+  const neg = [], pos = [];
+  for (let i = 1; i <= 14; i++) neg.push(mn * (i - 0.5) / 14);
+  if (mx > 0) for (let i = 1; i <= 10; i++) pos.push(mx * (i - 0.5) / 10);
+  return { neg, pos };
+}
+function bayer(v, x, y) { const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; return v > (B[(y & 3) * 4 + (x & 3)] + 0.5) / 16; }
+function fieldImage(f, color) {
+  const nx = f.Nx + 1, ny = f.Ny + 1, cv = document.createElement('canvas');
+  const sc = nx < 100 ? 4 : nx < 200 ? 2 : 1;
+  cv.width = nx * sc; cv.height = ny * sc;
+  const c = cv.getContext('2d'), im = c.createImageData(cv.width, cv.height), D = im.data;
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+    const i = Math.min(nx - 1, Math.floor(x / sc)), j = ny - 1 - Math.min(ny - 1, Math.floor(y / sc));
+    const w = -f.om[j * nx + i];                       // omega_G
+    const t = Math.tanh(w / 3);                        // -1..1
+    const p = (y * cv.width + x) * 4;
+    if (color) {
+      const a = Math.abs(t), base = t > 0 ? [212, 80, 12] : [18, 114, 182];
+      D[p] = 255 + (base[0] - 255) * a * 0.75; D[p + 1] = 255 + (base[1] - 255) * a * 0.75; D[p + 2] = 255 + (base[2] - 255) * a * 0.75;
+    } else {
+      const on = bayer(Math.abs(t) * 0.55, x, y) && (t > 0 || ((x + y) & 1) === 0);
+      const g = on ? 0 : 255; D[p] = D[p + 1] = D[p + 2] = g;
+    }
+    D[p + 3] = 255;
+  }
+  c.putImageData(im, 0, 0); return cv;
+}
+function frameRect(w, h, f, pad) {
+  const Lx = 1, Ly = f.Ny / f.Nx, ml = pad ? pad[0] : 46, mb = pad ? pad[1] : 36, mt = 22, mr = 22;
+  const s = Math.min((w - ml - mr) / Lx, (h - mt - mb) / Ly);
+  const x0 = ml + ((w - ml - mr) - s * Lx) / 2, y0 = mt + ((h - mt - mb) - s * Ly) / 2;
+  return { x0, y0, s, Lx, Ly, X: (x) => x0 + x * s, Y: (y) => y0 + (Ly - y) * s };
+}
+function vortLabel(f) {
+  const L = [];
+  if (f.gv) for (const k of ['P', 'TL1', 'BL1', 'BR1', 'BL2', 'BR2']) if (f.gv[k]) L.push([k === 'P' ? 'P' : k, f.gv[k]]);
+  if (!f.gv) {
+    const cnt = {};
+    f.ex.slice(0, 12).forEach((e, i) => {
+      const Ly = f.Ny / f.Nx, hz = e.x < 1 / 3 ? 'L' : e.x > 2 / 3 ? 'R' : 'C', vt = e.y < Ly / 3 ? 'B' : e.y > 2 * Ly / 3 ? 'T' : 'M';
+      const key = i === 0 ? 'P' : vt + hz; cnt[key] = (cnt[key] || 0) + 1;
+      L.push([i === 0 ? 'P' : key + cnt[key], e]);
+    });
+  }
+  return L;
+}
+function drawField(c, w, h, f, V, color, opt) {
+  c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+  const R = frameRect(w, h, f), nx = f.Nx + 1, ny = f.Ny + 1, hh = f.h;
+  const X = (i) => R.X(i * hh), Y = (j) => R.Y(j * hh);
+  if (V.bg) { c.imageSmoothingEnabled = false; c.drawImage(fieldImage(f, color), R.x0, R.y0, R.s * R.Lx, R.s * R.Ly); }
+  if (V.grid) {
+    c.strokeStyle = INK; c.lineWidth = 1; c.beginPath();
+    const stp = Math.max(1, Math.round(f.Nx / 32));
+    for (let i = 0; i < nx; i += stp) { c.moveTo(X(i), Y(0)); c.lineTo(X(i), Y(ny - 1)); }
+    for (let j = 0; j < ny; j += stp) { c.moveTo(X(0), Y(j)); c.lineTo(X(nx - 1), Y(j)); }
+    c.setLineDash([1, 3]); c.stroke(); c.setLineDash([]);
+  }
+  c.save(); c.beginPath(); c.rect(R.x0, R.y0, R.s * R.Lx, R.s * R.Ly); c.clip();
+  const iso = (F, levs, dash, lw, col) => {
+    c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash);
+    for (const L of levs) { c.beginPath(); contour(F, nx, ny, L, (p, q) => { c.moveTo(X(p[0]), Y(p[1])); c.lineTo(X(q[0]), Y(q[1])); }); c.stroke(); }
+    c.setLineDash([]);
+  };
+  if (V.om) {
+    const om = f.om;
+    const lv = st.view.levels === 'ghia' && f.std ? OM_G.map((g) => -g) : (() => { let a = 0; for (const v of om) a = Math.max(a, Math.abs(v)); a = Math.min(a, 8); const L = []; for (let i = -7; i <= 7; i++) L.push(a * i / 7.5); return L; })();
+    iso(om, lv.filter((l) => l > 0), [], 1, color ? C_CALC : INK);
+    iso(om, lv.filter((l) => l < 0), [2, 3], 1, color ? C_REF : INK);
+    iso(om, lv.filter((l) => l === 0), [6, 3], 1.5, INK);
+  }
+  if (V.psi) {
+    const L = levels(f);
+    iso(f.psi, L.neg, [], V.om ? 1.5 : 2, INK);
+    iso(f.psi, L.pos, [5, 3], 1.5, color ? C_CALC : INK);
+  }
+  if (V.vec) {
+    const stp = Math.max(1, Math.round(f.Nx / 22)), psi = f.psi;
+    let um = 0; const A = [];
+    for (let j = stp; j < ny - 1; j += stp) for (let i = stp; i < nx - 1; i += stp) {
+      const k = j * nx + i, u = (psi[k + nx] - psi[k - nx]) / (2 * hh), v = -(psi[k + 1] - psi[k - 1]) / (2 * hh);
+      A.push([i, j, u, v]); um = Math.max(um, Math.hypot(u, v));
+    }
+    const sc = stp * hh * R.s * 0.9 / (um || 1);
+    c.strokeStyle = color ? C_CALC : INK; c.fillStyle = c.strokeStyle; c.lineWidth = 1.5;
+    for (const [i, j, u, v] of A) {
+      const x = X(i), y = Y(j), dx = u * sc, dy = -v * sc, L = Math.hypot(dx, dy); if (L < 1.5) { c.fillRect(x - 1, y - 1, 2, 2); continue; }
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx, y + dy); c.stroke();
+      const a = Math.atan2(dy, dx), hd = Math.min(5, L * 0.4);
+      c.beginPath(); c.moveTo(x + dx, y + dy); c.lineTo(x + dx - hd * Math.cos(a - 0.5), y + dy - hd * Math.sin(a - 0.5));
+      c.lineTo(x + dx - hd * Math.cos(a + 0.5), y + dy - hd * Math.sin(a + 0.5)); c.closePath(); c.fill();
+    }
+  }
+  if (V.traj && st.hist.length > 1) {
+    const tm = f.mode === 'time', cur = tm ? f.t : f.itTot, pts = [];
+    for (const r of st.hist) { if ((tm ? r[3] : r[0]) > cur + 1e-9) break; if (isFinite(r[6]) && isFinite(r[7])) pts.push(r); }
+    if (pts.length > 1) {
+      const stp = Math.max(1, Math.floor(pts.length / 1500));
+      c.strokeStyle = color ? C_CALC : INK; c.lineWidth = 2; c.setLineDash([1, 3]); c.beginPath();
+      for (let i = 0; i < pts.length; i += stp) { const X0 = R.X(pts[i][6]), Y0 = R.Y(pts[i][7]); if (i) c.lineTo(X0, Y0); else c.moveTo(X0, Y0); }
+      c.lineTo(R.X(pts[pts.length - 1][6]), R.Y(pts[pts.length - 1][7])); c.stroke(); c.setLineDash([]);
+      c.fillStyle = INK; c.fillRect(R.X(pts[0][6]) - 3, R.Y(pts[0][7]) - 3, 6, 6);
+    }
+  }
+  if (V.ctr) {
+    c.font = '15px VT323, monospace'; c.textBaseline = 'middle';
+    for (const [lab, e] of vortLabel(f)) {
+      const x = R.X(e.x), y = R.Y(e.y);
+      c.strokeStyle = INK; c.lineWidth = 2; c.fillStyle = PAPER;
+      c.beginPath();
+      if (e.psi < 0) { c.moveTo(x - 5, y); c.lineTo(x + 5, y); c.moveTo(x, y - 5); c.lineTo(x, y + 5); c.stroke(); }
+      else { c.arc(x, y, 3.5, 0, 7); c.fill(); c.stroke(); }
+      const tw = c.measureText(lab).width, lx = Math.min(R.X(R.Lx) - tw - 4, x + 7), ly = Math.max(R.y0 + 8, Math.min(R.Y(0) - 8, y - 9));
+      c.fillStyle = PAPER; c.fillRect(lx - 1, ly - 7, tw + 3, 14); c.fillStyle = INK; c.textAlign = 'left'; c.fillText(lab, lx, ly + 1);
+    }
+  }
+  if (opt && opt.ghia != null ? opt.ghia && ghiaRe(st.p) && f.std : ghiaShown(f)) drawGhiaOverlay(c, R, f, color);
+  c.restore();
+  // pareti
+  c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(R.x0, R.y0, R.s * R.Lx, R.s * R.Ly);
+  const p = st.p, arrow = (x, y, dx, dy) => {
+    const L = 22, ex = x + dx * L, ey = y + dy * L;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(ex, ey); c.stroke();
+    c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex - dx * 6 - dy * 4, ey - dy * 6 + dx * 4); c.lineTo(ex - dx * 6 + dy * 4, ey - dy * 6 - dx * 4); c.closePath(); c.fillStyle = INK; c.fill();
+  };
+  const xm = R.X(0.5), ym = R.Y(R.Ly / 2);
+  c.lineWidth = 2;
+  if (p.Ut) { c.lineWidth = 4; c.beginPath(); c.moveTo(R.X(0), R.y0); c.lineTo(R.X(1), R.y0); c.stroke(); c.lineWidth = 2; arrow(xm - 11 * Math.sign(p.Ut), R.y0 - 9, Math.sign(p.Ut), 0); }
+  if (p.Ub) { c.lineWidth = 4; c.beginPath(); c.moveTo(R.X(0), R.Y(0)); c.lineTo(R.X(1), R.Y(0)); c.stroke(); c.lineWidth = 2; arrow(R.X(0.375) - 11 * Math.sign(p.Ub), R.Y(0) + 9, Math.sign(p.Ub), 0); }
+  if (p.Vl) { c.lineWidth = 4; c.beginPath(); c.moveTo(R.x0, R.Y(0)); c.lineTo(R.x0, R.Y(R.Ly)); c.stroke(); c.lineWidth = 2; arrow(R.x0 - 9, R.Y(R.Ly * 0.375) + 11 * Math.sign(p.Vl), 0, -Math.sign(p.Vl)); }
+  if (p.Vr) { c.lineWidth = 4; c.beginPath(); c.moveTo(R.X(1), R.Y(0)); c.lineTo(R.X(1), R.Y(R.Ly)); c.stroke(); c.lineWidth = 2; arrow(R.X(1) + 9, ym + 11 * Math.sign(p.Vr), 0, -Math.sign(p.Vr)); }
+  // assi
+  c.fillStyle = INK; c.font = '16px VT323, monospace'; c.lineWidth = 2;
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+    c.beginPath(); c.moveTo(R.X(t), R.Y(0)); c.lineTo(R.X(t), R.Y(0) + 5); c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(t.toFixed(2), R.X(t), R.Y(0) + 7);
+  }
+  for (let t = 0; t <= R.Ly + 1e-9; t += 0.25) {
+    c.beginPath(); c.moveTo(R.x0, R.Y(t)); c.lineTo(R.x0 - 5, R.Y(t)); c.stroke();
+    c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(t.toFixed(2), R.x0 - 7, R.Y(t));
+  }
+  c.font = '14px "Pixelify Sans", sans-serif'; c.textAlign = 'right'; c.textBaseline = 'alphabetic';
+  c.textAlign = 'center'; c.fillText('x', R.X(0.875), R.Y(0) + 22); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('y', 4, R.Y(R.Ly - 0.125));
+}
+
+/* ---- sovrapposizione dei dati di Ghia sul campo ---- */
+function ghiaShown(f) { return !!(st.view.gfield && f && f.std && ghiaRe(st.p) && (!st.view.gconv || f.conv)); }
+const GS = 0.3;                         // scala dei profili di mezzeria: U del coperchio = 0.3 L
+function drawGhiaOverlay(c, R, f, color) {
+  const g = ghiaRe(st.p), pr = f.pr, cc = color ? C_CALC : INK, cr = color ? C_REF : INK;
+  // assi dei due profili
+  c.strokeStyle = INK; c.lineWidth = 1; c.setLineDash([2, 4]); c.beginPath();
+  c.moveTo(R.X(0.5), R.Y(0)); c.lineTo(R.X(0.5), R.Y(1)); c.moveTo(R.X(0), R.Y(0.5)); c.lineTo(R.X(1), R.Y(0.5)); c.stroke(); c.setLineDash([]);
+  const curve = (xs, ys) => {
+    for (const [col, lw] of [[PAPER, 6], [cc, 2.5]]) {
+      c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+      for (let i = 0; i < xs.length; i++) { if (i) c.lineTo(R.X(xs[i]), R.Y(ys[i])); else c.moveTo(R.X(xs[i]), R.Y(ys[i])); }
+      c.stroke();
+    }
+  };
+  curve(pr.U.map((u) => 0.5 + GS * u), pr.Y);            // u(y) lungo x = 0.5
+  curve(pr.X, pr.V.map((v) => 0.5 + GS * v));            // v(x) lungo y = 0.5
+  const pt = (x, y, bad) => {
+    const X = R.X(x), Y = R.Y(y); c.strokeStyle = cr; c.lineWidth = 2; c.beginPath();
+    if (bad) { c.moveTo(X - 4, Y - 4); c.lineTo(X + 4, Y + 4); c.moveTo(X + 4, Y - 4); c.lineTo(X - 4, Y + 4); c.stroke(); }
+    else { c.fillStyle = PAPER; c.arc(X, Y, 4, 0, 7); c.fill(); c.stroke(); }
+  };
+  GHIA.y.forEach((y, i) => pt(0.5 + GS * GHIA.u[g][i], y, ERRATA.u[g] && ERRATA.u[g][i]));
+  GHIA.x.forEach((x, i) => pt(x, 0.5 + GS * GHIA.v[g][i], ERRATA.v[g] && ERRATA.v[g][i]));
+  // centri dei vortici di Tab. V: quadrati vuoti, da confrontare con + e o del calcolo
+  c.strokeStyle = cr; c.lineWidth = 2;
+  for (const k of ['P', 'TL1', 'BL1', 'BR1', 'BL2', 'BR2']) { const v = GHIA.vort[k][g]; if (v) c.strokeRect(R.X(v[2]) - 6, R.Y(v[3]) - 6, 12, 12); }
+  // etichette dei profili
+  c.font = '15px VT323, monospace'; c.textBaseline = 'middle'; c.textAlign = 'left';
+  const tag = (t, X, Y) => { const tw = c.measureText(t).width; c.fillStyle = PAPER; c.fillRect(X - 2, Y - 8, tw + 4, 16); c.fillStyle = INK; c.fillText(t, X, Y + 1); };
+  const ju = Math.round(0.86 * f.Ny), iv = Math.round(0.2 * f.Nx);
+  tag('u(y)', R.X(0.5 + GS * pr.U[ju]) + 10, R.Y(pr.Y[ju]));
+  tag('v(x)', R.X(pr.X[iv]) - 10, R.Y(0.5 + GS * pr.V[iv]) - 16);
+}
+/* riga di sintesi del confronto: registro, scheda finale del video */
+function ghiaBanner(f, long) {
+  const g = ghiaRe(st.p), C = compare(f); if (!g || !C) return null;
+  const P = f.gv && f.gv.P, dp = P ? (P.psi - GHIA.vort.P[g][0]) / Math.abs(GHIA.vort.P[g][0]) * 100 : null;
+  return (long ? 'Confronto con Ghia (' + GHIA.grid[g] + '²): ' : 'GHIA 1982 (' + GHIA.grid[g] + '²)   ') + 'max|Δu| ' + Math.abs(C.u.max.d).toFixed(4) + '   max|Δv| ' + Math.abs(C.v.max.d).toFixed(4)
+    + (dp != null ? '   Δψmin ' + (dp >= 0 ? '+' : '') + dp.toFixed(2) + ' %' : '');
+}
+
+/* ---- grafici cartesiani ---- */
+function nice(a, b, n) {
+  const span = b - a || 1, step0 = span / n, m = 10 ** Math.floor(Math.log10(step0)), r = step0 / m;
+  const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * m;
+  const t = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9 * step; v += step) t.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+  return { t, step };
+}
+function plotXY(c, w, h, o) {
+  if (!o.noBg) { c.fillStyle = PAPER; c.fillRect(0, 0, w, h); }
+  const ml = 52, mb = o.mb ?? 38, mt = 26, mr = 20, pw = w - ml - mr, ph = h - mt - mb;
+  const [xa, xb] = o.xr, [ya, yb] = o.yr;
+  const X = (x) => ml + (x - xa) / (xb - xa) * pw, Y = (y) => mt + (yb - y) / (yb - ya) * ph;
+  c.strokeStyle = INK; c.fillStyle = INK; c.lineWidth = 2;
+  const tx = nice(xa, xb, Math.max(3, Math.floor(pw / 70)));
+  let ty = nice(ya, yb, Math.max(3, Math.floor(ph / 40)));
+  if (o.ylog && ty.step < 1) { const t = []; const stp = Math.max(1, Math.ceil((yb - ya) / 6)); for (let v = Math.ceil(ya / stp) * stp; v <= yb; v += stp) t.push(v); ty = { t, step: stp }; }
+  // linee dello zero
+  c.lineWidth = 1; c.setLineDash([2, 4]);
+  if (xa < 0 && xb > 0) { c.beginPath(); c.moveTo(X(0), mt); c.lineTo(X(0), mt + ph); c.stroke(); }
+  if (ya < 0 && yb > 0 && !o.ylog) { c.beginPath(); c.moveTo(ml, Y(0)); c.lineTo(ml + pw, Y(0)); c.stroke(); }
+  c.setLineDash([]); c.lineWidth = 2;
+  c.font = '16px VT323, monospace';
+  const lbl = (v, s) => { const d = Math.max(0, -Math.floor(Math.log10(s) + 1e-9)); return v.toFixed(Math.min(d, 4)); };
+  for (const v of tx.t) { c.beginPath(); c.moveTo(X(v), mt + ph); c.lineTo(X(v), mt + ph - 5); c.stroke(); if (!o.hideX) { c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(o.xfmt ? o.xfmt(v) : lbl(v, tx.step), X(v), mt + ph + 4); } }
+  for (const v of ty.t) { c.beginPath(); c.moveTo(ml, Y(v)); c.lineTo(ml + 5, Y(v)); c.stroke(); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(o.ylog ? '1E' + v : lbl(v, ty.step), ml - 5, Y(v)); }
+  c.font = '14px "Pixelify Sans", sans-serif';
+  c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillText(o.xl, ml + pw, h - 3);
+  c.textAlign = 'left'; c.fillText(o.yl, ml, mt - 8);
+  c.save(); c.beginPath(); c.rect(ml, mt, pw, ph); c.clip();
+  for (const s of o.series) {
+    c.strokeStyle = s.col || INK; c.fillStyle = s.col || INK; c.lineWidth = s.lw || 2;
+    if (s.kind === 'line') {
+      c.setLineDash(s.dash || []); c.beginPath();
+      let pen = false;
+      for (let i = 0; i < s.x.length; i++) { const x = X(s.x[i]), y = Y(s.y[i]); if (!isFinite(x) || !isFinite(y)) { pen = false; continue; } pen ? c.lineTo(x, y) : c.moveTo(x, y); pen = true; }
+      c.stroke(); c.setLineDash([]);
+    } else {
+      for (let i = 0; i < s.x.length; i++) {
+        const x = X(s.x[i]), y = Y(s.y[i]); c.beginPath();
+        if (s.flag && s.flag[i]) { c.moveTo(x - 4, y - 4); c.lineTo(x + 4, y + 4); c.moveTo(x + 4, y - 4); c.lineTo(x - 4, y + 4); c.stroke(); }
+        else if (s.kind === 'sq') { c.rect(x - 4, y - 4, 8, 8); c.stroke(); }
+        else { c.fillStyle = PAPER; c.arc(x, y, 4, 0, 7); c.fill(); c.stroke(); }
+      }
+    }
+  }
+  c.restore();
+  c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(ml, mt, pw, ph);
+  // legenda compatta
+  const leg = o.series.filter((s) => s.label);
+  if (leg.length) {
+    c.font = '15px VT323, monospace';
+    const lw = Math.max(...leg.map((s) => c.measureText(s.label).width)) + 40, lh = 17 * leg.length + 6;
+    const pos = o.legend || 'tr';
+    const lx = pos[1] === 'r' ? ml + pw - lw - 6 : pos[1] === 'c' ? ml + (pw - lw) / 2 : ml + 6, ly = pos[0] === 't' ? mt + 6 : mt + ph - lh - 6;
+    c.fillStyle = PAPER; c.fillRect(lx, ly, lw, lh); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(lx, ly, lw, lh);
+    leg.forEach((s, i) => {
+      const yy = ly + 12 + 17 * i;
+      c.strokeStyle = s.col || INK; c.fillStyle = s.col || INK; c.lineWidth = s.lw || 2;
+      if (s.kind === 'line') { c.setLineDash(s.dash || []); c.beginPath(); c.moveTo(lx + 6, yy); c.lineTo(lx + 30, yy); c.stroke(); c.setLineDash([]); }
+      else { c.beginPath(); c.fillStyle = PAPER; c.arc(lx + 18, yy, 4, 0, 7); c.fill(); c.stroke(); }
+      c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(s.label, lx + 36, yy + 1);
+    });
+  }
+  return { X, Y, ml, mt, pw, ph };
+}
+function profData(f, which, force) {
+  const pr = f.pr, g = st.view.ghia || force ? ghiaRe(st.p) : null;
+  if (which === 'u') return { cx: pr.U, cy: pr.Y, gx: g && GHIA.u[g], gy: g && GHIA.y, flag: g && ERRATA.u[g], swap: true };
+  if (which === 'v') return { cx: pr.X, cy: pr.V, gx: g && GHIA.x, gy: g && GHIA.v[g], flag: g && ERRATA.v[g] };
+  return { cx: pr.XW, cy: pr.W, gx: g && GHIA.xw, gy: g && GHIA.w[g] };
+}
+const plotCache = {};
+function drawProfile(c, w, h, which, f, color, opt) {
+  const d = profData(f, which, opt && opt.ghia), Ly = f.Ny / f.Nx;
+  const calc = { kind: 'line', x: d.cx, y: d.cy, col: color ? C_CALC : INK, label: 'calcolo ' + (f.Nx + 1) + (f.Ny !== f.Nx ? '×' + (f.Ny + 1) : '²') };
+  const S = [calc];
+  if (d.gx) {
+    const fl = d.gx.map((_, i) => !!(d.flag && d.flag[i]));
+    S.push({ kind: 'pts', x: d.gx, y: d.gy, col: color ? C_REF : INK, flag: fl, label: 'Ghia 1982 (' + GHIA.grid[st.p.Re] + '²)' });
+  }
+  let o;
+  if (which === 'u') {
+    let a = Math.min(...d.cx), b = Math.max(...d.cx); const pad = 0.06 * (b - a || 1);
+    o = { xr: [a - pad, b + pad], yr: [0, Ly], xl: 'u', yl: 'y', series: S, legend: 'tl' };
+  } else if (which === 'v') {
+    let a = Math.min(...d.cy), b = Math.max(...d.cy); const pad = 0.08 * (b - a || 1);
+    o = { xr: [0, 1], yr: [a - pad, b + pad], xl: 'x', yl: 'v', series: S, legend: 'bl' };
+  } else {
+    let vals = d.cy.filter((_, i) => d.cx[i] > 0.05 && d.cx[i] < 0.95);
+    if (d.gy) vals = vals.concat(d.gy);
+    let a = Math.min(...vals), b = Math.max(...vals); const pad = 0.1 * (b - a || 1);
+    o = { xr: [0, 1], yr: [Math.min(0, a - pad), b + pad], xl: 'x', yl: '−ω', series: S, legend: 'tc' };
+  }
+  const r = plotXY(c, w, h, o);
+  if (!(opt && opt.screen)) return;            // solo il grafico a schermo alimenta tooltip e intestazione
+  plotCache[which] = { r, o, d };
+  const tag = { u: '#r-u', v: '#r-v', w: '#r-w' }[which];
+  const g = ghiaRe(st.p);
+  $(tag).textContent = g ? 'Re ' + g : '—';
+}
+let evoMap = null;
+function drawEvo(c, w, h, color, screen) {
+  const H = st.hist, F = dispFrame(), tm = (F && F.mode === 'time') || (!F && st.p.mode === 'time');
+  c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+  const xs = H.map((r) => tm ? r[3] : r[0]);
+  const x1 = xs.length ? Math.max(xs[xs.length - 1], tm ? 1 : 10) : (tm ? 10 : 100);
+  const g = ghiaRe(st.p);
+  const cur = F ? (tm ? F.t : F.itTot) : null;
+  const ph = (h - 30) / 3;
+  const panels = [
+    { y: H.map((r) => r[4]), yl: 'ψmin del vortice primario', ref: g ? GHIA.vort.P[g][0] : null },
+    { y: H.map((r) => r[5]), yl: 'energia cinetica E = ½∫|u|² dA' },
+    { y: H.map((r) => Math.log10(Math.max(r[1], 1e-16))), y2: tm ? null : H.map((r) => Math.log10(Math.max(r[2], 1e-16))), yl: tm ? 'log₁₀ |∂ω/∂t| (RMS)' : 'log₁₀ residuo (ω continuo, ψ tratteggiato)', ylog: true, tol: Math.log10(st.p.tol) }
+  ];
+  panels.forEach((P, i) => {
+    let fin = P.y.filter(isFinite); if (P.y2) fin = fin.concat(P.y2.filter(isFinite));
+    if (P.ref != null) fin.push(P.ref);
+    if (P.ylog) fin = fin.filter((v) => v > -14);
+    if (P.tol != null && (tm ? st.p.stopSteady : true)) fin.push(P.tol);
+    let a = fin.length ? Math.min(...fin) : 0, b = fin.length ? Math.max(...fin) : 1;
+    if (P.ylog) { a = Math.floor(a) - 0.2; b = Math.ceil(b) + 0.2; } else { const pd = 0.08 * (b - a || Math.abs(b) || 1); a -= pd; b += pd; }
+    const S = [{ kind: 'line', x: xs, y: P.y, col: color ? C_CALC : INK }];
+    if (P.y2) S.push({ kind: 'line', x: xs, y: P.y2, dash: [5, 3], col: color ? C_REF : INK });
+    if (P.ref != null) S.push({ kind: 'line', x: [0, 1e12], y: [P.ref, P.ref], dash: [6, 4], lw: 1.5, col: color ? C_REF : INK });
+    if (P.tol != null) S.push({ kind: 'line', x: [0, 1e12], y: [P.tol, P.tol], dash: [1, 3], lw: 1.5 });
+    c.save(); c.translate(0, i * ph);
+    const last = i === 2;
+    const r = plotXY(c, w, ph + (last ? 30 : 0), { xr: [0, x1], yr: [a, b], xl: last ? (tm ? 't' : 'iterazione') : '', yl: P.yl, ylog: P.ylog, series: S, hideX: !last, mb: last ? 38 : 8, noBg: true,
+      xfmt: (v) => v >= 1e4 ? (v / 1000) + 'k' : String(+v.toFixed(2)) });
+    if (P.ref != null) { c.font = '15px VT323, monospace'; c.fillStyle = INK; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('Ghia (stazionario)', r.ml + r.pw - 4, r.Y(P.ref) - 2); }
+    if (cur != null && isFinite(cur)) {
+      const X = r.X(Math.min(cur, x1));
+      c.strokeStyle = INK; c.lineWidth = 2; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(X, r.mt); c.lineTo(X, r.mt + r.ph); c.stroke(); c.setLineDash([]);
+    }
+    if (i === 0 && screen) evoMap = { ml: r.ml, pw: r.pw, x0: 0, x1, tm };
+    c.restore();
+  });
+  if (screen) $('#r-c').textContent = tm ? 't = ' + (F ? F.t.toFixed(2) : '0') : 'it ' + (F ? F.itTot : 0);
+}
+/* versione compatta per il video: ψmin fino all'istante mostrato */
+function drawEvoMini(c, w, h, F, color) {
+  const tm = F.mode === 'time', H = st.hist, cur = tm ? F.t : F.itTot, g = ghiaRe(st.p);
+  const xs = [], ys = [];
+  for (const r of H) { const x = tm ? r[3] : r[0]; if (x > cur + 1e-9) break; xs.push(x); ys.push(r[4]); }
+  const x1 = H.length ? Math.max(tm ? H[H.length - 1][3] : H[H.length - 1][0], tm ? 1 : 10) : 10;
+  let a = 0, b = 0; for (const r of H) { if (r[4] < a) a = r[4]; if (r[4] > b) b = r[4]; }
+  if (g) a = Math.min(a, GHIA.vort.P[g][0]);
+  const pd = 0.08 * (b - a || 0.1);
+  const S = [{ kind: 'line', x: xs, y: ys, col: color ? C_CALC : INK, label: 'ψmin calcolato' }];
+  if (g) S.push({ kind: 'line', x: [0, 1e12], y: [GHIA.vort.P[g][0], GHIA.vort.P[g][0]], dash: [6, 4], lw: 1.5, col: color ? C_REF : INK, label: 'Ghia (stazionario)' });
+  const r = plotXY(c, w, h, { xr: [0, x1], yr: [a - pd, b + pd], xl: tm ? 't' : 'iterazione', yl: 'ψmin del vortice primario', series: S, legend: 'tr',
+    xfmt: (v) => v >= 1e4 ? (v / 1000) + 'k' : String(+v.toFixed(2)) });
+  if (xs.length) { c.fillStyle = color ? C_CALC : INK; c.fillRect(r.X(xs[xs.length - 1]) - 4, r.Y(ys[ys.length - 1]) - 4, 8, 8); }
+}
+/* ================= confronti ================= */
+function compare(f) {
+  const g = ghiaRe(st.p); if (!g || !f) return null;
+  const pr = f.pr, out = {};
+  const mk = (st0, xs, ys, Gs, Gv, fl, rel) => {
+    const rows = Gs.map((s, i) => { const cval = lagr4(xs, ys, s), gv = Gv[i]; const d = cval - gv; return { s, c: cval, g: gv, d, r: rel ? d / Math.abs(gv) : null, bad: !!(fl && fl[i]) }; });
+    const ok = rows.filter((r) => !r.bad), key = rel ? 'r' : 'd';
+    const mx = ok.reduce((m, r) => Math.abs(r[key]) > Math.abs(m[key]) ? r : m, ok[0]);
+    const rms = Math.sqrt(ok.reduce((a, r) => a + r[key] ** 2, 0) / ok.length);
+    return { rows, max: mx, rms, key };
+  };
+  out.u = mk('y', pr.Y, pr.U, GHIA.y, GHIA.u[g], ERRATA.u[g], false);
+  out.v = mk('x', pr.X, pr.V, GHIA.x, GHIA.v[g], ERRATA.v[g], false);
+  out.w = mk('x', pr.XW, pr.W, GHIA.xw, GHIA.w[g], null, true);
+  return out;
+}
+let tablesKey = '';
+function renderTables() {
+  const f = dispFrame(); if (!f) return;
+  const g = ghiaRe(st.p);
+  const key = [f.itTot, f.Nx, f.Ny, f.state || '', f.snap ? 's' : 'l', st.p.Re, g].join('|');
+  if (job && job.phase === 'video' && !job.held) return;        // durante il montaggio le tabelle si aggiornano solo alla fine
+  if (key === tablesKey) return;               // niente da aggiornare: si evita di ricostruire il DOM a ogni fotogramma
+  tablesKey = key;
+  // vortici
+  let html = '';
+  if (f.gv) {
+    const names = { P: 'Primario', TL1: 'Primo TL', BL1: 'Primo BL', BR1: 'Primo BR', BL2: 'Secondo BL', BR2: 'Secondo BR' };
+    const rows = [];
+    for (const k of ['P', 'TL1', 'BL1', 'BR1', 'BL2', 'BR2']) {
+      const cv = f.gv[k], gv = g && GHIA.vort[k][g];
+      if (!cv && !gv) continue;
+      const cell = (a, b, fmt) => `<td>${a != null ? fmt(a) : '—'}${g ? `<span class="g">${b != null ? fmt(b) : '—'}</span>` : ''}</td>`;
+      const dp = cv && gv ? ((cv.psi - gv[0]) / Math.abs(gv[0]) * 100) : null;
+      rows.push(`<tr><td>${names[k]}${g ? '<span class="g" style="font-size:12px">Ghia</span>' : ''}</td>` +
+        cell(cv && cv.psi, gv && gv[0], (x) => fg(x, 6)) + cell(cv && -cv.om, gv && gv[1], (x) => fg(x, 5)) +
+        cell(cv && cv.x, gv && gv[2], (x) => fx(x, 4)) + cell(cv && cv.y, gv && gv[3], (x) => fx(x, 4)) +
+        (k === 'P' ? '<td>—</td><td>—</td>' : cell(cv && cv.H, gv && gv[4], (x) => fx(x, 4)) + cell(cv && cv.V, gv && gv[5], (x) => fx(x, 4))) +
+        `<td>${dp != null ? (dp >= 0 ? '+' : '') + dp.toFixed(2) + ' %' : '—'}</td></tr>`);
+    }
+    html = `<table class="vt"><thead><tr><th>Vortice</th><th>ψ</th><th>ω<sub>G</sub></th><th>x</th><th>y</th><th>H<sub>L</sub></th><th>V<sub>L</sub></th><th>Δψ</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    <p class="note">Riga superiore: calcolo (centro raffinato con interpolazione parabolica); riga inferiore: Ghia${g ? ', griglia ' + GHIA.grid[g] + '²' : ''}. H<sub>L</sub>, V<sub>L</sub>: estensioni lungo le pareti (zeri della vorticità di parete).${g ? '' : ' Nessun dato di Ghia per Re = ' + st.p.Re + '.'}</p>`;
+  } else {
+    const L = vortLabel(f);
+    html = `<table><thead><tr><th>Vortice</th><th>ψ</th><th>ω</th><th>x</th><th>y</th><th>verso</th></tr></thead><tbody>${L.map(([l, e]) =>
+      `<tr><td>${esc(l)}</td><td>${fg(e.psi, 6)}</td><td>${fg(e.om, 5)}</td><td>${fx(e.x)}</td><td>${fx(e.y)}</td><td>${e.psi < 0 ? 'orario' : 'antiorario'}</td></tr>`).join('')}</tbody></table>
+      <p class="note">Configurazione fuori dal campo di Ghia: estremi locali di ψ ordinati per intensità; P = vortice più intenso, sigle per posizione (B/M/T, L/C/R).</p>`;
+  }
+  $('#vort').innerHTML = html;
+  $('#r-vt').textContent = f.gv ? (g ? 'confronto Re ' + g : 'solo calcolo') : (f.ex.length + ' estremi');
+  // scarti
+  const C = compare(f);
+  if (!C) {
+    $('#scarti').innerHTML = `<p class="note" style="margin:0">${isStd(st.p) ? 'Ghia tabula Re = 100, 400, 1000, 3200, 5000, 7500, 10000: per Re = ' + st.p.Re + ' non ci sono dati di confronto. Il calcolo resta disponibile; lo studio di griglia ne stima l\'accuratezza.' : 'Condizioni diverse da quelle di Ghia: confronto non applicabile. Lo studio di convergenza di griglia (G) ne stima l\'accuratezza.'}</p>`;
+    $('#r-sc').textContent = '—'; return;
+  }
+  const row = (nm, T, unit, rel) => {
+    const m = T.max, k = T.key;
+    const nb = T.rows.filter((r) => r.bad).length;
+    return `<tr><td>${nm}</td><td>${rel ? (100 * Math.abs(m[k])).toFixed(2) + ' %' : Math.abs(m[k]).toFixed(5)}</td><td>${rel ? (100 * T.rms).toFixed(2) + ' %' : T.rms.toFixed(5)}</td><td>${unit} = ${m.s.toFixed(4)}</td><td>${nb ? nb + ' (refuso)' : '—'}</td></tr>`;
+  };
+  const gN = GHIA.grid[g];
+  $('#scarti').innerHTML = `<div class="scroll"><table><thead><tr><th>Grandezza</th><th>max |Δ|</th><th>RMS Δ</th><th>punto peggiore</th><th>esclusi</th></tr></thead><tbody>
+    ${row('u(y), Tab. I', C.u, 'y', false)}${row('v(x), Tab. II', C.v, 'x', false)}${row('−ω = ω<sub>G</sub> sul coperchio, Tab. IV (relativo)', C.w, 'x', true)}</tbody></table></div>
+    <p class="note">Valori calcolati interpolati (Lagrange cubica) nelle stazioni di Ghia. Ghia: ${gN}², calcolo: ${f.Nx + 1}²${gN !== f.Nx + 1 ? ' — griglie diverse, scarti attesi maggiori' : ''}. ${f.state === 'run' ? 'Calcolo in corso: valori provvisori.' : ''}</p>
+    <div class="btns" style="margin-top:8px"><button class="btn" id="b-det">Dettaglio per stazione</button></div>`;
+  $('#b-det').onclick = detailDlg;
+  $('#r-sc').textContent = 'Re ' + g;
+}
+function detailDlg() {
+  const C = compare(dispFrame()); if (!C) return;
+  const tb = (T, s, nm, rel) => `<h3>${nm}</h3><div class="scroll"><table><thead><tr><th>${s}</th><th>calcolo</th><th>Ghia</th><th>Δ${rel ? ' %' : ''}</th></tr></thead><tbody>${T.rows.map((r) =>
+    `<tr class="${r.bad ? 'bad' : ''}"><td>${r.s.toFixed(4)}${r.bad ? ' ×' : ''}</td><td>${rel ? r.c.toFixed(4) : r.c.toFixed(5)}</td><td>${rel ? r.g.toFixed(4) : r.g.toFixed(5)}</td><td>${rel ? (100 * r.r).toFixed(2) : r.d.toFixed(5)}</td></tr>`).join('')}</tbody></table></div>`;
+  dialog('Dettaglio degli scarti · Re = ' + st.p.Re, tb(C.u, 'y', 'u lungo x = 0.5 (Tab. I)') + tb(C.v, 'x', 'v lungo y = 0.5 (Tab. II)') + tb(C.w, 'x', '−ω = ω<sub>G</sub> sul coperchio (Tab. IV)', true) +
+    '<p class="note">× = valore della tabella ritenuto un refuso (vedi Aiuto › Note sui dati di Ghia).</p>');
+}
+
+/* ================= studio di griglia ================= */
+function studyDialog() {
+  const N = st.p.N, L = [N >> 2, N >> 1, N].filter((n) => n >= 16);
+  const est = N >= 256 ? ' Con 257² e Re elevato può richiedere diversi minuti.' : '';
+  dialog('Studio di convergenza di griglia', `<p>Si risolve lo stesso caso (Re = ${st.p.Re}) su ${L.map((n) => (n + 1) + '²').join(', ')} fino alla tolleranza ${fe(st.p.tol, 0)}, poi si stimano ordine osservato, estrapolazione di Richardson e indice GCI per ψ<sub>min</sub>, ω<sub>G</sub> al centro, u<sub>min</sub>, v<sub>max</sub>, v<sub>min</sub> e ω<sub>G</sub> a metà coperchio.${est}</p>`,
+    [['Annulla', closeDlg], ['Avvia lo studio', () => {
+      closeDlg(); if (job) cancelJob('Registrazione video annullata: avviato lo studio di griglia');
+      st.hist = []; clearFrames(); st.studyRun = true; updatePbar();
+      W.postMessage({ cmd: 'study', p: Object.assign({}, st.p) }); setRunning(true); $('#st-tag').textContent = 'studio di griglia';
+    }, true]]);
+}
+function richardson(f1, f2, f3) {
+  const r = (f1 - f2) / (f2 - f3);
+  const p = r > 0 ? Math.log(r) / Math.LN2 : NaN;
+  const pe = isFinite(p) && p > 0.5 && p < 4 ? p : 2;
+  const ext = f3 + (f3 - f2) / (2 ** pe - 1), gci = 1.25 * Math.abs(f3 - f2) / ((2 ** pe - 1) * Math.abs(f3));
+  return { p, pe, ext, gci };
+}
+const SQ = [['psi', 'ψ<sub>min</sub>', 6], ['om', 'ω<sub>G</sub> al centro', 5], ['umin', 'u<sub>min</sub> (x = 0.5)', 5], ['vmax', 'v<sub>max</sub> (y = 0.5)', 5], ['vmin', 'v<sub>min</sub> (y = 0.5)', 5], ['wlid', 'ω<sub>G</sub> (0.5, 1)', 5]];
+function renderStudy() {
+  const S = st.study, el = $('#study');
+  if (!S || !S.res || !S.res.length) {
+    el.innerHTML = `<p class="note" style="margin:0">${S ? 'Studio in corso: griglia ' + (S.list[0] + 1) + '²…' : 'Nessuno studio eseguito. Simulazione › Studio di convergenza di griglia (G) risolve il caso corrente su tre griglie e stima l\'errore di discretizzazione.'}</p>
+      <div class="btns" style="margin-top:8px"><button class="btn" id="b-st2">Avvia lo studio</button></div>`;
+    const b = $('#b-st2'); if (b) b.onclick = studyDialog; return;
+  }
+  const R = S.res, g = ghiaRe(st.p);
+  const ghiaVal = (k) => {
+    if (!g) return null;
+    if (k === 'psi') return GHIA.vort.P[g][0]; if (k === 'om') return GHIA.vort.P[g][1];
+    if (k === 'wlid') return GHIA.w[g][7];
+    if (k === 'umin') return Math.min(...GHIA.u[g].filter((_, i) => !(ERRATA.u[g] && ERRATA.u[g][i])));
+    if (k === 'vmax') return Math.max(...GHIA.v[g].filter((_, i) => !(ERRATA.v[g] && ERRATA.v[g][i])));
+    if (k === 'vmin') return Math.min(...GHIA.v[g].filter((_, i) => !(ERRATA.v[g] && ERRATA.v[g][i])));
+  };
+  const head = '<tr><th>Grandezza</th>' + R.map((r) => `<th>${r.N + 1}²</th>`).join('') + (R.length === 3 ? '<th>ordine p</th><th>Richardson</th><th>GCI</th>' : '') + (g ? `<th>Ghia ${GHIA.grid[g]}²</th>` : '') + '</tr>';
+  const body = SQ.map(([k, nm, d]) => {
+    const v = R.map((r) => r[k]);
+    let extra = '';
+    if (R.length === 3) { const q = richardson(v[0], v[1], v[2]); extra = `<td>${isFinite(q.p) ? q.p.toFixed(2) : 'n.d.'}</td><td>${fg(q.ext, d)}</td><td>${(100 * q.gci).toFixed(2)} %</td>`; }
+    const gv = ghiaVal(k);
+    return `<tr><td>${nm}</td>${v.map((x) => `<td>${fg(x, d)}</td>`).join('')}${extra}${g ? `<td>${gv != null ? fg(gv, d) : '—'}</td>` : ''}</tr>`;
+  }).join('');
+  el.innerHTML = `<div class="scroll"><table><thead>${head}</thead><tbody>${body}<tr><td>iterazioni</td>${R.map((r) => `<td>${r.it}${r.conv ? '' : ' *'}</td>`).join('')}</tr></tbody></table></div>
+    <canvas class="cv" id="cv-st" style="margin-top:10px"></canvas>
+    <p class="note">Se p è lontano da 2 (o non definito) l'estrapolazione usa l'ordine formale p = 2. Il grafico riporta ψ<sub>min</sub> in funzione di h²: per uno schema del 2° ordine in regime asintotico i punti sono allineati.${g ? ' Il quadrato vuoto è il valore di Ghia alla sua griglia.' : ''}${R.some((r) => !r.conv) ? ' * = tolleranza non raggiunta.' : ''}</p>`;
+  const cv = $('#cv-st'); const [c, w, h] = sizeCanvas(cv, 0.42); drawStudy(c, w, h, st.view.color);
+}
+function drawStudy(c, w, h, color) {
+  const S = st.study; if (!S || !S.res.length) return;
+  const R = S.res, g = ghiaRe(st.p);
+  const xs = R.map((r) => (1 / r.N) ** 2), ys = R.map((r) => r.psi);
+  const series = [{ kind: 'pts', x: xs, y: ys, col: color ? C_CALC : INK, label: 'calcolo' }];
+  let all = ys.slice();
+  if (R.length === 3) {
+    const q = richardson(ys[0], ys[1], ys[2]);
+    const sl = (ys[2] - ys[1]) / (xs[2] - xs[1]);
+    series.push({ kind: 'line', x: [0, xs[0]], y: [ys[2] - sl * xs[2], ys[2] - sl * xs[2] + sl * xs[0]], dash: [5, 3], col: color ? C_CALC : INK, lw: 1.5, label: 'retta per le due griglie fini' });
+    series.push({ kind: 'pts', x: [0], y: [q.ext], col: color ? C_CALC : INK, flag: [true], label: '' });
+    all.push(q.ext);
+  }
+  if (g) { const hg = (1 / (GHIA.grid[g] - 1)) ** 2; series.push({ kind: 'sq', x: [hg], y: [GHIA.vort.P[g][0]], col: color ? C_REF : INK, label: '' }); all.push(GHIA.vort.P[g][0]); }
+  const a = Math.min(...all), b = Math.max(...all), pad = 0.12 * (b - a || 1e-3);
+  plotXY(c, w, h, { xr: [0, xs[0] * 1.08], yr: [a - pad, b + pad], xl: 'h²', yl: 'ψmin', series, legend: 'br', xfmt: (v) => v === 0 ? '0' : v.toExponential(0).toUpperCase().replace('E-', 'E-') });
+}
+
+/* ================= fotogrammi e riproduzione ================= */
+const snapCache = [];
+function ensureVel(F) {
+  if (F.u) return F;
+  const nx = F.Nx + 1, ny = F.Ny + 1, h = F.h, p = F.psi, W = F.walls || st.p;
+  const u = new Float32Array(nx * ny), v = new Float32Array(nx * ny);
+  for (let j = 1; j < F.Ny; j++) for (let i = 1; i < F.Nx; i++) { const k = j * nx + i; u[k] = (p[k + nx] - p[k - nx]) / (2 * h); v[k] = -(p[k + 1] - p[k - 1]) / (2 * h); }
+  for (let i = 1; i < F.Nx; i++) { const x = i * h, fl = W.lid === 'reg' ? 16 * x * x * (1 - x) * (1 - x) : 1; u[F.Ny * nx + i] = W.Ut * fl; u[i] = W.Ub; }
+  for (let j = 1; j < F.Ny; j++) { v[j * nx] = W.Vl; v[j * nx + F.Nx] = W.Vr; }
+  F.u = u; F.v = v; F.nx = nx; return F;
+}
+function snapFrame(s) {
+  if (s.F) return s.F;
+  const W = s.walls;
+  const F = { Nx: s.Nx, Ny: s.Ny, nx: s.Nx + 1, h: s.h, psi: s.psi, om: s.om, t: s.t, it: s.it, itTot: s.itTot, resW: s.resW, mode: s.mode, walls: W, snap: true, conv: !!s.conv };
+  ensureVel(F);
+  F.std = Math.abs(W.AR - 1) < 1e-9 && W.Ub === 0 && W.Vl === 0 && W.Vr === 0 && W.Ut > 0;
+  F.pr = profiles(F);
+  F.ex = extrema(F).sort((a, b) => Math.abs(b.psi) - Math.abs(a.psi)).slice(0, 24);
+  F.gv = F.std ? ghiaVortices(F) : null;
+  s.F = F; snapCache.push(s);
+  if (snapCache.length > 10) { const o = snapCache.shift(); if (!snapCache.includes(o)) delete o.F; }
+  return F;
+}
+function dispFrame() { return st.play.on && st.snaps.length ? snapFrame(st.snaps[Math.min(st.play.k, st.snaps.length - 1)]) : st.f; }
+function addSnap(m) {
+  if (m.replace && st.snaps.length) { const o = st.snaps.pop(); st.snapBytes -= o.psi.byteLength + o.om.byteLength; }
+  st.snaps.push(m); st.snapBytes += m.psi.byteLength + m.om.byteLength;
+  if (st.snapBytes > BUDGET && st.snaps.length > 8) {
+    const last = st.snaps.length - 1, cur = st.play.on ? st.snaps[st.play.k] : null;
+    st.snaps = st.snaps.filter((_, i) => i % 2 === 0 || i === last);
+    st.snapBytes = st.snaps.reduce((a, q) => a + q.psi.byteLength + q.om.byteLength, 0);
+    if (cur) { let b = 0, bd = Infinity; st.snaps.forEach((q, i) => { const d = Math.abs(q.itTot - cur.itTot); if (d < bd) { bd = d; b = i; } }); st.play.k = b; }
+    if (st.p.mode === 'time') { st.p.snapDt *= 2; tune({ snapDt: st.p.snapDt }); } else { st.p.snapIt *= 2; tune({ snapIt: st.p.snapIt }); }
+    log('Memoria dei fotogrammi al limite: tenuti uno su due, intervallo portato a ' + (st.p.mode === 'time' ? 'Δt = ' + st.p.snapDt : st.p.snapIt + ' iterazioni'));
+    syncUI();
+  }
+  updatePbar();
+}
+function updatePbar() {
+  const n = st.snaps.length, P = st.play, sl = $('#p-slider');
+  if (P.k > n - 1) P.k = Math.max(0, n - 1);
+  sl.max = Math.max(0, n - 1); sl.value = P.on ? P.k : Math.max(0, n - 1); sl.disabled = n < 2;
+  const q = P.on && n ? st.snaps[P.k] : null, mb = (st.snapBytes / 1048576).toFixed(0);
+  if (!(job && job.phase === 'video')) $('#p-read').textContent = q ? (q.mode === 'time' ? 't = ' + q.t.toFixed(2) : 'it ' + q.itTot) + ' · ' + (P.k + 1) + '/' + n + ' · ' + mb + ' MB'
+    : (job ? 'video: calcolo in corso · ' : 'dal vivo · ') + n + ' fotogrammi · ' + mb + ' MB';
+  const pr = $('#p-rec'); pr.textContent = rec || job ? '■ Concludi video' : '● Video…'; pr.disabled = !canSave(); pr.setAttribute('aria-pressed', String(!!(rec || job)));
+  $('#p-play').textContent = P.playing ? '❚❚ Pausa' : '▶ Riproduci';
+  $('#p-live').setAttribute('aria-pressed', String(!P.on));
+  ['#p-first', '#p-prev', '#p-play', '#p-next', '#p-last'].forEach((id) => { $(id).disabled = n < 1; });
+}
+function goFrame(k) { const n = st.snaps.length; if (!n || (job && job.phase === 'video')) return; st.play.on = true; st.play.k = Math.max(0, Math.min(n - 1, k)); st.play.acc = 0; schedule(); }
+const curK = () => st.play.on ? st.play.k : st.snaps.length - 1;
+$('#p-first').onclick = () => { st.play.playing = false; goFrame(0); };
+$('#p-last').onclick = () => { st.play.playing = false; goFrame(st.snaps.length - 1); };
+$('#p-prev').onclick = () => { st.play.playing = false; goFrame(curK() - 1); };
+$('#p-next').onclick = () => { st.play.playing = false; goFrame(curK() + 1); };
+$('#p-play').onclick = () => {
+  const P = st.play, n = st.snaps.length; if (!n || (job && job.phase === 'video')) return;
+  if (P.playing) { P.playing = false; schedule(); buildMenus(); return; }
+  if (!P.on || P.k >= n - 1) { P.on = true; P.k = 0; }
+  P.playing = true; P.acc = 0; ensureAnim(); schedule(); buildMenus();
+};
+$('#p-live').onclick = () => { if (job && job.phase === 'video') return; st.play.on = false; st.play.playing = false; schedule(); buildMenus(); };
+$('#p-slider').oninput = (e) => { st.play.playing = false; goFrame(+e.target.value); };
+$('#p-rec').onclick = () => videoDialog();
+$('#p-rate').value = String(st.play.rate);
+$('#p-rate').onchange = (e) => { st.play.rate = +e.target.value; };
+$('#p-loop').onchange = (e) => { st.play.loop = e.target.checked; };
+function advancePlay(dt) {
+  const P = st.play, n = st.snaps.length; if (!P.playing || !n) return false;
+  let ch = false;
+  const q0 = st.snaps[P.k];
+  if (q0.mode === 'time') {
+    P.acc += P.rate * dt; const T = q0.t + P.acc;
+    while (P.k + 1 < n && st.snaps[P.k + 1].t <= T + 1e-9) { P.k++; ch = true; }
+    if (ch) P.acc = T - st.snaps[P.k].t;
+  } else {
+    P.acc += P.rate * 10 * dt;
+    while (P.acc >= 1 && P.k + 1 < n) { P.k++; P.acc -= 1; ch = true; }
+  }
+  if (P.k >= n - 1 && !(st.running && st.p.rec)) {
+    if (P.loop && P.acc > 0.5) { P.k = 0; P.acc = 0; ch = true; }
+    else if (!P.loop && P.acc > 0.5) { P.playing = false; ch = true; buildMenus(); }
+  }
+  return ch;
+}
+/* --- particelle traccianti (Runge-Kutta 2, interpolazione bilineare) --- */
+const NP = 1500, PX = new Float32Array(NP), PY = new Float32Array(NP), PP = new Uint8Array(NP);
+let VU = 0, VV = 0;
+function seedParts() {
+  const Ly = st.p.AR;
+  for (let i = 0; i < NP; i++) { PX[i] = 0.005 + 0.99 * Math.random(); PY[i] = Ly * (0.005 + 0.99 * Math.random()); PP[i] = PY[i] > Ly / 2 ? 1 : 0; }
+}
+function velAt(F, x, y) {
+  const fi = x / F.h, fj = y / F.h;
+  const i = Math.max(0, Math.min(F.Nx - 1, Math.floor(fi))), j = Math.max(0, Math.min(F.Ny - 1, Math.floor(fj)));
+  const a = fi - i, b = fj - j, nx = F.nx, k = j * nx + i, u = F.u, v = F.v;
+  const w0 = (1 - a) * (1 - b), w1 = a * (1 - b), w2 = (1 - a) * b, w3 = a * b;
+  VU = w0 * u[k] + w1 * u[k + 1] + w2 * u[k + nx] + w3 * u[k + nx + 1];
+  VV = w0 * v[k] + w1 * v[k + 1] + w2 * v[k + nx] + w3 * v[k + nx + 1];
+}
+function advect(F, dt) {
+  if (!F || !(dt > 0)) return;
+  ensureVel(F);
+  const Lx = F.Nx * F.h, Ly = F.Ny * F.h, n = Math.min(40, Math.max(1, Math.ceil(dt * 1.5 / F.h))), d = dt / n, e = 1e-4;
+  for (let p = 0; p < NP; p++) {
+    let x = PX[p], y = PY[p];
+    for (let s = 0; s < n; s++) {
+      velAt(F, x, y); const xm = x + 0.5 * d * VU, ym = y + 0.5 * d * VV;
+      velAt(F, Math.min(Lx - e, Math.max(e, xm)), Math.min(Ly - e, Math.max(e, ym)));
+      x = Math.min(Lx - e, Math.max(e, x + d * VU)); y = Math.min(Ly - e, Math.max(e, y + d * VV));
+    }
+    PX[p] = x; PY[p] = y;
+  }
+}
+function drawParticles(c, w, h, F, color) {
+  const R = frameRect(w, h, F);
+  c.fillStyle = color ? C_CALC : INK;
+  for (let p = 0; p < NP; p++) if (PP[p]) c.fillRect(R.X(PX[p]) - 1.5, R.Y(PY[p]) - 1.5, 3, 3);
+  c.fillStyle = color ? C_REF : INK;
+  for (let p = 0; p < NP; p++) if (!PP[p]) { const X = R.X(PX[p]), Y = R.Y(PY[p]); c.fillRect(X - 2, Y - 0.75, 4, 1.5); c.fillRect(X - 0.75, Y - 2, 1.5, 4); }
+}
+function blitCampo() {
+  const cv = $('#cv-campo'); if (!cv.width || !layer.width) return;
+  const c = cv.getContext('2d'), d = devicePixelRatio || 1;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(layer, 0, 0);
+  if (st.view.parts) { const F = dispFrame(); if (F) { c.setTransform(d, 0, 0, d, 0, 0); drawParticles(c, cv.width / d, cv.height / d, F, st.view.color); } }
+}
+let anim = false, lastTs = 0;
+function ensureAnim() { if (anim) return; anim = true; lastTs = performance.now(); requestAnimationFrame(tick); }
+function tick(ts) {
+  const dt = Math.min(0.1, Math.max(0, (ts - lastTs) / 1000)); lastTs = ts;
+  if (job && job.phase === 'video') { requestAnimationFrame(tick); return; }     // durante il montaggio comanda montageStep
+  const ch = advancePlay(dt);
+  if (st.view.parts) {
+    // dal vivo, a calcolo in corso, le particelle seguono il tempo fisico calcolato; altrimenti la velocità di riproduzione
+    const liveRun = !st.play.on && st.running && st.f && st.f.mode === 'time';
+    advect(dispFrame(), dt * (liveRun ? st.liveRate : st.play.rate));
+  }
+  if (ch) { draw(); updateStatus(); } else if (st.view.parts) { blitCampo(); if (rec) recFrame(); }
+  if (st.play.playing || st.view.parts) requestAnimationFrame(tick); else anim = false;
+}
+/* --- trascinamento sull'evoluzione temporale --- */
+const cvc = $('#cv-c');
+function evoScrub(e) {
+  if (!evoMap || !st.snaps.length) return;
+  const r = cvc.getBoundingClientRect(), x = e.clientX - r.left;
+  const val = evoMap.x0 + (x - evoMap.ml) / evoMap.pw * (evoMap.x1 - evoMap.x0);
+  let b = 0, bd = Infinity; st.snaps.forEach((q, i) => { const d = Math.abs((evoMap.tm ? q.t : q.itTot) - val); if (d < bd) { bd = d; b = i; } });
+  st.play.playing = false; goFrame(b);
+}
+cvc.addEventListener('pointerdown', (e) => { try { cvc.setPointerCapture(e.pointerId); } catch (_) {} evoScrub(e); });
+cvc.addEventListener('pointermove', (e) => { if (e.buttons) evoScrub(e); });
+
+/* ================= tooltip ================= */
+const tip = $('#tip');
+function showTip(e, txt) { tip.textContent = txt; tip.style.display = 'block'; const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 6), y = Math.max(6, e.clientY - tip.offsetHeight - 10); tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+const hideTip = () => { tip.style.display = 'none'; };
+$('#cv-campo').addEventListener('pointermove', (e) => {
+  const f = dispFrame(); if (!f) return;
+  const cv = e.currentTarget, r = cv.getBoundingClientRect(), R = frameRect(r.width, r.height, f);
+  const x = (e.clientX - r.left - R.x0) / R.s, y = R.Ly - (e.clientY - r.top - R.y0) / R.s;
+  if (x < 0 || x > 1 || y < 0 || y > R.Ly) return hideTip();
+  const nx = f.Nx + 1, fi = x / f.h, fj = y / f.h, i = Math.min(f.Nx - 1, Math.floor(fi)), j = Math.min(f.Ny - 1, Math.floor(fj)), a = fi - i, b = fj - j;
+  const bil = (F) => (1 - a) * (1 - b) * F[j * nx + i] + a * (1 - b) * F[j * nx + i + 1] + (1 - a) * b * F[(j + 1) * nx + i] + a * b * F[(j + 1) * nx + i + 1];
+  const ii = Math.max(1, Math.min(f.Nx - 1, Math.round(fi))), jj = Math.max(1, Math.min(f.Ny - 1, Math.round(fj))), k = jj * nx + ii;
+  const u = (f.psi[k + nx] - f.psi[k - nx]) / (2 * f.h), v = -(f.psi[k + 1] - f.psi[k - 1]) / (2 * f.h);
+  showTip(e, `x ${x.toFixed(4)}  y ${y.toFixed(4)}\nψ ${fg(bil(f.psi), 5)}\nω ${fg(bil(f.om), 4)}\nu ${u.toFixed(4)}  v ${v.toFixed(4)}`);
+});
+for (const wch of ['u', 'v', 'w']) {
+  const cv = $('#cv-' + wch);
+  cv.addEventListener('pointermove', (e) => {
+    const P = plotCache[wch]; if (!P || !P.d.gx) return hideTip();
+    const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    let best = null, bd = 400;
+    const gx = P.d.gx, gy = P.d.gy;
+    for (let i = 0; i < gx.length; i++) {
+      const X = P.r.X(gx[i]), Y = P.r.Y(gy[i]);
+      const d2 = (X - mx) ** 2 + (Y - my) ** 2; if (d2 < bd) { bd = d2; best = i; }
+    }
+    if (best == null) return hideTip();
+    const C = compare(dispFrame()); if (!C) return hideTip();
+    const row = C[wch].rows[best], s = wch === 'u' ? 'y' : 'x';
+    showTip(e, `${s} = ${row.s.toFixed(4)}${row.bad ? '  (refuso)' : ''}\ncalcolo ${row.c.toFixed(5)}\nGhia    ${row.g.toFixed(5)}\nΔ ${wch === 'w' ? (100 * row.r).toFixed(2) + ' %' : row.d.toFixed(5)}`);
+  });
+  cv.addEventListener('pointerleave', hideTip);
+}
+$('#cv-campo').addEventListener('pointerleave', hideTip);
+
+/* ================= esportazioni ================= */
+const canSave = () => true;
+async function save(filename, data) {
+  // scaricamento ordinario del browser
+  try {
+    const blob = data instanceof Blob ? data : new Blob([data]);
+    const a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000); log('Scaricato: ' + filename); return true;
+  } catch (e) { log('Salvataggio non riuscito'); return false; }
+}
+const FIGS = { campo: ['Campo (ψ, ω)', 600, 600], u: ['u(y) a x = 0.5', 600, 420], v: ['v(x) a y = 0.5', 600, 420], w: ['−ω sul coperchio', 600, 420], c: ['Evoluzione verso lo stazionario', 600, 600], st: ['Studio di griglia: ψmin in funzione di h²', 600, 320] };
+function renderFig(c, key, w, h, color) {
+  const f = dispFrame();
+  if (key === 'campo') { drawField(c, w, h, f, st.view, color); if (st.view.parts) drawParticles(c, w, h, f, color); }
+  else if (key === 'c') drawEvo(c, w, h, color, false);
+  else if (key === 'st') drawStudy(c, w, h, color);
+  else drawProfile(c, w, h, key, f, color);
+  // didascalia con autore
+  c.font = '12px VT323, monospace'; c.fillStyle = INK; c.textAlign = 'right'; c.textBaseline = 'top';
+  c.fillText('Re = ' + st.p.Re + ' · ' + (f.Nx + 1) + (f.Ny !== f.Nx ? '×' + (f.Ny + 1) : '²') + (f.mode === 'time' ? ' · t = ' + f.t.toFixed(2) : '') + ' · B. Raucci', w - 4, 3);
+}
+function figSize(key) { const F = FIGS[key]; let [, w, h] = F; if (key === 'c') h = 600; if (key === 'campo') { const ar = dispFrame().Ny / dispFrame().Nx; h = Math.round(w * Math.min(1.6, Math.max(0.6, ar)) ); } return [w, h]; }
+function exportDialog() {
+  if (!st.f) return;
+  const opts = Object.entries(FIGS).filter(([k]) => k !== 'st' || (st.study && st.study.res && st.study.res.length)).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('');
+  dialog('Esporta figura', `<div class="row"><label for="ex-f">Figura</label><select id="ex-f">${opts}</select></div>
+    <div class="row"><span class="lab">Formato</span><label class="chk"><input type="radio" name="exf" value="pdf" checked>PDF vettoriale</label><label class="chk"><input type="radio" name="exf" value="png">PNG 300 dpi</label></div>
+    <div class="row"><span class="lab">Colori</span><label class="chk"><input type="radio" name="exc" value="bn" ${st.view.color ? '' : 'checked'}>bianco e nero</label><label class="chk"><input type="radio" name="exc" value="col" ${st.view.color ? 'checked' : ''}>colore</label></div>
+    <p class="note">La figura riproduce le opzioni di Vista correnti. Dimensione: 600 px CSS = 159 mm (PNG a 300 dpi: 1875 px di lato).</p>`,
+    [['Annulla', closeDlg], ['Esporta', () => {
+      const key = $('#ex-f').value, fmt = document.querySelector('input[name=exf]:checked').value, color = document.querySelector('input[name=exc]:checked').value === 'col';
+      closeDlg(); exportFig(key, fmt, color);
+    }, true]]);
+}
+async function exportFig(key, fmt, color) {
+  const F0 = dispFrame(), [w, h] = figSize(key), base = 'cavita_Re' + st.p.Re + '_' + (F0.Nx + 1) + '_' + key + (F0.snap && F0.mode === 'time' ? '_t' + F0.t.toFixed(2) : '');
+  if (fmt === 'png') {
+    const k = 300 / 96, cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+    const c = cv.getContext('2d'); c.scale(k, k); renderFig(c, key, w, h, color);
+    const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+    const bytes = pngDpi(new Uint8Array(await blob.arrayBuffer()), 300);
+    await save(base + '.png', bytes);
+  } else {
+    const P = new PDFCtx(w, h); renderFig(P, key, w, h, color);
+    await save(base + '.pdf', P.bytes());
+  }
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function pngDpi(png, dpi) {
+  const ppm = Math.round(dpi / 0.0254), ch = new Uint8Array(21), dv = new DataView(ch.buffer);
+  dv.setUint32(0, 9); ch.set([112, 72, 89, 115], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); ch[16] = 1;
+  dv.setUint32(17, crc32(ch.subarray(4, 17)));
+  const out = new Uint8Array(png.length + 21); out.set(png.subarray(0, 33)); out.set(ch, 33); out.set(png.subarray(33), 54); return out;
+}
+/* --- contesto PDF minimo, compatibile con le chiamate di disegno usate sopra --- */
+const HELV = (() => { const w = '278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584'.split(',').map(Number); return (ch) => { const c = ch.charCodeAt(0); return c >= 32 && c <= 126 ? w[c - 32] : 556; }; })();
+const GREEK = { 'ψ': 'y', 'ω': 'w', 'Δ': 'D', 'τ': 't', 'α': 'a', 'ν': 'n', '≈': '\u00bb', '∂': '\u00b6', '∫': '\u00f2' };
+class PDFCtx {
+  constructor(w, h) { this.w = w; this.h = h; this.k = 0.75; this.o = []; this.p = []; this.stack = []; this.img = [];
+    Object.assign(this, { lineWidth: 1, strokeStyle: INK, fillStyle: INK, font: '16px sans', textAlign: 'left', textBaseline: 'alphabetic', dash: [], imageSmoothingEnabled: true });
+    this.o.push(`${this.k} 0 0 ${-this.k} 0 ${(h * this.k).toFixed(3)} cm 1 J 1 j`); }
+  n(v) { return (+v).toFixed(2); }
+  col(s) { if (s[0] === '#') { if (s.length === 4) s = '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3]; const v = parseInt(s.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map((x) => (x / 255).toFixed(3)).join(' '); } return '0 0 0'; }
+  save() { this.stack.push([this.lineWidth, this.strokeStyle, this.fillStyle, this.font, this.textAlign, this.textBaseline, this.dash]); this.o.push('q'); }
+  restore() { [this.lineWidth, this.strokeStyle, this.fillStyle, this.font, this.textAlign, this.textBaseline, this.dash] = this.stack.pop(); this.o.push('Q'); }
+  translate(x, y) { this.o.push(`1 0 0 1 ${this.n(x)} ${this.n(y)} cm`); }
+  scale() {} setTransform() {}
+  beginPath() { this.p = []; }
+  moveTo(x, y) { this.p.push(`${this.n(x)} ${this.n(y)} m`); this.last = [x, y]; }
+  lineTo(x, y) { this.p.push(`${this.n(x)} ${this.n(y)} l`); this.last = [x, y]; }
+  closePath() { this.p.push('h'); }
+  rect(x, y, w, h) { this.p.push(`${this.n(x)} ${this.n(y)} ${this.n(w)} ${this.n(h)} re`); }
+  arc(x, y, r, a0, a1) { const n = 20, A = Math.min(a1 - a0, 2 * Math.PI); for (let i = 0; i <= n; i++) { const a = a0 + A * i / n, px = x + r * Math.cos(a), py = y + r * Math.sin(a); (i === 0 && !this.p.length) ? this.moveTo(px, py) : this.lineTo(px, py); } }
+  setLineDash(d) { this.dash = d.slice(); }
+  gs() { return `${this.n(this.lineWidth)} w [${this.dash.map((v) => this.n(v)).join(' ')}] 0 d ${this.col(this.strokeStyle)} RG ${this.col(this.fillStyle)} rg`; }
+  stroke() { if (this.p.length) this.o.push(this.gs(), this.p.join(' ') + ' S'); }
+  fill() { if (this.p.length) this.o.push(this.gs(), this.p.join(' ') + ' f'); }
+  clip() { this.o.push(this.p.join(' ') + ' W n'); this.p = []; }
+  fillRect(x, y, w, h) { this.o.push(this.gs(), `${this.n(x)} ${this.n(y)} ${this.n(w)} ${this.n(h)} re f`); }
+  strokeRect(x, y, w, h) { this.o.push(this.gs(), `${this.n(x)} ${this.n(y)} ${this.n(w)} ${this.n(h)} re S`); }
+  size() { const m = /([\d.]+)px/.exec(this.font); return m ? +m[1] * (/VT323/.test(this.font) ? 0.8 : 0.9) : 12; }
+  runs(s) { const R = []; for (const ch0 of s.replace(/−/g, '-').replace(/₁₀/g, '10').replace(/[²]/g, '²')) { const gr = GREEK[ch0]; const f = gr ? 'F2' : 'F1', ch = gr || ch0; if (R.length && R[R.length - 1][0] === f) R[R.length - 1][1] += ch; else R.push([f, ch]); } return R; }
+  measureText(s) { const z = this.size(); let w = 0; for (const [f, t] of this.runs(s)) for (const ch of t) w += (f === 'F2' ? 600 : HELV(ch)) * z / 1000; return { width: w }; }
+  fillText(s, x, y) {
+    s = String(s); const z = this.size(), w = this.measureText(s).width;
+    if (this.textAlign === 'center') x -= w / 2; else if (this.textAlign === 'right') x -= w;
+    if (this.textBaseline === 'middle') y += 0.35 * z; else if (this.textBaseline === 'top') y += 0.78 * z; else if (this.textBaseline === 'bottom') y -= 0.22 * z;
+    const parts = [];
+    for (const [f, t] of this.runs(s)) {
+      let e = ''; for (const ch of t) { const c = ch.charCodeAt(0); if (ch === '(' || ch === ')' || ch === '\\') e += '\\' + ch; else if (c > 126 || c < 32) e += '\\' + (c & 255).toString(8).padStart(3, '0'); else e += ch; }
+      parts.push(`/${f} ${this.n(z)} Tf (${e}) Tj`);
+    }
+    this.o.push(`${this.col(this.fillStyle)} rg BT 1 0 0 -1 ${this.n(x)} ${this.n(y)} Tm ${parts.join(' ')} ET`);
+  }
+  drawImage(cv, x, y, w, h) {
+    const c = cv.getContext('2d'), d = c.getImageData(0, 0, cv.width, cv.height).data;
+    let s = ''; for (let i = 0; i < d.length; i += 4) s += String.fromCharCode(d[i], d[i + 1], d[i + 2]);
+    const id = 'Im' + this.img.length; this.img.push({ id, w: cv.width, h: cv.height, s });
+    this.o.push(`q ${this.n(w)} 0 0 ${this.n(-h)} ${this.n(x)} ${this.n(y + h)} cm /${id} Do Q`);
+  }
+  bytes() {
+    const objs = [], add = (s) => { objs.push(s); return objs.length; };
+    const content = this.o.join('\n');
+    const cat = add(''), pages = add(''), f1 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'), f2 = add('<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>');
+    const xo = this.img.map((im) => [im.id, add(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${im.s.length} >>\nstream\n${im.s}\nendstream`)]);
+    const cs = add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+    const page = add(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${(this.w * this.k).toFixed(2)} ${(this.h * this.k).toFixed(2)}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> /XObject << ${xo.map(([n, i]) => `/${n} ${i} 0 R`).join(' ')} >> >> /Contents ${cs} 0 R >>`);
+    objs[cat - 1] = `<< /Type /Catalog /Pages ${pages} 0 R >>`;
+    objs[pages - 1] = `<< /Type /Pages /Kids [${page} 0 R] /Count 1 >>`;
+    let out = '%PDF-1.4\n%âãÏÓ\n'; const off = [];
+    objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+    const xr = out.length;
+    out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+    out += `trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R /Info << /Producer (Cavita - B. Raucci) /Author (Biagio Raucci) >> >>\nstartxref\n${xr}\n%%EOF`;
+    const b = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) b[i] = out.charCodeAt(i) & 255; return b;
+  }
+}
+function exportCSV() {
+  const f = dispFrame(); if (!f) return;
+  const g = ghiaRe(st.p), L = [];
+  L.push('# Cavita - Re=' + st.p.Re + ' griglia=' + (f.Nx + 1) + 'x' + (f.Ny + 1) + ' iterazioni=' + f.itTot + (f.mode === 'time' ? ' t=' + f.t : '') + ' residuo=' + f.resW.toExponential(3) + ' autore=Biagio Raucci');
+  L.push('# u lungo x=0.5'); L.push('y,u_calcolo');
+  f.pr.Y.forEach((y, i) => L.push(y.toFixed(6) + ',' + f.pr.U[i].toFixed(7)));
+  L.push('# v lungo y=H/2'); L.push('x,v_calcolo');
+  f.pr.X.forEach((x, i) => L.push(x.toFixed(6) + ',' + f.pr.V[i].toFixed(7)));
+  L.push('# omega_G = -omega sul coperchio'); L.push('x,omegaG_calcolo');
+  f.pr.XW.forEach((x, i) => L.push(x.toFixed(6) + ',' + f.pr.W[i].toFixed(6)));
+  const C = compare(f);
+  if (C) for (const [k, s] of [['u', 'y'], ['v', 'x'], ['w', 'x']]) {
+    L.push('# confronto con Ghia, ' + k); L.push(s + ',calcolo,ghia,differenza,refuso');
+    C[k].rows.forEach((r) => L.push([r.s, r.c.toFixed(6), r.g, r.d.toFixed(6), r.bad ? 1 : 0].join(',')));
+  }
+  L.push('# vortici'); L.push('sigla,psi,omega,x,y');
+  vortLabel(f).forEach(([l, e]) => L.push([l, e.psi.toExponential(6), e.om.toExponential(6), e.x.toFixed(5), e.y.toFixed(5)].join(',')));
+  if (st.hist.length) { L.push('# evoluzione'); L.push('iterazione,t,residuo_omega,residuo_psi,psimin,energia_cinetica,xc,yc'); st.hist.forEach((r) => L.push([r[0], r[3], r[1], r[2], r[4], r[5], r[6], r[7]].join(','))); }
+  if (st.study && st.study.res) { L.push('# studio di griglia'); L.push('N,' + SQ.map((q) => q[0]).join(',')); st.study.res.forEach((r) => L.push((r.N + 1) + ',' + SQ.map((q) => r[q[0]]).join(','))); }
+  save('cavita_Re' + st.p.Re + '_' + (f.Nx + 1) + '.csv', L.join('\n'));
+}
+
+/* ================= video ================= */
+const radio = (n) => { const e = document.querySelector('input[name=' + n + ']:checked'); return e ? e.value : null; };
+const clampN = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
+/* formati che il browser sa registrare: al più un MP4 e un WebM */
+function videoFormats() {
+  const out = []; if (!window.MediaRecorder) return out;
+  const first = (L) => L.find((t) => MediaRecorder.isTypeSupported(t));
+  const mp4 = first(['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4']);
+  const webm = first(['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']);
+  if (mp4) out.push([mp4, 'MP4 · H.264']);
+  if (webm) out.push([webm, 'WebM · ' + (webm.includes('vp8') ? 'VP8' : 'VP9')]);
+  return out;
+}
+/* i WebM del registratore non hanno la durata nell'intestazione: la si aggiunge all'elemento Info (EBML) */
+async function fixWebmDuration(blob, ms) {
+  try {
+    const head = new Uint8Array(await blob.slice(0, 8192).arrayBuffer());
+    let p = -1; for (let i = 0; i < head.length - 12; i++) if (head[i] === 0x15 && head[i + 1] === 0x49 && head[i + 2] === 0xa9 && head[i + 3] === 0x66) { p = i; break; }
+    if (p < 0) return blob;
+    const vint = (q) => { let len = 1; while (len <= 8 && !(head[q] & (0x80 >> (len - 1)))) len++; let v = head[q] & (0xff >> len); for (let i = 1; i < len; i++) v = v * 256 + head[q + i]; return [v, len]; };
+    const [size, len] = vint(p + 4), start = p + 4 + len, end = start + size;
+    if (len > 8 || end > head.length) return blob;
+    for (let i = start; i < end;) {               // figli di Info: se Duration c'è già non si tocca nulla
+      let idl = 1; while (idl <= 4 && !(head[i] & (0x80 >> (idl - 1)))) idl++;
+      const [sz, sl] = vint(i + idl);
+      if (idl === 2 && head[i] === 0x44 && head[i + 1] === 0x89) return blob;
+      i += idl + sl + sz;
+    }
+    const dur = new Uint8Array(11); dur[0] = 0x44; dur[1] = 0x89; dur[2] = 0x88; new DataView(dur.buffer).setFloat64(3, ms);
+    const hdr = new Uint8Array(12), n = size + 11; hdr.set([0x15, 0x49, 0xa9, 0x66, 0x01]);
+    for (let i = 0; i < 7; i++) hdr[11 - i] = Math.floor(n / 2 ** (8 * i)) & 255;
+    return new Blob([head.subarray(0, p), hdr, head.subarray(start, end), dur, blob.slice(end)], { type: blob.type });
+  } catch (e) { return blob; }
+}
+function videoDialog() {
+  if (rec || job) { concludeRec(); return; }
+  if (!st.f) return;
+  const n = st.snaps.length, fm = videoFormats();
+  if (!fm.length) { log('Registrazione video non supportata da questo browser'); return; }
+  dialog('Registra video', `
+    <h3 style="margin-top:0">Che cosa registrare</h3>
+    <label class="chk"><input type="radio" name="vs" value="full" checked>La simulazione intera, dall'inizio</label>
+    <label class="chk"><input type="radio" name="vs" value="frames"${n < 2 ? ' disabled' : ''}>I ${n} fotogrammi già registrati, dal primo all'ultimo</label>
+    <label class="chk"><input type="radio" name="vs" value="screen">Lo schermo da adesso, con arresto manuale</label>
+    <div id="vd-full">
+      <h3>Simulazione</h3>
+      <div class="row"><label for="vd-mode">Modalità</label><select id="vd-mode"><option value="time">tempo fisico (transitorio)</option><option value="steady">stazionaria (iterazioni)</option></select></div>
+      <div class="row" style="flex-wrap:wrap"><span class="lab">Si conclude</span>
+        <label class="chk"><input type="radio" name="ve" value="conv" checked>a convergenza</label>
+        <label class="chk"><input type="radio" name="ve" value="n">dopo</label>
+        <input type="number" id="vd-n" value="1000" min="10" max="1000000" step="10" style="flex:0 0 100px" aria-label="Numero di passi"><span id="vd-nl">passi</span></div>
+      <p class="note" id="vd-est" style="margin:0 0 10px"></p>
+    </div>
+    <div class="row" id="vd-len" style="flex-wrap:wrap"><label for="vd-s">Durata filmato</label><input type="number" id="vd-s" value="20" min="3" max="300" step="1" style="flex:0 0 100px"><span>secondi</span></div>
+    <div class="row"><label for="vd-fmt">Formato</label><select id="vd-fmt">${fm.map(([t, l]) => `<option value="${esc(t)}">${esc(l)}</option>`).join('')}</select></div>
+    <h3>Parti del filmato</h3>
+    <label class="chk"><input type="checkbox" id="vp-f" checked>Animazione del campo</label>
+    <label class="chk"><input type="checkbox" id="vp-p" checked>Grafici: u(y), v(x) e ψmin nel tempo</label>
+    <label class="chk"><input type="checkbox" id="vp-v" checked>Valori: Re, griglia, tempo o iterazione, residuo</label>
+    <div id="vd-cardrow">
+      <label class="chk"><input type="checkbox" id="vd-card" checked>A convergenza, chiudi con la sovrapposizione ai dati di Ghia</label>
+      <div class="row"><label for="vd-hold">tenuta per</label><input type="number" id="vd-hold" value="4" min="1" max="20" step="1" style="flex:0 0 100px"><span>secondi</span></div>
+    </div>
+    <p class="note" id="vd-note"></p>`,
+    [['Annulla', closeDlg], ['Avvia registrazione', startFromDialog, true]]);
+  $('#vd-mode').value = 'time'; if (st.vfmt && fm.some(([t]) => t === st.vfmt)) $('#vd-fmt').value = st.vfmt;
+  const upd = () => {
+    const src = radio('vs'), tm = $('#vd-mode').value === 'time', p = st.p;
+    $('#vd-full').hidden = src !== 'full'; $('#vd-len').hidden = src === 'screen'; $('#vd-cardrow').hidden = src === 'screen';
+    $('#vd-nl').textContent = tm ? 'passi temporali' : 'iterazioni';
+    const dt = p.dtTimeAuto ? Math.min(2.5 / p.N, 0.05) : p.dtTime, N = clampN($('#vd-n').value, 10, 1e6, 1000);
+    $('#vd-est').textContent = radio('ve') === 'n'
+      ? (tm ? 'Con Δt = ' + dt.toPrecision(3) + ' sono ' + (N * dt).toFixed(2) + ' unità di tempo L/U.' : 'Si ferma dopo ' + N + ' iterazioni anche se il residuo non è sotto la tolleranza.')
+      : (tm ? 'Si ferma quando |∂ω/∂t| (RMS) scende sotto ' + fe(p.tol, 0) + ': è lo stato stazionario.' : 'Si ferma quando il residuo scende sotto ' + fe(p.tol, 0) + '.')
+        + (ghiaRe(Object.assign({}, p)) ? '' : ' Per Re = ' + p.Re + ' o pareti diverse non ci sono dati di Ghia da sovrapporre.');
+    $('#vd-note').textContent = (src === 'screen' ? '' : 'Filmato a 30 fotogrammi/s. ') + (src === 'full' ? 'Il campo viene azzerato e il calcolo riparte con il caso corrente (Re = ' + p.Re + ', griglia ' + (p.N + 1) + (p.AR !== 1 ? '×' + (Math.round(p.N * p.AR) + 1) : '²') + '). Finito il calcolo, il filmato è montato a cadenza uniforme e salvato; durante il montaggio tieni la pagina in primo piano.'
+      : src === 'frames' ? 'I fotogrammi in memoria sono montati a cadenza uniforme nella durata indicata, con le opzioni di Vista correnti.'
+      : 'Si riprende ciò che compare a schermo, calcolo o riproduzione, finché non concludi la registrazione (File, tasto V o pulsante sotto il campo).');
+  };
+  $('#dlg-b').querySelectorAll('input,select').forEach((e) => e.addEventListener('input', upd));
+  upd();
+}
+function startFromDialog() {
+  const src = radio('vs'), parts = { f: $('#vp-f').checked, p: $('#vp-p').checked, v: $('#vp-v').checked };
+  if (!parts.f && !parts.p && !parts.v) { $('#vd-note').textContent = 'Scegli almeno una parte del filmato.'; return; }
+  const o = { src, parts, dur: clampN($('#vd-s').value, 3, 300, 20), card: $('#vd-card').checked, hold: clampN($('#vd-hold').value, 1, 20, 4),
+    mode: $('#vd-mode').value, end: radio('ve') || 'conv', n: Math.round(clampN($('#vd-n').value, 10, 1e6, 1000)) };
+  st.vfmt = $('#vd-fmt').value;
+  closeDlg();
+  if (src === 'screen') { if (openRecorder(parts, false)) log('Registrazione dello schermo avviata'); }
+  else if (src === 'frames') { job = Object.assign(o, { phase: 'idle' }); startMontage(); }
+  else startFullJob(o);
+}
+/* simulazione intera: si azzera, si calcola registrando i fotogrammi, poi si monta il filmato */
+function startFullJob(o) {
+  const p = st.p, tm = o.mode === 'time', nf = o.dur * 30;
+  job = Object.assign(o, { phase: 'calc', starting: true, saved: { rec: p.rec, stopSteady: p.stopSteady, tEnd: p.tEnd } });
+  if (tm) { const dt = p.dtTimeAuto ? Math.min(2.5 / p.N, 0.05) : p.dtTime; job.snapDt = o.end === 'n' ? Math.max(dt, o.n * dt / nf) : 0.1; job.snapIt = st.rec0.it; }
+  else { job.snapIt = o.end === 'n' ? Math.max(1, Math.round(o.n / nf)) : 4; job.snapDt = st.rec0.dt; }
+  p.mode = o.mode; p.rec = true; p.tEnd = 0; p.stopSteady = o.end === 'conv'; p.stopN = o.end === 'n' ? o.n : 0;
+  custom(); setup(false); job.starting = false; run();
+  $('#rec').textContent = 'VIDEO · CALCOLO'; $('#rec').classList.add('on');
+  log('Video della simulazione intera: calcolo avviato da zero, fine ' + (o.end === 'conv' ? 'a convergenza' : 'dopo ' + o.n + (tm ? ' passi temporali' : ' iterazioni')));
+  buildMenus(); updatePbar();
+}
+function startMontage() {
+  const S = st.snaps;
+  if (S.length < 2) { log('Video: servono almeno due fotogrammi registrati'); endJob(); return; }
+  if (!openRecorder(job.parts, true)) { endJob(); return; }
+  const last = S[S.length - 1], tm = last.mode === 'time', key = (q) => tm ? q.t : q.itTot;
+  Object.assign(job, { phase: 'video', tm, key, v0: key(S[0]), v1: key(last), nf: Math.max(2, Math.round(job.dur * 30)) });
+  job.cardOn = !!(job.card && last.conv && ghiaRe(st.p));
+  job.nh = job.cardOn ? Math.round(job.hold * 30) : 20;
+  job.dtSim = tm ? (job.v1 - job.v0) / (job.nf - 1) : 0.03;
+  Object.assign(st.play, { on: true, playing: false, k: 0, acc: 0 }); seedParts();
+  $('#rec').textContent = 'VIDEO · MONTAGGIO'; $('#rec').classList.add('on');
+  log('Montaggio del video: ' + job.dur + ' s' + (job.cardOn ? ', poi il confronto con Ghia per ' + job.hold + ' s' : ''));
+  Object.assign(job, { tStart: performance.now(), cnt: 0, iPrev: 0, held: false, lastDraw: 0 });
+  buildMenus(); montageStep();
+}
+/* montaggio: il fotogramma da disegnare è quello dovuto all'istante corrente (30 al secondo), così la durata
+   del filmato è quella richiesta anche se il disegno è lento; in quel caso si salta qualche fotogramma */
+function montageStep() {
+  if (!job || job.phase !== 'video' || !rec) return;
+  const now = performance.now(), S = st.snaps, n = S.length;
+  const fi = Math.floor((now - job.tStart) * 0.03 + 1e-6);
+  if (job.cnt > 0 && fi <= job.iPrev) { setTimeout(montageStep, 2); return; }     // il timer è scattato in anticipo: stesso fotogramma
+  if (fi < job.nf) {
+    const val = job.v0 + (job.v1 - job.v0) * fi / (job.nf - 1);
+    let k = st.play.k; while (k + 1 < n && job.key(S[k + 1]) <= val + 1e-9) k++;
+    const ch = k !== st.play.k || job.cnt === 0; st.play.k = k;
+    if (st.view.parts && fi > job.iPrev) advect(dispFrame(), job.dtSim * (fi - job.iPrev));
+    // lo schermo si aggiorna a ritmo ridotto: la precedenza va ai fotogrammi del filmato
+    if (ch && now - job.lastDraw > 150) { draw(); updateStatus(); job.lastDraw = now; } else if (st.view.parts) blitCampo();
+    recFrame(false);
+  } else if (fi < job.nf + job.nh) {
+    if (!job.held) { job.held = true; st.play.k = n - 1; tablesKey = ''; draw(); }
+    if (st.view.parts && fi > job.iPrev) { advect(dispFrame(), job.dtSim * (fi - job.iPrev)); blitCampo(); }
+    recFrame(job.cardOn);
+  } else { finishJob(); return; }
+  job.iPrev = fi; job.cnt++;
+  $('#p-read').textContent = 'montaggio del video · ' + (fi / 30).toFixed(1) + ' / ' + ((job.nf + job.nh) / 30).toFixed(1) + ' s';
+  setTimeout(montageStep, Math.max(0, job.tStart + (fi + 1) * 1000 / 30 - performance.now()));
+}
+function finishJob() {
+  if (job && job.tStart) log('Filmato: ' + job.cnt + ' fotogrammi in ' + ((performance.now() - job.tStart) / 1000).toFixed(1) + ' s');
+  stopRec(); endJob(); schedule();
+}
+function endJob() {
+  if (!job) return;
+  const sv = job.saved; job = null;
+  if (sv) { Object.assign(st.p, sv); tune(sv); }
+  st.p.stopN = 0; tune({ stopN: 0 });
+  $('#rec').textContent = 'REC'; if (!rec) $('#rec').classList.remove('on');
+  tablesKey = ''; syncUI(); updatePbar();
+}
+function cancelJob(msg) {
+  if (rec) { rec.discard = true; stopRec(); }
+  endJob(); if (msg) log(msg);
+}
+function concludeRec() {
+  if (job) {
+    if (job.phase === 'calc') { job.conclude = true; if (st.running) pause(); else startMontage(); }
+    else finishJob();
+  } else stopRec();
+}
+function openRecorder(o, manual) {
+  const strip = o.v || !!(job && job.card);
+  const W0 = (o.f ? 720 : 0) + (o.p ? 560 : 0) || 720, H0 = (o.f || o.p ? 720 : 0) + (strip ? 64 : 0);
+  const cv = document.createElement('canvas'); cv.width = W0; cv.height = H0;
+  const fm = videoFormats(), mt = fm.some(([t]) => t === st.vfmt) ? st.vfmt : fm.length ? fm[0][0] : null;
+  if (!mt || !cv.captureStream) { log('Registrazione video non supportata da questo browser'); return false; }
+  // montaggio: un fotogramma del filmato per ogni disegno (requestFrame); schermo: campionamento a 30 fotogrammi/s
+  let stream = cv.captureStream(manual ? 0 : 30), reqF = null;
+  if (manual) {
+    const tr = stream.getVideoTracks()[0];
+    if (tr && tr.requestFrame) reqF = () => tr.requestFrame(); else if (stream.requestFrame) reqF = () => stream.requestFrame();
+    else stream = cv.captureStream(30);
+  }
+  const mr = new MediaRecorder(stream, { mimeType: mt, videoBitsPerSecond: 8e6 }), chunks = [], F = st.f;
+  const name = 'cavita_Re' + st.p.Re + '_' + (st.p.N + 1) + (job ? (st.snaps.length && st.snaps[st.snaps.length - 1].mode === 'time' ? '_transitorio' : '_iterazioni') : '_schermo') + (mt.includes('mp4') ? '.mp4' : '.webm');
+  const r = { cv, c: cv.getContext('2d'), mr, o, W0, H0, strip, reqF, name, discard: false };
+  mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  mr.onstop = async () => {
+    if (r.discard || !chunks.length) return;
+    let blob = new Blob(chunks, { type: mt.split(';')[0] });
+    if (mt.includes('webm') && r.t0 != null) blob = await fixWebmDuration(blob, Math.round(r.t1 - r.t0 + 1000 / 30));
+    st.lastVideo = { name, blob }; buildMenus();
+    log('Video pronto: ' + name + ' (' + (blob.size / 1048576).toFixed(1) + ' MB)'); save(name, blob);
+  };
+  rec = r; mr.start(500);
+  $('#rec').classList.add('on');
+  if (!manual) { recFrame(false); r.timer = setInterval(() => recFrame(false), 200); }
+  buildMenus(); updatePbar();
+  return true;
+}
+function stopRec() {
+  if (!rec) return;
+  const r = rec; rec = null; clearInterval(r.timer);
+  setTimeout(() => { try { r.mr.stop(); } catch (e) { /* già fermo */ } }, 200);   // lascia arrivare l'ultimo fotogramma
+  if (!job) $('#rec').classList.remove('on');
+  if (!r.discard) log('Registrazione conclusa'); buildMenus(); updatePbar();
+}
+function recFrame(card) {
+  if (!rec) return;
+  const f = dispFrame(); if (!f) return;
+  const { c, o, W0, H0, strip } = rec, col = st.view.color, po = card ? { ghia: true } : null;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.setLineDash([]);
+  c.fillStyle = PAPER; c.fillRect(0, 0, W0, H0);
+  let x = 0;
+  if (o.f) { c.save(); drawField(c, 720, 720, f, st.view, col, po); if (st.view.parts) drawParticles(c, 720, 720, f, col); c.restore(); x = 720; }
+  if (o.p) {
+    c.save(); c.translate(x, 0); drawProfile(c, 560, 240, 'u', f, col, po); c.restore();
+    c.save(); c.translate(x, 240); drawProfile(c, 560, 240, 'v', f, col, po); c.restore();
+    c.save(); c.translate(x, 480); drawEvoMini(c, 560, 240, f, col); c.restore();
+    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 720); c.moveTo(x, 240); c.lineTo(W0, 240); c.moveTo(x, 480); c.lineTo(W0, 480); c.stroke();
+  }
+  const yb = (o.f || o.p) ? 720 : 0;
+  if (strip) {
+    const who = 'Biagio Raucci · Cavità';
+    c.fillStyle = INK; c.fillRect(0, yb, W0, 64); c.fillStyle = PAPER; c.textBaseline = 'middle';
+    c.font = '20px "Pixelify Sans", sans-serif'; c.textAlign = 'right'; c.fillText(who, W0 - 14, yb + 32);
+    const room = W0 - c.measureText(who).width - 84;
+    const txt = card ? ghiaBanner(f, false) : o.v ? `Re ${st.p.Re}   ${f.Nx + 1}×${f.Ny + 1}   ${f.mode === 'time' ? 't ' + f.t.toFixed(2) + '   |∂ω/∂t| ' + fe(f.resW, 2) : 'IT ' + f.itTot + '   RES ' + fe(f.resW, 2)}` : '';
+    if (txt) { let fs = 28; c.font = fs + 'px VT323, monospace'; while (fs > 14 && c.measureText(txt).width > room) { fs -= 2; c.font = fs + 'px VT323, monospace'; } c.textAlign = 'left'; c.fillText(txt, 14, yb + 32); }
+  } else { c.fillStyle = INK; c.font = '16px "Pixelify Sans", sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('Biagio Raucci', W0 - 8, H0 - 6); }
+  if (rec.reqF) rec.reqF();
+  rec.t1 = performance.now(); if (rec.t0 == null) rec.t0 = rec.t1;
+}
+
+/* ================= avvio ================= */
+window.__cavTest = (key) => { const [w, h] = figSize(key); const P = new PDFCtx(w, h); renderFig(P, key, w, h, false); return Array.from(P.bytes()); };   // gancio per le prove automatiche
+seedParts(); syncTabs(); syncUI(); renderStudy();
+log('Pronto. Caso iniziale: Ghia, Re = 1000, griglia 129².');
+setup(false); run();
+if (document.fonts) document.fonts.ready.then(() => schedule());
+}
+</script>
+</body>
+</html>

@@ -1673,6 +1673,22 @@ window.CORSO_CATALOG = {
       "featured": true
     },
     {
+      "id": "cfd-cavita-ghia",
+      "section": "cfd",
+      "area": "cfd",
+      "title": "La cavità a parete mobile — banco di validazione di Ghia, Ghia e Shin (1982)",
+      "code": "CFD · CAVITÀ",
+      "meta": "Web app interattiva · Navier–Stokes 2D incomprimibile · vorticità e funzione di corrente",
+      "description": "Una web app che risolve direttamente nel browser il più classico dei casi di prova della fluidodinamica numerica: il moto di un fluido viscoso in una cavità quadrata, messo in rotazione dallo scorrimento della parete superiore. Le equazioni di <em>Navier–Stokes</em> incomprimibili sono scritte in <em>vorticità e funzione di corrente</em> e discretizzate con differenze centrate del secondo ordine, con la vorticità di parete di Jenson e il <em>multigriglia</em> per l'equazione di Poisson. Due modi di calcolo: la marcia verso la soluzione <em>stazionaria</em> e il calcolo nel <em>tempo fisico</em> (BDF2), che segue passo per passo l'avviamento impulsivo dal fluido in quiete fino al regime. I casi di <em>Ghia, Ghia e Shin (1982)</em>, da <em>Re</em> = 100 a <em>Re</em> = 10 000, sono pronti all'uso: a convergenza i profili di velocità sulle mezzerie si sovrappongono ai valori tabulati, e lo <em>studio di convergenza di griglia</em> stima ordine osservato, estrapolazione di Richardson e indice GCI. Altri casi per esplorare la fisica: coperchio regolarizzato, due coperchi paralleli e antiparalleli, cavità profonda e bassa, regime di Stokes. Linee di corrente, vorticità, vettori, particelle traccianti e centri dei vortici; riproduzione del transitorio, registrazione video, figure in PDF vettoriale e PNG, dati in CSV.",
+      "links": [
+        {
+          "label": "Apri la web app",
+          "url": "cfd/cavita-ghia/index.html"
+        }
+      ],
+      "featured": true
+    },
+    {
       "id": "doc-086",
       "section": "approfondimenti",
       "area": "approfondimenti",
