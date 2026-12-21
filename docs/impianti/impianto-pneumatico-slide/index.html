@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'impianto pneumatico dell'aeromobile — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM sull'impianto pneumatico: utenze, spillamento dai compressori, APU, regolazione di pressione e temperatura, crossbleed, protezioni, rilevazione delle perdite, turbinette e avviamento.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/pneumatico.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-lp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-lp" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 36</p>
+      <h1>L'impianto pneumatico dell'aeromobile</h1>
+      <p class="cover-sub">L'aria spillata dai compressori dei motori: da dove viene, come si regola, a che cosa serve</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Turbofan in sezione con le prese di spillamento, il precooler e l'aria regolata">
+      <path class="cv-nac" d="M60,150 C60,120 90,110 130,110 H520 C560,110 590,140 600,180 V370 C590,410 560,430 520,430 H130 C90,430 60,420 60,390 Z"/>
+      <g class="cv-fan"><ellipse cx="110" cy="270" rx="16" ry="140"/><path d="M110,140 V400"/></g>
+      <path class="cv-core" d="M160,200 L440,236 L570,244 M160,340 L440,304 L570,296"/>
+      <g class="cv-blades">
+        <path d="M180,205 V335"/><path d="M206,209 V331"/><path d="M232,212 V328"/><path d="M258,216 V324"/><path d="M284,219 V321"/>
+        <path d="M310,222 V318"/><path d="M336,226 V314"/><path d="M362,229 V311"/><path d="M388,232 V308"/><path d="M414,235 V305"/>
+      </g>
+      <rect class="cv-burn" x="446" y="246" width="54" height="48" rx="8"/>
+      <g class="cv-blades t"><path d="M520,248 V292"/><path d="M542,248 V292"/></g>
+      <path class="cv-bleed lp" d="M258,324 V560 H440"/>
+      <path class="cv-bleed hp" d="M388,308 V520 H410 V560 H440"/>
+      <path class="cv-fanair" d="M520,430 V520"/>
+      <rect class="cv-pcc" x="440" y="520" width="140" height="80" rx="8"/>
+      <text class="cv-lab c" x="510" y="568">precooler</text>
+      <path class="cv-bleed ok" d="M510,600 V676"/>
+      <text class="cv-lab l1" x="40" y="490">presa IP</text>
+      <text class="cv-lab l1" x="40" y="520">stadi intermedi</text>
+      <text class="cv-lab l2" x="402" y="396">presa HP</text>
+      <text class="cv-lab l3 sm" x="530" y="470">aria della</text><text class="cv-lab l3 sm" x="530" y="494">ventola</text>
+      <text class="cv-big" x="40" y="720">200&nbsp;°C, 44&nbsp;psi</text>
+      <text class="cv-small" x="40" y="758">aria regolata ai condizionatori, all'antighiaccio, agli avviatori</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-utenze"><span class="mg-n">1</span><span class="mg-t">Le utenze</span><span class="mg-d">A che cosa serve l'aria compressa, e quanta ne serve</span></button></li>
+      <li><button type="button" data-goto="s-compressori"><span class="mg-n">2</span><span class="mg-t">La generazione</span><span class="mg-d">Compressori, spillamento dal motore, APU e sorgenti di terra</span></button></li>
+      <li><button type="button" data-goto="s-regolazione"><span class="mg-n">3</span><span class="mg-t">La regolazione</span><span class="mg-d">Pressione, precooler, circuiti separati e crossbleed</span></button></li>
+      <li><button type="button" data-goto="s-protezioni"><span class="mg-n">4</span><span class="mg-t">Protezioni e perdite</span><span class="mg-d">Valvole di protezione, condotti caldi e rilevazione</span></button></li>
+      <li><button type="button" data-goto="s-confronto"><span class="mg-n">5</span><span class="mg-t">Gli attuatori</span><span class="mg-d">Perché i martinetti ad aria sono scomparsi, turbinette e avviamento</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">6</span><span class="mg-t">Sintesi</span><span class="mg-d">Cinque idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. UTENZE -->
+<section class="slide" id="s-utenze" data-title="A che cosa serve l'aria compressa" data-section="Le utenze">
+  <h2 class="s-title">A che cosa serve l'aria compressa</h2>
+  <div class="s-body grid-7-5">
+    <div class="use-list">
+      <div class="use step"><span class="use-n">Condizionamento e pressurizzazione</span><i class="use-bar" style="--w:100%"></i><span class="use-d">la portata maggiore, sempre</span></div>
+      <div class="use step"><span class="use-n">Avviamento dei motori</span><i class="use-bar hot" style="--w:85%"></i><span class="use-d">molta, ma per poco tempo</span></div>
+      <div class="use step"><span class="use-n">Antighiaccio e sbrinamento</span><i class="use-bar" style="--w:40%"></i><span class="use-d">ogni tanto, portate basse</span></div>
+      <div class="use step"><span class="use-n">Pressurizzazione dei serbatoi</span><i class="use-bar" style="--w:10%"></i><span class="use-d">olio, combustibile, acqua</span></div>
+      <div class="use step"><span class="use-n">Ventilazione dei serbatoi</span><i class="use-bar" style="--w:8%"></i><span class="use-d">consumo scarso</span></div>
+      <div class="use step"><span class="use-n">Guarnizioni gonfiabili</span><i class="use-bar" style="--w:5%"></i><span class="use-d">portelloni e tettucci</span></div>
+      <div class="use step"><span class="use-n">Attuatori</span><i class="use-bar" style="--w:5%"></i><span class="use-d">pochi casi</span></div>
+    </div>
+    <div>
+      <p class="lead">L'aria spillata dal compressore è <b>calda</b> e <b>compressa</b>: può pressurizzare e può riscaldare.</p>
+      <p class="plate">L'avviamento è un caso a sé: chiede molta aria quando i motori non spillano ancora nulla. A terra la fornisce l'<b>APU</b> o un carrello di terra.</p>
+      <p class="note">Barre indicative: confronto qualitativo dei consumi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. COMPRESSORI -->
+<section class="slide" id="s-compressori" data-title="Due modi di comprimere l'aria" data-section="La generazione">
+  <h2 class="s-title">Due modi di comprimere l'aria</h2>
+  <div class="s-body">
+    <div class="vs">
+      <div class="vs-col a">
+        <h3>Compressori volumetrici</h3>
+        <ul class="pm">
+          <li class="neu step" data-step="1">Riducono il volume di una massa d'aria: cilindro e pistone</li>
+          <li class="neu step" data-step="1">La portata dipende dalla velocità, il rapporto di compressione quasi no</li>
+          <li class="neu step" data-step="1">Mossi da motori a scoppio, elettrici o idraulici</li>
+        </ul>
+      </div>
+      <div class="vs-col b">
+        <h3>Turbocompressori</h3>
+        <ul class="pm">
+          <li class="neu step" data-step="2">Accelerano l'aria, poi la rallentano e ne ricavano pressione</li>
+          <li class="neu step" data-step="2">Centrifughi o assiali; il rapporto di compressione dipende dalla velocità</li>
+          <li class="neu step" data-step="2">Mossi da una turbina</li>
+        </ul>
+      </div>
+    </div>
+    <p class="plate step" data-step="3">Sui velivoli a turbina, quasi sempre, <b>nessun compressore dedicato</b>: l'aria si spilla direttamente dal compressore del motore, che c'è già.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 5. SPILLAMENTO -->
+<section class="slide" id="s-spillamento" data-title="Lo spillamento: presa IP e presa HP" data-section="La generazione">
+  <h2 class="s-title sm">Lo spillamento: presa IP e presa HP</h2>
+  <div class="s-body grid-7-5 widget" data-widget="spillamento">
+    <div class="display sp-display">
+      <svg class="sp-svg" viewBox="0 0 1000 470" aria-label="Compressore con le due prese di spillamento"></svg>
+      <label class="rng"><span>Regime del motore</span><output data-o="r">minimo</output><input type="range" data-i="r" min="20" max="100" step="1" value="30" aria-label="Regime del motore in percentuale"></label>
+      <div class="sp-ctl">
+        <button type="button" class="dbtn" data-act="stuck" aria-pressed="false">Guasto: valvola HP bloccata aperta</button>
+        <button type="button" class="dbtn" data-act="check" aria-pressed="true">Valvola di non ritorno IP</button>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Due prese, indicativamente verso l'<b>ottavo</b> e il <b>quindicesimo</b> stadio: bassa e alta pressione.</li>
+        <li>La presa <b>IP</b> è di norma aperta. La <b>HP</b> si apre solo quando il motore è al minimo e la IP non basta, mai alla spinta massima.</li>
+        <li>Si spilla dal 2 all'8&nbsp;% della portata, ma si ottiene aria a oltre 1&nbsp;MPa e a centinaia di gradi.</li>
+      </ul>
+      <p class="sp-msg" aria-live="polite"></p>
+      <p class="note">Pressioni e temperature indicative, relative all'atmosfera.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. POTENZA -->
+<section class="slide" id="s-potenza" data-title="Quanta potenza porta l'aria spillata" data-section="La generazione">
+  <h2 class="s-title">Quanta potenza porta l'aria spillata</h2>
+  <div class="s-body grid-7-5 widget" data-widget="potenza">
+    <div class="display po-display">
+      <div class="po-ctl">
+        <label class="rng"><span>Portata del core \(\dot m_c\)</span><output data-o="m">50&nbsp;kg/s</output><input type="range" data-i="m" min="10" max="100" step="1" value="50" aria-label="Portata del core in kg al secondo"></label>
+        <label class="rng"><span>Quota spillata</span><output data-o="f">5&nbsp;%</output><input type="range" data-i="f" min="1" max="10" step="0.5" value="5" aria-label="Percentuale spillata"></label>
+        <label class="rng"><span>Temperatura dell'aria \(T\)</span><output data-o="T">250&nbsp;°C</output><input type="range" data-i="T" min="100" max="400" step="10" value="250" aria-label="Temperatura dell'aria spillata"></label>
+      </div>
+      <div class="po-bars"></div>
+      <p class="d-note">APU di confronto: 1,5&nbsp;kg/s d'aria, di cui l'80&nbsp;% spillato, alla stessa temperatura. Ambiente a 15&nbsp;°C.</p>
+    </div>
+    <div>
+      <div class="plate">\[ \dot m_b = f\,\dot m_c \qquad \dot Q = \dot m_b\, c_p\,(T - T_0) \]<p class="note">\(c_p = 1005\ \mathrm{J/(kg\,K)}\).</p></div>
+      <div class="read">
+        <p><span>Aria spillata dal motore</span><b data-o="mb"></b></p>
+        <p><span>Potenza termica disponibile</span><b data-o="Q"></b></p>
+      </div>
+      <p class="note">L'APU spilla una quota molto più alta, ma è piccola: le due portate sono dello stesso ordine. Per il motore quel 5&nbsp;% è spinta in meno; l'APU è nata per questo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. APU E TERRA -->
+<section class="slide" id="s-apu" data-title="L'APU e le sorgenti di terra" data-section="La generazione">
+  <h2 class="s-title">L'APU e le sorgenti di terra</h2>
+  <div class="s-body grid-6-6">
+    <svg class="apu-svg" viewBox="0 0 760 520" role="img" aria-label="Velivolo con APU in coda, presa di terra e condotto di crossbleed">
+      <path class="pl" d="M40,300 C40,270 70,255 120,255 H600 L700,200 H730 L700,300 Z"/>
+      <path class="pl" d="M300,300 L360,440 H410 L380,300 Z"/>
+      <rect class="apu-box step" data-step="1" x="610" y="240" width="70" height="40" rx="6"/>
+      <text class="apu-l step" data-step="1" x="645" y="226" text-anchor="middle">APU</text>
+      <path class="duct step" data-step="1" d="M610,262 H420"/>
+      <path class="duct" d="M150,276 H420"/>
+      <text class="apu-s" x="170" y="245">condotto di crossbleed</text>
+      <g class="step" data-step="2"><rect class="cart" x="120" y="420" width="120" height="56" rx="6"/><circle class="wh" cx="145" cy="482" r="10"/><circle class="wh" cx="215" cy="482" r="10"/><path class="duct" d="M180,420 V340 H230 V300"/><text class="apu-l" x="180" y="510" text-anchor="middle">carrello di terra</text></g>
+    </svg>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">L'<b>APU</b> spilla dal 70 all'80&nbsp;% della sua aria: la stessa potenza pneumatica di un motore, perché è molto più piccola.</li>
+        <li class="step" data-step="1">A terra alimenta il <b>condizionamento</b> e l'<b>avviamento</b> dei motori, quando non è elettrico.</li>
+        <li class="step" data-step="2">A velivolo parcheggiato si collega in alternativa un <b>carrello di terra</b> (ground cart) a una presa dedicata.</li>
+        <li class="step" data-step="3">Nell'A320 l'APU e la presa di terra arrivano al lato sinistro del condotto di crossbleed.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. REGOLAZIONE -->
+<section class="slide" id="s-regolazione" data-title="Pressione e temperatura costanti" data-section="La regolazione">
+  <h2 class="s-title sm">Pressione e temperatura costanti</h2>
+  <div class="s-body grid-7-5 widget" data-widget="regolazione">
+    <div class="display rg-display">
+      <svg class="rg-svg" viewBox="0 0 1000 400" aria-label="Valvola regolatrice, valvola di sovrapressione e precooler"></svg>
+      <div class="rg-ctl">
+        <label class="rng"><span>Pressione a monte</span><output data-o="p">90&nbsp;psi</output><input type="range" data-i="p" min="20" max="160" step="2" value="90" aria-label="Pressione a monte in psi"></label>
+        <label class="rng"><span>Temperatura a monte</span><output data-o="T">350&nbsp;°C</output><input type="range" data-i="T" min="150" max="450" step="5" value="350" aria-label="Temperatura a monte in gradi"></label>
+      </div>
+      <div class="rg-btns">
+        <button type="button" class="dbtn" data-act="prv" aria-pressed="false">Guasto: PRV tutta aperta</button>
+        <button type="button" class="dbtn" data-act="fav" aria-pressed="false">Guasto: FAV bloccata chiusa</button>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>La <b>valvola regolatrice</b> (PRV) tiene la pressione a valle a circa <b>44&nbsp;psi</b>, 0,3&nbsp;MPa.</li>
+        <li>Il <b>precooler</b>, uno scambiatore aria e aria, raffredda l'aria spillata con l'aria della <b>ventola</b>: la FAV ne dosa la portata per stare a circa <b>200&nbsp;°C</b>.</li>
+        <li>Con la ventola del turbofan lo scambiatore funziona anche a velivolo fermo.</li>
+      </ul>
+      <p class="note">Valori dell'A320. Se la PRV si guasta, oltre circa 75&nbsp;psi si chiude la valvola di sovrapressione (OPV); oltre circa 257&nbsp;°C a valle del precooler la presa si chiude.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. CROSSBLEED -->
+<section class="slide" id="s-crossbleed" data-title="Circuiti separati e crossbleed" data-section="La regolazione">
+  <h2 class="s-title sm">Circuiti separati e crossbleed</h2>
+  <div class="s-body grid-8-4 widget" data-widget="crossbleed">
+    <div class="display xb-display">
+      <svg class="xb-svg" viewBox="0 0 1100 560" aria-label="Impianto pneumatico di un bimotore con APU e valvola di crossbleed"></svg>
+      <div class="dseg xb-seg" role="group" aria-label="Scenario">
+        <button type="button" data-sc="ok" aria-pressed="true">Volo normale</button>
+        <button type="button" data-sc="e2" aria-pressed="false">Motore 2 spento</button>
+        <button type="button" data-sc="apu" aria-pressed="false">A terra con l'APU</button>
+        <button type="button" data-sc="start" aria-pressed="false">Avviamento motore 2</button>
+        <button type="button" data-sc="leak" aria-pressed="false">Perdita nell'ala sinistra</button>
+      </div>
+    </div>
+    <div>
+      <p class="xb-msg" aria-live="polite"></p>
+      <p class="note">Schema semplificato, ispirato all'A320. Ogni motore alimenta il suo lato; la valvola di crossbleed collega i due lati quando serve.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. PROTEZIONI -->
+<section class="slide" id="s-protezioni" data-title="Le valvole di protezione" data-section="Protezioni e perdite">
+  <h2 class="s-title">Le valvole di protezione</h2>
+  <div class="s-body grid-6-6">
+    <svg class="pt-svg" viewBox="0 0 760 460" role="img" aria-label="Ritorno d'aria dalla presa HP alla presa IP del compressore">
+      <path class="pt-core" d="M60,120 L660,170 M60,360 L660,310"/>
+      <g class="pt-bl"><path d="M120,130 V350"/><path d="M180,135 V345"/><path d="M240,140 V340"/><path d="M300,145 V335"/><path d="M360,150 V330"/><path d="M420,155 V325"/><path d="M480,160 V320"/><path d="M540,165 V315"/><path d="M600,168 V312"/></g>
+      <path class="pt-ip" d="M240,340 V420 H500"/>
+      <path class="pt-hp" d="M540,315 V420 H500"/>
+      <text class="pt-l" x="200" y="452">presa IP</text>
+      <text class="pt-l" x="560" y="452">presa HP</text>
+      <path class="pt-back step" data-step="2" d="M480,400 H260 V350" marker-end="url(#arr-hp)"/>
+      <text class="pt-w step" data-step="2" x="250" y="60">l'aria HP rientra nel compressore</text>
+      <g class="step" data-step="3"><circle class="pt-cv" cx="370" cy="420" r="22"/><path class="pt-cvx" d="M356,406 L384,434 M384,406 L356,434"/><text class="pt-ok" x="370" y="458" text-anchor="middle">non ritorno</text></g>
+    </svg>
+    <ul class="points tight">
+      <li class="step" data-step="1"><b>Sovrapressione</b>: valvole che chiudono o scaricano se la regolazione si guasta.</li>
+      <li class="step" data-step="2">Con poca richiesta, se la valvola HP si aprisse per errore, l'aria andrebbe <b>dall'alta alla bassa pressione</b>: rientrerebbe nel compressore a uno stadio precedente.</li>
+      <li class="step" data-step="2">Il compressore funzionerebbe in modo irregolare, fino allo <b>stallo</b>.</li>
+      <li class="step" data-step="3">La <b>valvola di non ritorno</b> fra presa IP e presa HP impedisce questo cortocircuito interno.</li>
+      <li class="step" data-step="4">In caso d'incendio motore la presa si chiude dal pulsante di spegnimento (ENG FIRE nell'A320).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 11. PERDITE -->
+<section class="slide" id="s-perdite" data-title="Condotti caldi e rilevazione delle perdite" data-section="Protezioni e perdite">
+  <h2 class="s-title">Condotti caldi e rilevazione delle perdite</h2>
+  <div class="s-body grid-6-6">
+    <svg class="lk-svg" viewBox="0 0 760 600" role="img" aria-label="Velivolo in pianta con i condotti dell'aria spillata e i cavi di rilevazione">
+      <path class="pl" d="M380,40 C400,40 410,70 410,110 V250 L720,350 V380 L410,330 V480 L480,530 V550 L380,530 L280,550 V530 L350,480 V330 L40,380 V350 L350,250 V110 C350,70 360,40 380,40 Z"/>
+      <rect class="eng" x="200" y="300" width="40" height="80" rx="16"/><rect class="eng" x="520" y="300" width="40" height="80" rx="16"/>
+      <path class="lk-duct" d="M220,300 V286 L370,250 H390 L540,286 V300"/>
+      <path class="lk-duct" d="M380,250 V470"/>
+      <path class="lk-duct" d="M220,286 L80,330 M540,286 L680,330"/>
+      <path class="lk-loop step" data-step="1" d="M224,296 V282 L366,246 M394,246 L536,282 V296"/>
+      <path class="lk-loop step" data-step="1" d="M372,256 V466"/>
+      <path class="lk-loop step" data-step="1" d="M216,282 L76,326 M544,282 L684,326"/>
+      <g class="step" data-step="2"><circle class="lk-hot" cx="150" cy="308" r="18"/><text class="lk-l" x="96" y="276">perdita</text></g>
+    </svg>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">I condotti portano aria a <b>200–250&nbsp;°C</b> lungo piloni, ali e fusoliera. Accanto corrono i <b>cavi di rilevazione</b> (leak detection loops).</li>
+        <li class="step" data-step="2">Una perdita scalda la zona attorno al condotto: il cavo la rileva e segnala la zona.</li>
+        <li class="step" data-step="3">L'impianto <b>isola</b> il tratto: si chiudono la presa di quel lato, il crossbleed e, se serve, la valvola dell'APU.</li>
+      </ul>
+      <p class="plate warn step" data-step="3">Un getto d'aria a 200&nbsp;°C su cavi, tubazioni idrauliche o strutture è un pericolo d'incendio e di danno: per questo la rilevazione è automatica.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. CONFRONTO -->
+<section class="slide" id="s-confronto" data-title="Pneumatico e oleodinamico a confronto" data-section="Gli attuatori">
+  <h2 class="s-title">Pneumatico e oleodinamico a confronto</h2>
+  <div class="s-body">
+    <table class="tbl cf-tbl">
+      <thead><tr><th scope="col"></th><th scope="col">Pneumatico</th><th scope="col">Oleodinamico</th></tr></thead>
+      <tbody>
+        <tr class="step"><th scope="row">Pressione</th><td>circa 0,3&nbsp;MPa</td><td>21&nbsp;MPa</td></tr>
+        <tr class="step"><th scope="row">Comprimibilità</th><td>alta: il fluido è una molla</td><td>quasi nulla</td></tr>
+        <tr class="step"><th scope="row">Ritorno</th><td>nessuno: l'aria si scarica fuori</td><td>linea di ritorno al serbatoio</td></tr>
+        <tr class="step"><th scope="row">Perdite</th><td>non sporcano né corrodono</td><td>sporcano, e l'olio può bruciare</td></tr>
+        <tr class="step"><th scope="row">Condotti</th><td>lunghi: perde poco per attrito</td><td>corti: pompe vicine alle utenze</td></tr>
+        <tr class="step"><th scope="row">Attuatori lineari</th><td>grandi e imprecisi</td><td>piccoli e precisi</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================================================== 13. ATTUATORI LINEARI -->
+<section class="slide" id="s-lineari" data-title="Perché i martinetti ad aria sono scomparsi" data-section="Gli attuatori">
+  <h2 class="s-title sm">Perché i martinetti ad aria sono scomparsi</h2>
+  <div class="s-body grid-7-5 widget" data-widget="molla">
+    <div class="display ml-display">
+      <svg class="ml-svg" viewBox="0 0 1000 420" aria-label="Due martinetti, ad aria e a olio, sotto lo stesso aumento di carico"></svg>
+      <label class="rng"><span>Aumento del carico \(\Delta F\)</span><output data-o="F">30&nbsp;kN</output><input type="range" data-i="F" min="0" max="60" step="1" value="30" aria-label="Aumento del carico in kilonewton"></label>
+    </div>
+    <div>
+      <p>Due martinetti reggono 120&nbsp;kN con camere lunghe 200&nbsp;mm: uno ad aria a 0,2&nbsp;MPa, uno a olio a 21&nbsp;MPa. Il carico cresce: di quanto cede il pistone?</p>
+      <div class="plate">\[ \frac{\Delta V}{V} = \frac{\Delta p}{\beta} \qquad \beta_{gas} = p \qquad \beta_{olio} \approx 1500\ \mathrm{MPa} \]<p class="note">Gas in trasformazione isoterma: \(\beta\) è la pressione assoluta.</p></div>
+      <div class="read">
+        <p><span>Cedimento, aria</span><b data-o="xa"></b></p>
+        <p><span>Cedimento, olio</span><b data-o="xo"></b></p>
+      </div>
+      <p class="note">Sopravvivono gli attuatori degli <b>invertitori di spinta</b>, vicino ai gas caldi dove l'olio si degraderebbe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TURBINETTE -->
+<section class="slide" id="s-turbinette" data-title="Le turbinette: l'aria che diventa lavoro" data-section="Gli attuatori">
+  <h2 class="s-title sm">Le turbinette: l'aria che diventa lavoro</h2>
+  <div class="s-body grid-7-5 widget" data-widget="turbina">
+    <div class="display tb-display">
+      <svg class="tb-svg" viewBox="0 0 1000 360" aria-label="Turbinetta con aria in ingresso e in uscita"></svg>
+      <div class="tb-ctl">
+        <label class="rng"><span>Pressione d'ingresso \(p_i\)</span><output data-o="p">300&nbsp;kPa</output><input type="range" data-i="p" min="150" max="600" step="10" value="300" aria-label="Pressione assoluta d'ingresso"></label>
+        <label class="rng"><span>Temperatura d'ingresso \(T_i\)</span><output data-o="T">200&nbsp;°C</output><input type="range" data-i="T" min="100" max="300" step="5" value="200" aria-label="Temperatura d'ingresso"></label>
+        <label class="rng"><span>Portata \(\dot m\)</span><output data-o="m">0,50&nbsp;kg/s</output><input type="range" data-i="m" min="0.1" max="2" step="0.05" value="0.5" aria-label="Portata in kg al secondo"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ \frac{T_u}{T_i} = \left(\frac{p_u}{p_i}\right)^{\frac{k-1}{k}} \qquad P = \dot m\, c_p\,(T_i - T_u)\,\eta \]<p class="note">Scarico in atmosfera, \(p_u = 101{,}3\ \mathrm{kPa}\); \(k = 1{,}4\); \(\eta = 0{,}75\).</p></div>
+      <div class="read">
+        <p><span>Temperatura d'uscita \(T_u\)</span><b data-o="Tu"></b></p>
+        <p><span>Potenza all'albero \(P\)</span><b data-o="P"></b></p>
+      </div>
+      <p class="note">Usi: pompe idrauliche e generatori d'emergenza, avviamento dei motori. L'aria si <b>raffredda</b> espandendosi: è lo stesso principio del gruppo di condizionamento.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. AVVIAMENTO -->
+<section class="slide" id="s-avviamento" data-title="L'avviamento ad aria" data-section="Gli attuatori">
+  <h2 class="s-title">L'avviamento ad aria</h2>
+  <div class="s-body grid-6-6">
+    <svg class="st-svg" viewBox="0 0 760 440" role="img" aria-label="Catena di avviamento: sorgente d'aria, valvola, avviatore, scatola accessori, motore">
+      <g class="step" data-step="1"><rect class="st-b" x="20" y="40" width="200" height="80" rx="10"/><text class="st-t" x="120" y="90">APU o terra</text></g>
+      <path class="st-a step" data-step="2" d="M220,80 H300" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="2"><rect class="st-b" x="300" y="40" width="180" height="80" rx="10"/><text class="st-t" x="390" y="90">valvola</text></g>
+      <path class="st-a step" data-step="3" d="M480,80 H540" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="3"><rect class="st-b hl" x="540" y="40" width="200" height="80" rx="10"/><text class="st-t" x="640" y="90">avviatore</text></g>
+      <path class="st-a step" data-step="4" d="M640,120 V200" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="4"><rect class="st-b" x="500" y="200" width="240" height="80" rx="10"/><text class="st-t" x="620" y="250">scatola accessori</text></g>
+      <path class="st-a step" data-step="5" d="M500,240 H380" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="5"><rect class="st-b" x="120" y="200" width="260" height="80" rx="10"/><text class="st-t" x="250" y="250">rotore del motore</text></g>
+      <text class="st-s step" data-step="6" x="250" y="330">combustibile e accensione,</text>
+      <text class="st-s step" data-step="6" x="250" y="362">poi la valvola si richiude</text>
+    </svg>
+    <ul class="src-list">
+      <li class="step" data-step="1">L'aria arriva dall'APU, da un carrello di terra o, tramite crossbleed, dall'altro motore già acceso.</li>
+      <li class="step" data-step="2">Si apre la valvola dell'avviatore.</li>
+      <li class="step" data-step="3">L'aria fa girare la turbinetta dell'<b>avviatore</b>.</li>
+      <li class="step" data-step="4">Attraverso la scatola accessori l'avviatore trascina il rotore del motore.</li>
+      <li class="step" data-step="5">Raggiunto un regime sufficiente si danno combustibile e accensione; al regime di autosostentamento la valvola si chiude.</li>
+      <li class="step note" data-step="6">Sui motori piccoli conviene l'avviamento elettrico, con lo starter-generatore.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 16. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Cinque idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Cinque idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big">
+      <li class="step">L'aria compressa si <b>spilla</b> dal compressore dei motori o dell'APU: calda e in pressione, scalda e pressurizza.</li>
+      <li class="step">Due prese: la <b>IP</b> di norma, la <b>HP</b> solo al minimo. Una valvola di non ritorno protegge il compressore.</li>
+      <li class="step">La PRV regola la <b>pressione</b>, il precooler la <b>temperatura</b>: a valle circa 44&nbsp;psi e 200&nbsp;°C.</li>
+      <li class="step">Circuiti separati, collegati dal <b>crossbleed</b>; le perdite si rilevano e si isolano in automatico.</li>
+      <li class="step">L'aria è una molla: niente martinetti, ma <b>turbinette</b> per avviare i motori e muovere pompe e generatori.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 17. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>

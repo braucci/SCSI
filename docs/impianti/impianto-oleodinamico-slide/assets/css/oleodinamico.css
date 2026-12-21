@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Stili specifici della presentazione sull'impianto oleodinamico
+   ========================================================================== */
+
+:root { --hp: #c4410f; --hp-soft: #f6d9cc; --lp: #1c55cf; --lp-soft: #d3e0fa; }
+[data-theme="cockpit"] { --hp: #ff7a45; --hp-soft: #4a2418; --lp: #5aa9ff; --lp-soft: #17304d; }
+
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes bus-in { to { transform: scaleX(1); } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.mk-ink { fill: var(--ink-2); }
+.mk-hp { fill: var(--hp); }
+.mk-lp { fill: var(--lp); }
+
+/* ---------- copertina ---------- */
+.cover { padding: 0; }
+.cover-grid { display: grid; grid-template-columns: 1fr 640px; gap: 40px; height: 100%; padding: 80px 120px 0 120px; align-items: center; }
+.cover-ata { font-size: 28px; color: var(--ink-2); margin: 0 0 18px; }
+.cover h1 { font: 700 128px/.98 var(--f-head); letter-spacing: -0.012em; margin: 0 0 30px; max-width: 980px; }
+.cover-sub { font-size: 38px; line-height: 1.3; color: var(--ink-2); margin: 0 0 64px; max-width: 900px; }
+.cover-author { border-left: 6px solid var(--accent); padding: 4px 0 4px 26px; }
+.cover-author p { margin: 0; }
+.cover-author .who { font: 600 44px/1.15 var(--f-head); }
+.cover-author .where { font-size: 30px; color: var(--ink-2); }
+.cover-hint { margin-top: 56px; font-size: 24px; color: var(--ink-2); }
+.cover-sch { width: 640px; height: 780px; overflow: hidden; }
+.cv-small { font: 500 24px var(--f-body); fill: var(--ink-2); }
+.cv-big { font: 700 72px var(--f-head); fill: var(--hp); }
+.cv-f { font: italic 600 40px var(--f-body); fill: var(--ink); }
+.cv-tank { fill: none; stroke: var(--ink-2); stroke-width: 4; }
+.cv-oil { fill: var(--lp-soft); }
+.cv-lab { font: 500 25px var(--f-body); fill: var(--ink-2); }
+.cv-lead { stroke: var(--ink-2); stroke-width: 2.5; }
+.cv-line { fill: none; stroke-width: 12; stroke-linejoin: round; }
+.cv-line.hp { stroke: var(--hp); }
+.cv-line.lp { stroke: var(--lp); }
+.cover.active .cv-line { stroke-dasharray: 14 10; animation: flow .6s linear infinite; }
+.cv-pump { fill: var(--surface); stroke: var(--ink); stroke-width: 5; }
+.cv-pump-t { fill: var(--ink); }
+.cv-body { fill: var(--hp-soft); stroke: var(--ink); stroke-width: 5; }
+.cv-lpcham { fill: var(--lp-soft); }
+.cv-load { fill: var(--ink-2); }
+.cv-rod { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+.cv-piston { fill: var(--ink); }
+.cover.active .cv-anim { animation: jack 6s ease-in-out infinite; }
+@keyframes jack { 0%, 12% { transform: translateY(0); } 48%, 62% { transform: translateY(-160px); } 96%, 100% { transform: translateY(0); } }
+
+/* ---------- catena degli stadi ---------- */
+.chain-svg { width: 100%; height: auto; margin-bottom: 30px; }
+.ch-box { fill: var(--surface); stroke: var(--ink-2); stroke-width: 3; }
+.ch-box.hl { stroke: var(--accent); stroke-width: 5; }
+.ch-t { font: 600 46px var(--f-head); fill: var(--ink); text-anchor: middle; }
+.ch-d { font: 500 26px var(--f-body); fill: var(--ink-2); text-anchor: middle; }
+.ch-arr { stroke: var(--ink-2); stroke-width: 5; }
+.duo { display: grid; gap: 12px; }
+.duo p { margin: 0 !important; display: grid; grid-template-columns: 1fr auto auto; gap: 24px; align-items: baseline; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.duo span { color: var(--ink-2); font-size: 28px; }
+.duo b { font: 600 40px var(--f-head); color: var(--accent); }
+.duo i { font: 600 28px var(--f-mono); font-style: normal; }
+
+/* ---------- quattro modi ---------- */
+.cards4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-bottom: 40px; }
+.card { background: var(--surface); border-top: 6px solid var(--line); padding: 22px 26px; border-radius: 4px; }
+.card.hl { border-top-color: var(--hp); }
+.card h3 { font-size: 40px !important; }
+.card p { font-size: 27px; line-height: 1.35; }
+.card-ex { font: 600 24px var(--f-body) !important; color: var(--ink-2); margin: 0 !important; }
+.card.hl .card-ex { color: var(--hp); }
+
+/* ---------- letture numeriche ---------- */
+.read { display: grid; gap: 6px; margin: 16px 0; }
+.read p { margin: 0 !important; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 27px; }
+.read b { font: 600 29px var(--f-mono); color: var(--accent); white-space: nowrap; }
+
+/* ---------- widget: contenitori ---------- */
+.tq-svg, .pd-svg, .mt-svg, .ar-svg, .hy-svg, .pp-svg, .rg-svg, .ds-svg, .sv-svg, .acc-svg, .or-svg { width: 100%; height: auto; display: block; }
+.tq-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; margin-top: 6px; }
+.pd-ctl, .acc-ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 8px; }
+.mt-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; margin-top: 4px; }
+.mt-ctl .rng > span, .acc-ctl .rng > span, .pd-ctl .rng > span { font-size: 21px; }
+.mt-btns { display: flex; gap: 14px; }
+.hy-ctl { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.hy-ctl .dseg button { font-size: 21px; padding: 12px 16px; }
+.hy-msg { font-size: 28px; line-height: 1.36; min-height: 4.2em; padding: 14px 20px; background: var(--surface); border-left: 6px solid var(--accent); }
+.pp-ctl { display: grid; grid-template-columns: 1fr 1fr auto; gap: 30px; align-items: end; margin-top: 4px; }
+.pp-ctl .dseg button { min-width: 58px; }
+.rg-display .dseg { margin-bottom: 8px; }
+.rg-bars { margin-top: 4px; }
+.rg-bar { display: grid; grid-template-columns: 330px 1fr 130px; align-items: center; gap: 14px; margin-bottom: 8px; }
+.rg-bar span { font-size: 22px; color: var(--d-soft); }
+.rg-bar i { display: block; height: 28px; border-radius: 3px; transition: width .3s; }
+.rg-bar b { font: 600 25px var(--f-mono); text-align: right; }
+.ds-display .dseg { margin-top: 8px; }
+.or-ctl { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.or-msg { min-height: 2.8em; margin: 10px 0 0 !important; font-size: 23px; }
+
+/* ---------- pregi e difetti ---------- */
+.vs-col.plus h3 { color: var(--ok); }
+.vs-col.minus h3 { color: var(--bad); }
+
+/* ---------- pressioni ---------- */
+.pr-svg { width: 100%; height: auto; }
+.pr-axis path { fill: none; stroke: var(--ink); stroke-width: 3; }
+.pr-grid path { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 6; }
+.pr-x text { font: 500 22px var(--f-mono); fill: var(--ink-2); text-anchor: middle; }
+.pr-u { font: 500 22px var(--f-body); fill: var(--ink-2); }
+.pr-l { font: 600 27px var(--f-body); fill: var(--ink); text-anchor: end; }
+.pr-bar { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 2; }
+.pr-bar.main { fill: var(--hp); stroke: none; }
+.pr-bar.test { fill: none; stroke: var(--bad); stroke-width: 3; stroke-dasharray: 10 6; }
+.pr-v { font: 600 25px var(--f-mono); fill: var(--ink); }
+.pr-v.in { fill: var(--bad); }
+.pr-row.step { transform: none; }
+
+/* ---------- valvole ---------- */
+.vl-tbl td { font-size: 27px; }
+.vl-tbl tbody th { width: 16%; white-space: nowrap; }
+
+/* ---------- serbatoio ---------- */
+.rs-svg { width: 100%; height: auto; }
+.rs-tank { fill: none; stroke: var(--ink); stroke-width: 5; }
+.rs-oil { fill: var(--lp-soft); }
+.rs-lvl { stroke: var(--lp); stroke-width: 3; stroke-dasharray: 10 6; }
+.rs-air { fill: none; stroke: var(--ink-2); stroke-width: 6; }
+.rs-main, .rs-aux { fill: none; stroke: var(--hp); stroke-width: 10; stroke-linejoin: round; }
+.rs-ret { fill: none; stroke: var(--lp); stroke-width: 10; stroke-linejoin: round; }
+.rs-filter { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+.rs-glass { fill: var(--surface); stroke: var(--ink-2); stroke-width: 3; }
+.rs-l { font: 600 25px var(--f-body); fill: var(--ink-2); }
+.rs-l.hp { fill: var(--hp); }
+.rs-l.lp { fill: var(--lp); }
+.rs-s { font: 500 22px var(--f-body); fill: var(--ink-2); }
+
+#s-attuatori .s-body { align-items: center; }

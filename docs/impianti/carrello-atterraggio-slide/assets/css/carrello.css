@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Stili specifici della presentazione sull'carrello d.atterraggio
+   ========================================================================== */
+
+:root { --hp: #c4410f; --hp-soft: #f6d9cc; --lp: #1c55cf; --lp-soft: #d3e0fa; }
+[data-theme="cockpit"] { --hp: #ff7a45; --hp-soft: #4a2418; --lp: #5aa9ff; --lp-soft: #17304d; }
+
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes bus-in { to { transform: scaleX(1); } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.mk-ink { fill: var(--ink-2); }
+.mk-hp { fill: var(--hp); }
+.mk-lp { fill: var(--lp); }
+
+/* ---------- copertina ---------- */
+.cover { padding: 0; }
+.cover-grid { display: grid; grid-template-columns: 1fr 640px; gap: 40px; height: 100%; padding: 80px 120px 0 120px; align-items: center; }
+.cover-ata { font-size: 28px; color: var(--ink-2); margin: 0 0 18px; }
+.cover h1 { font: 700 128px/.98 var(--f-head); letter-spacing: -0.012em; margin: 0 0 30px; max-width: 980px; }
+.cover-sub { font-size: 38px; line-height: 1.3; color: var(--ink-2); margin: 0 0 64px; max-width: 900px; }
+.cover-author { border-left: 6px solid var(--accent); padding: 4px 0 4px 26px; }
+.cover-author p { margin: 0; }
+.cover-author .who { font: 600 44px/1.15 var(--f-head); }
+.cover-author .where { font-size: 30px; color: var(--ink-2); }
+.cover-hint { margin-top: 56px; font-size: 24px; color: var(--ink-2); }
+.cover-sch { width: 640px; height: 780px; overflow: hidden; }
+
+/* ---------- letture numeriche ---------- */
+.read { display: grid; gap: 6px; margin: 16px 0; }
+.read p { margin: 0 !important; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 27px; }
+.read b { font: 600 29px var(--f-mono); color: var(--accent); white-space: nowrap; }
+/* ---------- confronti ---------- */
+.vs-col.a h3 { color: var(--accent); }
+.vs-col.b h3 { color: var(--hp); }
+.pm li.neu::before { content: '\2192'; color: var(--ink-2); }
+.vs-col.plus h3 { color: var(--ok); }
+.vs-col.minus h3 { color: var(--bad); }
+
+
+:root { --gear: #3d4f5c; --chrome: #b9c6cf; --tyre: #22282c; --rotor: #2b2b2b; --oil: #e0a020; --oil-soft: #f7e3b5; --gas: #5aa9ff; --heat: #d2381c; }
+[data-theme="cockpit"] { --gear: #8fa3b1; --chrome: #dfe8ee; --tyre: #4a5862; --rotor: #6b7780; --oil: #ffb224; --oil-soft: #4a3a14; --gas: #5aa9ff; --heat: #ff6a3d; }
+
+/* ---------- copertina ---------- */
+.cv-fus { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 3; }
+.cv-well { stroke: var(--ink); stroke-width: 4; stroke-dasharray: 14 10; }
+.cv-pivot { fill: var(--ink); }
+.cv-outer { fill: var(--gear); }
+.cv-inner { fill: var(--chrome); stroke: var(--ink-2); stroke-width: 2; }
+.cv-link { fill: none; stroke: var(--gear); stroke-width: 10; stroke-linejoin: round; }
+.cv-tyre { fill: var(--tyre); }
+.cv-rim { fill: var(--surface); stroke: var(--ink-2); stroke-width: 4; }
+.cv-hub { fill: var(--ink-2); }
+.cv-ground { stroke: var(--ink); stroke-width: 6; opacity: 0; }
+.cv-gear { transform-box: view-box; transform-origin: 430px 150px; transform: rotate(92deg); }
+.cv-air, .cv-lower { transform-box: view-box; }
+.cv-msg { font: 700 44px var(--f-head); fill: var(--ink); opacity: 0; }
+.cv-msg.s { font: 500 30px var(--f-body); fill: var(--ink-2); }
+.cover.active .cv-gear { animation: gear-down 1.9s .5s cubic-bezier(.45,0,.3,1) forwards; }
+@keyframes gear-down { to { transform: rotate(0deg); } }
+.cover.active .cv-ground { animation: fade-in .4s 2.3s forwards; }
+.cover.active .cv-air { animation: sink 1.2s 2.8s cubic-bezier(.3,1.6,.5,1) forwards; }
+.cover.active .cv-lower { animation: lift 1.2s 2.8s cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes sink { to { transform: translateY(26px); } }
+@keyframes lift { to { transform: translateY(-26px); } }
+.cover.active .cv-msg { animation: fade-in .6s 3.8s forwards; }
+
+/* ---------- controlli dei widget ---------- */
+.w-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; margin-top: 12px; }
+.w-ctl.three { grid-template-columns: repeat(3, 1fr); gap: 0 28px; }
+.gl-ctl, .rt-ctl, .as-ctl { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 14px; }
+.gl-ctl .dseg button, .rt-ctl .dseg button, .as-ctl .dseg button { font-size: 21px; padding: 11px 15px; }
+.rt-ctl .dbtn, .as-ctl .dbtn { font-size: 21px; padding: 11px 15px; }
+.fa-ctl { display: grid; grid-template-columns: 1fr auto; gap: 0 30px; align-items: center; margin-top: 12px; }
+.fa-ctl .dseg button { font-size: 21px; padding: 11px 14px; }
+.bc-svg, .gl-svg, .rt-svg, .re-svg, .rn-svg, .cs-svg, .fa-svg, .te-svg, .as-svg, .ar-svg { width: 100%; height: auto; display: block; }
+
+/* ---------- tabelle e testi ---------- */
+.ca-tbl tbody th { width: 28%; }
+.ca-tbl td, .ca-tbl th { font-size: 30px; }
+.points.big.six li { font-size: 34px; margin-bottom: 22px; }
+
+/* ---------- configurazioni ---------- */
+.ft-svg { width: 100%; height: auto; }
+.ft rect { fill: var(--tyre); }
+.ft path { stroke: var(--gear); stroke-width: 8; fill: none; }
+.ft-l { font: 600 28px var(--f-body); fill: var(--ink); }
+.ft-s { font: 400 26px var(--f-body); fill: var(--ink-2); }
+
+/* ---------- ammortizzatore ---------- */
+.ol-svg { width: 100%; height: auto; max-height: 760px; }
+.ol-cyl { fill: var(--gear); }
+.ol-oil { fill: var(--oil-soft); }
+.ol-gas { fill: var(--gas); opacity: .45; transform-box: fill-box; transform-origin: 50% 0; }
+.ol-plate { fill: var(--ink-2); }
+.ol-hole { fill: var(--oil); }
+.ol-rod { fill: var(--chrome); stroke: var(--ink-2); stroke-width: 3; }
+.ol-wheel { fill: var(--tyre); }
+.ol-l { font: 600 30px var(--f-body); fill: var(--ink); }
+.ol-l.s { font-weight: 400; fill: var(--ink-2); font-size: 27px; }
+.slide.active .ol-move { animation: squash 3.2s ease-in-out infinite; }
+.slide.active .ol-gas { animation: gas 3.2s ease-in-out infinite; }
+@keyframes squash { 0%, 15%, 100% { transform: none; } 45%, 60% { transform: translateY(-70px); } }
+@keyframes gas { 0%, 15%, 100% { transform: none; } 45%, 60% { transform: scaleY(.55); } }
+
+/* ---------- freni ---------- */
+.fr-svg { width: 100%; height: auto; }
+.fr-axle { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 3; }
+.fr-rot { fill: var(--rotor); }
+.fr-sta { fill: var(--chrome); stroke: var(--heat); stroke-width: 4; }
+.fr-press, .fr-back { fill: var(--gear); }
+.fr-pist { fill: var(--oil); }
+.fr-rim { fill: var(--ink-2); }
+.fr-l { font: 500 26px var(--f-body); fill: var(--ink); }
+.fr-l.s { fill: var(--ink-2); }
+.fr-lead { stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 5 4; }
+
+/* ---------- pneumatici e ruote ---------- */
+.pn-svg, .wh-svg { width: 100%; height: auto; }
+.pn-dir { stroke: var(--ink-2); stroke-width: 3; stroke-dasharray: 10 8; }
+.pn-tyre { fill: var(--tyre); }
+.pn-ax { stroke: var(--accent); stroke-width: 3; }
+.pn-beta { fill: none; stroke: var(--accent); stroke-width: 3; }
+.pn-f { stroke: var(--heat); stroke-width: 8; stroke-linecap: round; }
+.pn-l { font: 500 26px var(--f-body); fill: var(--ink-2); }
+.pn-l.b { fill: var(--accent); font-weight: 700; font-size: 30px; }
+.pn-l.f { fill: var(--heat); font-weight: 600; }
+.wh-tyre { fill: var(--tyre); }
+.wh-rim { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 3; }
+.wh-split { stroke: var(--ink); stroke-width: 4; }
+.wh-bolt { fill: var(--ink); }
+.wh-brake { fill: var(--rotor); }
+.wh-shield { stroke: var(--accent); stroke-width: 8; }
+.wh-plug { fill: var(--heat); }
+.wh-l { font: 500 25px var(--f-body); fill: var(--ink); }
+.wh-l.h { fill: var(--accent); font-weight: 600; }
+.wh-l.p { fill: var(--heat); font-weight: 600; }
+.wh-lead { stroke: var(--heat); stroke-width: 2; }
+.wh-l.in { fill: #fff; }
+.cv-win circle { fill: var(--surface); stroke: var(--ink-2); stroke-width: 3; }
+.pn-tbl tbody th { width: 62%; }
+.wh-lead.h { stroke: var(--accent); }

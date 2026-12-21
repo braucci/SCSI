@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sicurezza e impianto antincendio — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM sulla sicurezza e sull'impianto antincendio di un aeromobile: allarmi, rilevatori, logica a due sensori, valvola tagliafuoco, estinguenti, sicurezza passiva.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/antincendio.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-lp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-lp" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 26</p>
+      <h1>Sicurezza e impianto antincendio</h1>
+      <p class="cover-sub">Allarmi, rilevatori ed estinguenti: scoprire il fuoco subito e spezzare il triangolo che lo tiene acceso</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Triangolo del fuoco: combustibile, ossigeno e temperatura; l'estinguente toglie un lato e la fiamma si spegne">
+      <path class="cv-side" d="M320,130 L70,560"/>
+      <path class="cv-side" d="M70,560 H570"/>
+      <path class="cv-side r" d="M570,560 L320,130"/>
+      <text class="cv-v" transform="translate(166,330) rotate(-59.8)" text-anchor="middle">combustibile</text>
+      <text class="cv-v r" transform="translate(474,330) rotate(59.8)" text-anchor="middle">ossigeno</text>
+      <text class="cv-v" x="320" y="608" text-anchor="middle">temperatura</text>
+      <g class="cv-flame"><g class="cv-fl"><path class="f1" d="M320,300 C380,360 400,420 370,470 C350,505 290,505 270,470 C240,420 270,380 300,350 C300,390 320,400 330,380 C345,350 330,320 320,300 Z"/><path class="f2" d="M320,390 C345,420 350,450 335,470 C325,485 312,485 304,470 C292,450 300,425 320,390 Z"/></g></g>
+      <g class="cv-spray"><path d="M640,300 L470,370"/><path d="M640,335 L460,395"/><path d="M640,370 L455,420"/><path d="M640,405 L460,445"/></g>
+      <text class="cv-msg" x="320" y="700" text-anchor="middle">Togli un lato</text>
+      <text class="cv-msg s" x="320" y="742" text-anchor="middle">e il fuoco si spegne</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-sicurezza"><span class="mg-n">1</span><span class="mg-t">Sicurezza attiva e passiva</span><span class="mg-d">Prima e dopo l'istante dell'impatto</span></button></li>
+      <li><button type="button" data-goto="s-allarmi"><span class="mg-n">2</span><span class="mg-t">I sistemi di allarme</span><span class="mg-d">Codice dei colori, lampeggio, riconoscimento</span></button></li>
+      <li><button type="button" data-goto="s-rilevatori"><span class="mg-n">3</span><span class="mg-t">Gli incendi in volo</span><span class="mg-d">Rilevatori, logica a due sensori, zone, tagliafuoco</span></button></li>
+      <li><button type="button" data-goto="s-triangolo"><span class="mg-n">4</span><span class="mg-t">Gli estinguenti</span><span class="mg-d">Alogenati, gas inerti freddi, schiume</span></button></li>
+      <li><button type="button" data-goto="s-crash"><span class="mg-n">5</span><span class="mg-t">Dopo l'impatto</span><span class="mg-d">Crash switch, acqua nebulizzata, serbatoi inertizzati</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">6</span><span class="mg-t">Sintesi</span><span class="mg-d">Cinque idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. SICUREZZA -->
+<section class="slide" id="s-sicurezza" data-title="Sicurezza attiva e sicurezza passiva" data-section="Sicurezza attiva e passiva">
+  <h2 class="s-title">Sicurezza attiva e sicurezza passiva</h2>
+  <div class="s-body">
+    <div class="vs tl">
+      <div class="vs-col a">
+        <h3>Attiva: prima dell'impatto</h3>
+        <p class="note">riduce la <b>probabilità</b> che l'incidente avvenga</p>
+        <ul class="pm">
+          <li class="neu step" data-step="1">Sistemi di allarme</li>
+          <li class="neu step" data-step="1">Rilevamento e soppressione degli incendi</li>
+          <li class="neu step" data-step="1">Fonti di energia d'emergenza</li>
+          <li class="neu step" data-step="1">Ossigeno d'emergenza</li>
+        </ul>
+      </div>
+      <div class="vs-col b">
+        <h3>Passiva: dopo l'impatto</h3>
+        <p class="note">riduce la <b>gravità</b> delle conseguenze</p>
+        <ul class="pm">
+          <li class="neu step" data-step="2">Prevenire l'incendio dopo l'atterraggio d'emergenza</li>
+          <li class="neu step" data-step="2">Inibire l'esplosione dei serbatoi</li>
+          <li class="neu step" data-step="2">Sedili e arredi anti-crash, crash switch</li>
+          <li class="neu step" data-step="2">Procedure e sistemi di evacuazione</li>
+        </ul>
+      </div>
+    </div>
+    <p class="plate step" data-step="3">Il rischio è il prodotto di probabilità e gravità: si agisce su entrambe. L'<b>incendio</b> compare in tutte e due le colonne.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 4. ALLARMI -->
+<section class="slide" id="s-allarmi" data-title="Il pannello degli allarmi" data-section="I sistemi di allarme">
+  <h2 class="s-title sm">Il pannello degli allarmi</h2>
+  <div class="s-body grid-7-5 widget" data-widget="allarmi">
+    <div class="display aw-display">
+      <div class="aw-top">
+        <button type="button" class="aw-lamp w" data-act="ackw" aria-label="Riconosci gli allarmi rossi"><span>MASTER</span><span>WARNING</span></button>
+        <button type="button" class="aw-lamp c" data-act="ackc" aria-label="Riconosci gli avvertimenti gialli"><span>MASTER</span><span>CAUTION</span></button>
+        <span class="aw-snd" aria-live="polite"></span>
+      </div>
+      <ul class="aw-list"></ul>
+      <div class="aw-inject">
+        <p class="d-h">Simula un'anomalia</p>
+        <button type="button" class="dbtn" data-add="fire">Incendio motore 1</button>
+        <button type="button" class="dbtn" data-add="hyd">Pressione idraulica verde bassa</button>
+        <button type="button" class="dbtn" data-add="smoke">Fumo nel vano bagagli</button>
+        <button type="button" class="dbtn" data-add="ai">Antighiaccio inserito</button>
+        <button type="button" class="dbtn" data-add="reset">Azzera</button>
+      </div>
+    </div>
+    <div>
+      <table class="tbl mini aw-tbl">
+        <thead><tr><th scope="col">Colore</th><th scope="col">Livello</th><th scope="col">Significato</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="sw r"></span>Rosso</th><td>warning</td><td>serve un'azione immediata</td></tr>
+          <tr><th scope="row"><span class="sw y"></span>Giallo</th><td>caution</td><td>serve attenzione</td></tr>
+          <tr><th scope="row"><span class="sw g"></span>Verde</th><td>advisory</td><td>informazione</td></tr>
+        </tbody>
+      </table>
+      <ul class="points tight">
+        <li>All'anomalia la spia <b>lampeggia</b> e suona un segnale.</li>
+        <li>Il pilota la <b>riconosce</b>: la luce diventa fissa e il suono tace, ma solo se non restano altri allarmi da riconoscere.</li>
+      </ul>
+      <p class="note">Premi le spie per riconoscere. Tacitandone uno, non se ne seppellisce un altro.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. RILEVATORI -->
+<section class="slide" id="s-rilevatori" data-title="I rilevatori di temperatura" data-section="Gli incendi in volo">
+  <h2 class="s-title">I rilevatori di temperatura</h2>
+  <div class="s-body grid-2">
+    <div class="det">
+      <svg class="det-svg" viewBox="0 0 520 240" role="img" aria-label="Lamina bimetallica che si incurva e apre un contatto">
+        <path class="bm-a" d="M60,120 H372"/><path class="bm-b" d="M60,132 H372"/>
+        <path class="bm-hot step" data-step="1" d="M60,120 Q220,60 360,40"/><path class="bm-hot b step" data-step="1" d="M60,132 Q220,72 360,52"/>
+        <rect class="bm-base" x="30" y="100" width="30" height="52"/><circle class="bm-k" cx="384" cy="126" r="12"/><path class="bm-w" d="M390,126 H480"/>
+        <text class="det-l" x="60" y="190">due metalli saldati, con dilatazioni diverse</text>
+        <text class="det-l hot step" data-step="1" x="60" y="30">a caldo si incurva e apre il contatto</text>
+      </svg>
+      <h3>Puntuali: la lamina bimetallica</h3>
+      <p>Semplici e robusti, ma sorvegliano un <b>punto</b>.</p>
+    </div>
+    <div class="det">
+      <svg class="det-svg" viewBox="0 0 520 240" role="img" aria-label="Rilevatore continuo: conduttore centrale, semiconduttore e tubo metallico">
+        <rect class="lp-tube" x="40" y="90" width="440" height="60" rx="30"/>
+        <rect class="lp-semi" x="48" y="100" width="424" height="40" rx="20"/>
+        <path class="lp-core" d="M40,120 H480"/>
+        <rect class="lp-hot step" data-step="2" x="230" y="90" width="90" height="60"/>
+        <text class="det-l" x="40" y="70">tubo metallico, semiconduttore, conduttore</text>
+        <text class="det-l hot step" data-step="2" x="180" y="190">qui scalda: R e C cambiano</text>
+      </svg>
+      <h3>Continui: il cavo sensibile</h3>
+      <p>Sorvegliano un'intera <b>linea</b>. Si misurano resistenza e capacità: cambiano bruscamente con la temperatura, e il doppio controllo rende l'allarme più affidabile.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. LOGICA A DUE SENSORI -->
+<section class="slide" id="s-logica" data-title="La logica a due sensori" data-section="Gli incendi in volo">
+  <h2 class="s-title sm">La logica a due sensori</h2>
+  <div class="s-body grid-7-5 widget" data-widget="logica">
+    <div class="display lg-display">
+      <svg class="lg-svg" viewBox="0 0 1000 250" aria-label="Due sensori e l'unità di controllo"></svg>
+      <div class="lg-btns">
+        <button type="button" class="dbtn" data-s="A" aria-pressed="false">Sensore A caldo</button>
+        <button type="button" class="dbtn" data-s="B" aria-pressed="false">Sensore B caldo</button>
+      </div>
+      <div class="lg-ctl">
+        <label class="rng"><span>Falso allarme, un sensore</span><output data-o="pf">1·10⁻³</output><input type="range" data-i="pf" min="-5" max="-2" step="0.1" value="-3" aria-label="Probabilità di falso allarme"></label>
+        <label class="rng"><span>Mancata rilevazione, un sensore</span><output data-o="pm">2·10⁻²</output><input type="range" data-i="pm" min="-3" max="-1" step="0.05" value="-1.7" aria-label="Probabilità di mancata rilevazione"></label>
+      </div>
+    </div>
+    <div>
+      <p>In ogni zona una <b>coppia</b> di sensori. Allarme solo se scattano entrambi; se ne scatta uno solo, un avviso: incendio o guasto del sensore?</p>
+      <table class="tbl mini lg-tbl">
+        <thead><tr><th scope="col"></th><th scope="col">Falso allarme</th><th scope="col">Mancata rilevazione</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Uno solo</th><td data-o="f1"></td><td data-o="m1"></td></tr>
+          <tr><th scope="row">Due in AND</th><td data-o="fa"></td><td data-o="ma"></td></tr>
+          <tr><th scope="row">Due in OR</th><td data-o="fo"></td><td data-o="mo"></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Probabilità per volo, guasti indipendenti. Un falso allarme spegne un motore buono; un rilevatore che brucia in silenzio è peggio di nessun rilevatore.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. ZONE E TAGLIAFUOCO -->
+<section class="slide" id="s-zone" data-title="Le zone sorvegliate e la valvola tagliafuoco" data-section="Gli incendi in volo">
+  <h2 class="s-title sm">Le zone sorvegliate e la valvola tagliafuoco</h2>
+  <div class="s-body grid-7-5 widget" data-widget="tagliafuoco">
+    <div class="display tf-display">
+      <svg class="tf-svg" viewBox="0 0 1000 370" aria-label="Linea del combustibile fra la valvola tagliafuoco e il motore"></svg>
+      <div class="tf-ctl">
+        <label class="rng"><span>Linea dopo la valvola \(L\)</span><output data-o="L">25&nbsp;m</output><input type="range" data-i="L" min="1" max="30" step="1" value="25" aria-label="Lunghezza della linea"></label>
+        <label class="rng"><span>Consumo del motore</span><output data-o="m">1,5&nbsp;kg/s</output><input type="range" data-i="m" min="0.3" max="3" step="0.1" value="1.5" aria-label="Consumo del motore"></label>
+      </div>
+      <div class="tf-btns"><button type="button" class="dbtn primary" data-act="close">Chiudi la valvola</button><button type="button" class="dbtn" data-act="reset">Ripristina</button></div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Nel <b>vano motore</b> prima si chiude la valvola tagliafuoco, poi si scaricano gli estintori, aperti con carica pirotecnica dalla cabina.</li>
+        <li>Nei <b>vani bagagli</b> e nelle <b>toilette</b>, che nessuno vede, rilevatori di fumo; a bordo, estintori portatili.</li>
+      </ul>
+      <div class="read">
+        <p><span>Volume della linea</span><b data-o="vol"></b></p>
+        <p><span>Combustibile già oltre la valvola</span><b data-o="kg"></b></p>
+        <p><span>Arriva ancora al motore per</span><b data-o="t"></b></p>
+      </div>
+      <p class="note">Linea da 40&nbsp;mm, cherosene a 0,80 kg/L. Ogni secondo di ritardo nella chiusura è combustibile in più sul fuoco.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TRIANGOLO -->
+<section class="slide" id="s-triangolo" data-title="Gli estinguenti e il triangolo del fuoco" data-section="Gli estinguenti">
+  <h2 class="s-title sm">Gli estinguenti e il triangolo del fuoco</h2>
+  <div class="s-body grid-6-6 widget" data-widget="triangolo">
+    <div class="display tr-display">
+      <svg class="tr-svg" viewBox="0 0 800 520" aria-label="Triangolo del fuoco e vertici colpiti dall'agente"></svg>
+      <div class="dseg" role="group" aria-label="Agente estinguente">
+        <button type="button" data-a="alo" aria-pressed="true">Alogenati</button>
+        <button type="button" data-a="gas" aria-pressed="false">Gas inerti freddi</button>
+        <button type="button" data-a="sch" aria-pressed="false">Schiume</button>
+        <button type="button" data-a="sho" aria-pressed="false">Tagliafuoco</button>
+      </div>
+    </div>
+    <div>
+      <h3 class="tr-name"></h3>
+      <p class="tr-desc"></p>
+      <p class="tr-use plate"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. ALOGENATI -->
+<section class="slide" id="s-alogenati" data-title="Quanto agente alogenato serve" data-section="Gli estinguenti">
+  <h2 class="s-title sm">Quanto agente alogenato serve</h2>
+  <div class="s-body grid-7-5 widget" data-widget="alogenati">
+    <div class="display ag-display">
+      <svg class="ag-svg" viewBox="0 0 1000 370" aria-label="Vano motore, concentrazione dell'agente e bombole"></svg>
+      <div class="ag-ctl">
+        <label class="rng"><span>Volume del vano \(V\)</span><output data-o="V">2,5 m³</output><input type="range" data-i="V" min="0.5" max="6" step="0.1" value="2.5" aria-label="Volume del vano"></label>
+        <label class="rng"><span>Concentrazione \(c\)</span><output data-o="c">6&nbsp;%</output><input type="range" data-i="c" min="3" max="10" step="0.5" value="6" aria-label="Concentrazione volumetrica"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ \rho = \frac{p\,M}{R\,T} \qquad m = c\,V\,\rho \]<p class="note">\(M = 148{,}9\ \mathrm{g/mol}\), come l'Halon 1301; 1 atm e 15&nbsp;°C.</p></div>
+      <div class="read">
+        <p><span>Densità del vapore</span><b data-o="r"></b></p>
+        <p><span>Massa per una scarica</span><b data-o="m"></b></p>
+        <p><span>Imbarcata: margine 2, due scariche</span><b data-o="mt"></b></p>
+      </div>
+      <p class="note">Basta poco perché l'azione è <b>chimica</b>. Le bombole si aprono con carica pirotecnica, una volta sola: due bombole indipendenti danno un secondo tentativo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. CO2 -->
+<section class="slide" id="s-co2" data-title="Il gas inerte freddo: due effetti insieme" data-section="Gli estinguenti">
+  <h2 class="s-title sm">Il gas inerte freddo: due effetti insieme</h2>
+  <div class="s-body grid-7-5 widget" data-widget="co2">
+    <div class="display co-display">
+      <svg class="co-svg" viewBox="0 0 1000 370" aria-label="Effetto di raffreddamento e di diluizione dell'anidride carbonica"></svg>
+      <div class="co-ctl">
+        <label class="rng"><span>CO₂ liquida scaricata</span><output data-o="m">2,0&nbsp;kg</output><input type="range" data-i="m" min="0.5" max="5" step="0.1" value="2" aria-label="Massa di anidride carbonica"></label>
+        <label class="rng"><span>Volume del vano</span><output data-o="V">2,5 m³</output><input type="range" data-i="V" min="1" max="8" step="0.1" value="2.5" aria-label="Volume del vano"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ Q = m\,L_v \qquad x_{O_2} = 0{,}21\,\frac{V}{V + V_{CO_2}} \]<p class="note">\(L_v \approx 574\ \mathrm{kJ/kg}\), \(M = 44\ \mathrm{g/mol}\), gas a 15&nbsp;°C e 1 atm.</p></div>
+      <div class="read">
+        <p><span>Calore assorbito evaporando</span><b data-o="Q"></b></p>
+        <p><span>Volume di CO₂ gassosa</span><b data-o="Vc"></b></p>
+        <p><span>Ossigeno rimasto</span><b data-o="x"></b></p>
+      </div>
+      <p class="note">Sotto circa il 15&nbsp;% d'ossigeno i liquidi infiammabili non bruciano più. Ma l'aria non è più respirabile: i gas inerti vanno nei vani chiusi, non in cabina.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. CRASH -->
+<section class="slide" id="s-crash" data-title="Sopravvivere all'impatto, e poi al fuoco" data-section="Dopo l'impatto">
+  <h2 class="s-title">Sopravvivere all'impatto, e poi al fuoco</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <p class="lead step" data-step="1">Strutture collassabili, sedili e ritenute hanno reso molti impatti sopravvivibili. Le lesioni termiche restano la prima causa di morte negli atterraggi d'emergenza.</p>
+      <p class="plate warn step" data-step="2">Si sopravvive all'impatto e si muore nel fuoco: per questo serve la sicurezza passiva contro l'incendio.</p>
+    </div>
+    <div>
+      <p class="d-title step" data-step="3">Il crash switch</p>
+      <ol class="src-list">
+        <li class="step" data-step="3">Interrompe tutti i circuiti elettrici.</li>
+        <li class="step" data-step="3">Chiude l'alimentazione del combustibile.</li>
+        <li class="step" data-step="3">Arresta i motori.</li>
+        <li class="step" data-step="3">Attiva gli estintori.</li>
+      </ol>
+      <p class="note step" data-step="4">Si aziona a mano, oppure da solo con interruttori <b>inerziali</b>: una massa che, oltre una certa decelerazione, apre i contatti. Diffuso soprattutto sui militari.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. ACQUA NEBULIZZATA -->
+<section class="slide" id="s-nebulizzata" data-title="Comprare tempo: l'acqua nebulizzata" data-section="Dopo l'impatto">
+  <h2 class="s-title">Comprare tempo: l'acqua nebulizzata</h2>
+  <div class="s-body grid-6-6">
+    <div class="big90">
+      <p class="b90">90 s</p>
+      <p>Il tempo di evacuazione richiesto dalle norme, che nella realtà diventa spesso di minuti.</p>
+    </div>
+    <div>
+      <p>Allo studio: immettere in cabina, anche dall'esterno, una nebbia d'aria e acqua. Non per spegnere, ma per <b>ritardare</b> l'incendio:</p>
+      <ul class="points tight">
+        <li class="step">raffreddare l'ambiente;</li>
+        <li class="step">portare aria fresca e spingere via quella inquinata;</li>
+        <li class="step">bagnare interni e tessuti, che bruciano più tardi;</li>
+        <li class="step">ridurre i gas tossici emessi dai materiali.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. SERBATOI -->
+<section class="slide" id="s-serbatoi" data-title="Serbatoi che non possono esplodere" data-section="Dopo l'impatto">
+  <h2 class="s-title sm">Serbatoi che non possono esplodere</h2>
+  <div class="s-body grid-7-5 widget" data-widget="inerte">
+    <div class="display ie-display">
+      <svg class="ie-svg" viewBox="0 0 1000 375" aria-label="Cielo del serbatoio con aria e azoto"></svg>
+      <div class="ie-ctl">
+        <label class="rng"><span>Cielo del serbatoio \(V_u\)</span><output data-o="V">8,0 m³</output><input type="range" data-i="V" min="1" max="30" step="0.5" value="8" aria-label="Volume del cielo del serbatoio"></label>
+        <label class="rng"><span>Ossigeno da non superare</span><output data-o="x">12&nbsp;%</output><input type="range" data-i="x" min="8" max="16" step="0.5" value="12" aria-label="Percentuale d'ossigeno massima"></label>
+      </div>
+    </div>
+    <div>
+      <p>Il <b>cielo</b> del serbatoio, sopra il combustibile, è pieno di vapori e aria: una miscela che esplode con un urto o una scheggia.</p>
+      <div class="plate">\[ x'_{O_2} = x_{O_2}\,(1 - f) \]<p class="note">\(f\) frazione del gas sostituita con azoto; aria al 20,9&nbsp;% d'ossigeno.</p></div>
+      <div class="read">
+        <p><span>Gas da sostituire</span><b data-o="f"></b></p>
+        <p><span>Azoto</span><b data-o="n"></b></p>
+      </div>
+      <p class="note">Il cielo cresce mentre si consuma il combustibile: oggi l'azoto si genera a bordo dall'aria spillata (OBIGGS). In alternativa, schiume a celle aperte che spezzano il fronte di fiamma.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Cinque idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Cinque idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big">
+      <li class="step">Sicurezza <b>attiva</b> riduce la probabilità, sicurezza <b>passiva</b> la gravità: il fuoco sta in entrambe.</li>
+      <li class="step">Gli allarmi lampeggiano finché non si <b>riconoscono</b>, e non se ne può seppellire uno tacitandone un altro.</li>
+      <li class="step">Due sensori per zona in <b>AND</b>: falsi allarmi rarissimi, e un avviso se ne scatta uno solo.</li>
+      <li class="step">Prima si chiude la <b>valvola tagliafuoco</b>, poi si scarica l'estinguente.</li>
+      <li class="step">Ogni estinguente toglie qualcosa al <b>fuoco</b>: gli alogenati la reazione a catena, i gas inerti temperatura e ossigeno.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 15. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>

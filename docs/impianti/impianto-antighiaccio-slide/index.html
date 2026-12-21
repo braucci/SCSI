@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'impianto antighiaccio dell'aeromobile — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM sull'impianto antighiaccio: formazione del ghiaccio, effetti sul volo, sistemi termici, meccanici e chimici, rilevazione e sghiacciamento a terra.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/antighiaccio.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-ac" d="M0,0 L10,5 L0,10 z"/></marker>
+    <linearGradient id="g-ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe9f7"/></linearGradient>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 30</p>
+      <h1>L'impianto antighiaccio dell'aeromobile</h1>
+      <p class="cover-sub">Come si forma il ghiaccio, che cosa toglie al volo e come lo si previene o lo si rimuove</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Gocce sopraffuse colpiscono il bordo d'attacco, il ghiaccio cresce e la resistenza riscaldante lo scioglie">
+      <g transform="translate(640 390) scale(1.5) translate(-640 -390)">
+        <g class="cv-drops">
+          <circle style="--y:274;--x:620;--d:0s" r="6"/><circle style="--y:330;--x:330;--d:.35s" r="5"/>
+          <circle style="--y:352;--x:296;--d:.8s" r="6"/><circle style="--y:372;--x:276;--d:.15s" r="5"/>
+          <circle style="--y:390;--x:270;--d:.55s" r="6"/><circle style="--y:408;--x:276;--d:1s" r="5"/>
+          <circle style="--y:428;--x:296;--d:.3s" r="6"/><circle style="--y:450;--x:330;--d:.7s" r="5"/>
+          <circle style="--y:506;--x:620;--d:1.2s" r="6"/><circle style="--y:362;--x:284;--d:1.35s" r="4"/>
+          <circle style="--y:418;--x:284;--d:1.5s" r="4"/><circle style="--y:390;--x:270;--d:1.75s" r="5"/>
+        </g>
+        <path class="cv-wing" d="M640,296 C470,298 330,312 296,390 C330,466 470,480 640,482 Z"/>
+        <path class="cv-heat" d="M640,312 C470,316 342,330 312,390 C342,450 470,464 640,466"/>
+        <path class="cv-ice" d="M318,336 C286,350 262,372 252,392 C262,410 286,430 318,444 C304,424 298,408 298,390 C298,372 304,356 318,336 Z"/>
+      </g>
+      <text class="cv-lab l1" x="40" y="190">gocce d'acqua sopraffusa, −10 °C</text>
+      <path class="cv-arrow l1" d="M40,204 H230" marker-end="url(#arr-ink)"/>
+      <text class="cv-lab l2" x="40" y="612">ghiaccio</text>
+      <path class="cv-lead l2" d="M90,588 L104,474"/>
+      <text class="cv-lab l3" x="250" y="612">resistenza riscaldante</text>
+      <path class="cv-lead l3" d="M330,588 L322,508"/>
+      <text class="cv-temp" x="40" y="690">bordo d'attacco</text>
+      <text class="cv-temp big" x="40" y="752">+5 °C</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-problema"><span class="mg-n">1</span><span class="mg-t">Il fenomeno</span><span class="mg-d">Acqua sopraffusa, tipi di ghiaccio, gocce che colpiscono</span></button></li>
+      <li><button type="button" data-goto="s-portanza"><span class="mg-n">2</span><span class="mg-t">Gli effetti sul volo</span><span class="mg-d">Portanza, resistenza e velocità di stallo</span></button></li>
+      <li><button type="button" data-goto="s-antide"><span class="mg-n">3</span><span class="mg-t">Le strategie</span><span class="mg-d">Anti-ice e de-ice, zone protette, famiglie di sistemi</span></button></li>
+      <li><button type="button" data-goto="s-ariacalda"><span class="mg-n">4</span><span class="mg-t">Sistemi termici</span><span class="mg-d">Aria calda, resistenze, parabrezza e sonde</span></button></li>
+      <li><button type="button" data-goto="s-boots"><span class="mg-n">5</span><span class="mg-t">Sistemi meccanici e chimici</span><span class="mg-d">Boots pneumatici, Roselawn 1994, impulsi e fluidi</span></button></li>
+      <li><button type="button" data-goto="s-rilevatore"><span class="mg-n">6</span><span class="mg-t">Rilevazione e terra</span><span class="mg-d">Rilevatore magnetostrittivo, fluidi di sghiacciamento</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">7</span><span class="mg-t">Sintesi</span><span class="mg-d">Cinque idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. PROBLEMA -->
+<section class="slide" id="s-problema" data-title="Perché il ghiaccio è un pericolo" data-section="Il fenomeno">
+  <h2 class="s-title">Perché il ghiaccio è un pericolo</h2>
+  <div class="s-body grid-5-7">
+    <div>
+      <p class="lead">Pochi millimetri di ghiaccio sul bordo d'attacco cambiano la forma del profilo.</p>
+      <div class="figs">
+        <p class="fig"><span class="fv">\(C_{L,max}\)</span><span class="fn">fino al 30 % in meno</span></p>
+        <p class="fig"><span class="fv">\(C_D\)</span><span class="fn">fino al 40 % in più</span></p>
+      </div>
+      <p class="note">Valori indicativi dal <i>Manuale di aerotecnica, strutture ed impianti</i>, ITIS «A. Volta» di Alessandria. Lo stallo arriva prima, a un angolo d'attacco più basso.</p>
+    </div>
+    <div>
+      <p class="d-title">I punti più esposti</p>
+      <ul class="points tight">
+        <li class="step"><b>Ali e impennaggi</b>: il profilo si deforma, la portanza massima cala.</li>
+        <li class="step"><b>Cerniere e fessure delle superfici mobili</b>: il ghiaccio può bloccare i comandi.</li>
+        <li class="step"><b>Prese di pressione</b> (Pitot e statiche): velocità e quota diventano inattendibili.</li>
+        <li class="step"><b>Parabrezza</b>: si perde la visibilità verso l'esterno.</li>
+        <li class="step"><b>Prese d'aria dei motori</b>: flusso irregolare, fino allo spegnimento; i frammenti danneggiano il compressore.</li>
+        <li class="step"><b>Eliche e rotori</b>: calano le prestazioni, si sbilanciano, il passo può bloccarsi.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. ACQUA SOPRAFFUSA -->
+<section class="slide" id="s-sopraffusa" data-title="L'acqua sopraffusa" data-section="Il fenomeno">
+  <h2 class="s-title">L'acqua sopraffusa</h2>
+  <div class="s-body grid-5-7">
+    <svg class="atm-svg" viewBox="0 0 560 640" role="img" aria-label="Colonna d'atmosfera con le zone di formazione del ghiaccio">
+      <rect class="atm-warm" x="140" y="470" width="260" height="130"/>
+      <rect class="atm-ice" x="140" y="180" width="260" height="290"/>
+      <rect class="atm-cold" x="140" y="40" width="260" height="140"/>
+      <path class="atm-axis" d="M120,600 V30" marker-end="url(#arr-ink)"/>
+      <text class="atm-t" x="110" y="30" text-anchor="end">quota</text>
+      <text class="atm-iso" x="410" y="475">0 °C</text><path class="atm-line" d="M140,470 H400"/>
+      <text class="atm-iso" x="410" y="185">−40 °C</text><path class="atm-line" d="M140,180 H400"/>
+      <text class="atm-z" x="270" y="530">pioggia e nubi d'acqua</text>
+      <text class="atm-z b" x="270" y="300">gocce liquide</text>
+      <text class="atm-z b" x="270" y="334">sotto zero</text>
+      <text class="atm-z" x="270" y="372">qui si forma il ghiaccio</text>
+      <text class="atm-z" x="270" y="110">solo cristalli</text>
+      <text class="atm-z" x="270" y="142">di ghiaccio</text>
+      <g class="atm-drops"><circle cx="190" cy="250" r="7"/><circle cx="330" cy="236" r="5"/><circle cx="230" cy="420" r="6"/><circle cx="360" cy="410" r="8"/><circle cx="300" cy="440" r="5"/></g>
+      <g class="atm-cryst"><path d="M190,90 l12,0 m-6,-10 v20 m-5,-15 l10,10 m0,-10 l-10,10"/><path d="M350,70 l12,0 m-6,-10 v20 m-5,-15 l10,10 m0,-10 l-10,10"/></g>
+    </svg>
+    <div>
+      <ul class="points">
+        <li class="step">Nelle nubi l'acqua resta <b>liquida anche sotto 0 °C</b>, fino a circa −40 °C: è acqua sopraffusa, in equilibrio instabile.</li>
+        <li class="step">Quando una goccia urta il velivolo <b>congela</b> in tutto o in parte, sul punto d'impatto o poco più indietro.</li>
+        <li class="step">Le gocce comuni misurano <b>10–50 µm</b>; le gocce sopraffuse grandi (SLD, pioviggine e pioggia che gelano) arrivano a <b>1 mm</b>.</li>
+        <li class="step">Le norme di certificazione (CS-25, Appendice C) descrivono le nubi con <b>contenuto d'acqua liquida</b> (LWC, in g/m³), diametro delle gocce e temperatura.</li>
+      </ul>
+      <p class="note">Esempio dell'Appendice C, condizioni di decollo: 0,35 g/m³, gocce di 20 µm, −9 °C al suolo, fino a 1500 ft sopra la pista.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. TIPI DI GHIACCIO -->
+<section class="slide" id="s-tipi" data-title="Che ghiaccio si forma" data-section="Il fenomeno">
+  <h2 class="s-title">Che ghiaccio si forma</h2>
+  <div class="s-body grid-7-5 widget" data-widget="tipi">
+    <div class="display ty-display">
+      <label class="rng"><span>Temperatura dell'aria</span><output data-o="T">−5 °C</output><input type="range" data-i="T" min="-45" max="0" step="1" value="-5" aria-label="Temperatura in gradi Celsius"></label>
+      <div class="dseg" role="group" aria-label="Dimensione delle gocce">
+        <button type="button" data-d="s" aria-pressed="false">Gocce piccole, 15 µm</button>
+        <button type="button" data-d="m" aria-pressed="true">Gocce medie, 40 µm</button>
+        <button type="button" data-d="l" aria-pressed="false">SLD, oltre 100 µm</button>
+      </div>
+      <svg class="ty-svg" viewBox="0 0 1000 400" aria-label="Forma del ghiaccio sul bordo d'attacco"></svg>
+    </div>
+    <div class="ty-card">
+      <h3 class="ty-name"></h3>
+      <p class="ty-desc"></p>
+      <p class="note">Intervalli di temperatura indicativi: tipo e forma dipendono anche da velocità, contenuto d'acqua e durata dell'esposizione.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. TRAIETTORIE DELLE GOCCE -->
+<section class="slide" id="s-gocce" data-title="Dove colpiscono le gocce" data-section="Il fenomeno">
+  <h2 class="s-title">Dove colpiscono le gocce</h2>
+  <div class="s-body grid-8-4 widget" data-widget="gocce">
+    <div class="display gc-display">
+      <svg class="gc-svg" viewBox="0 0 1100 520" aria-label="Traiettorie delle gocce attorno al bordo d'attacco"></svg>
+      <div class="gc-ctl">
+        <label class="rng"><span>Diametro delle gocce \(d\)</span><output data-o="d">20 µm</output><input type="range" data-i="d" min="0" max="100" step="1" value="35" aria-label="Diametro delle gocce"></label>
+        <label class="rng"><span>Velocità \(V\)</span><output data-o="V">80 m/s</output><input type="range" data-i="V" min="40" max="150" step="5" value="80" aria-label="Velocità in metri al secondo"></label>
+      </div>
+    </div>
+    <div>
+      <p>Le gocce leggere seguono le linee di corrente e girano attorno al bordo d'attacco; quelle pesanti, per <b>inerzia</b>, lo colpiscono.</p>
+      <div class="plate">
+        \[ K = \frac{\rho_w\, d^2\, V}{18\,\mu\, R} \]
+        <p class="note">Numero d'inerzia della goccia: \(\rho_w\) densità dell'acqua, \(\mu\) viscosità dell'aria, \(R\) raggio del bordo d'attacco (qui 5 cm).</p>
+      </div>
+      <div class="gc-read">
+        <p><span>\(K\)</span><b data-o="K"></b></p>
+        <p><span>Efficienza di raccolta \(E\)</span><b data-o="E"></b></p>
+        <p><span>Limite d'impatto</span><b data-o="th"></b></p>
+      </div>
+      <p class="note">Modello: cilindro in flusso potenziale, resistenza della goccia con correzione di Schiller–Naumann.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. RISCALDAMENTO CINETICO -->
+<section class="slide" id="s-cinetico" data-title="Il riscaldamento cinetico" data-section="Il fenomeno">
+  <h2 class="s-title">Il riscaldamento cinetico</h2>
+  <div class="s-body grid-6-6 widget" data-widget="cinetico">
+    <div>
+      <p>Al punto di ristagno l'aria si ferma: l'energia cinetica diventa calore e la temperatura sale.</p>
+      <div class="plate">
+        \[ \frac{V^2}{2} = c_p\,\Delta T \;\Rightarrow\; \Delta T = \frac{V^2}{2\,c_p} \]
+        <p class="note">\(c_p = 1005\ \mathrm{J/(kg\,K)}\). Esempio: a 120 m/s, \(\Delta T \approx 7{,}2\ \mathrm{K}\).</p>
+      </div>
+      <p>A bassa velocità il bordo d'attacco è freddo quasi quanto l'aria; ad alta velocità può superare 0 °C anche se fuori fa più freddo.</p>
+      <p class="note">È l'aumento massimo, al ristagno: altrove la parete si scalda un po' meno, e l'acqua che evapora la raffredda.</p>
+    </div>
+    <div class="display kn-display">
+      <label class="rng"><span>Velocità \(V\)</span><output data-o="V">120 m/s</output><input type="range" data-i="V" min="40" max="250" step="5" value="120" aria-label="Velocità"></label>
+      <label class="rng"><span>Temperatura dell'aria</span><output data-o="T">−5 °C</output><input type="range" data-i="T" min="-40" max="0" step="1" value="-5" aria-label="Temperatura dell'aria"></label>
+      <svg class="kn-svg" viewBox="0 0 700 300" aria-label="Termometri dell'aria e del punto di ristagno"></svg>
+      <p class="kn-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. PORTANZA -->
+<section class="slide" id="s-portanza" data-title="Che cosa perde l'ala" data-section="Gli effetti sul volo">
+  <h2 class="s-title">Che cosa perde l'ala</h2>
+  <div class="s-body grid-8-4 widget" data-widget="portanza">
+    <div class="display pt-display">
+      <svg class="pt-svg" viewBox="0 0 1000 470" aria-label="Curva della portanza con e senza ghiaccio"></svg>
+      <label class="rng"><span>Riduzione di \(C_{L,max}\) dovuta al ghiaccio</span><output data-o="r">30 %</output><input type="range" data-i="r" min="0" max="45" step="1" value="30" aria-label="Riduzione percentuale del coefficiente di portanza massimo"></label>
+    </div>
+    <div>
+      <div class="plate">
+        \[ V_s = \sqrt{\frac{2\,W}{\rho\, S\, C_{L,max}}} \;\Rightarrow\; \frac{V_{s,g}}{V_s} = \sqrt{\frac{C_{L,max}}{C_{L,max,g}}} \]
+      </div>
+      <div class="pt-read">
+        <p><span>\(C_{L,max}\) pulita</span><b>1,60</b></p>
+        <p><span>\(C_{L,max}\) con ghiaccio</span><b data-o="cl"></b></p>
+        <p><span>\(V_s\) pulita</span><b>57,8 m/s</b></p>
+        <p><span>\(V_s\) con ghiaccio</span><b data-o="vs"></b></p>
+      </div>
+      <p class="note">Velivolo dell'esempio: \(W = 200\ \mathrm{kN}\), \(S = 61\ \mathrm{m^2}\), livello del mare. Curve indicative.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. ANTI-ICE / DE-ICE -->
+<section class="slide" id="s-antide" data-title="Anti-ice o de-ice" data-section="Le strategie">
+  <h2 class="s-title">Anti-ice o de-ice</h2>
+  <div class="s-body">
+    <div class="vs">
+      <div class="vs-col anti">
+        <h3>Anti-ice: prevenire</h3>
+        <ul class="pm">
+          <li class="plus step" data-step="1">Acceso prima di entrare nel ghiaccio, impedisce che si formi</li>
+          <li class="plus step" data-step="1">Nessun frammento che si stacca: indispensabile davanti ai motori</li>
+          <li class="minus step" data-step="2">Molta energia, sempre: aria calda o resistenze accese in continuo</li>
+          <li class="neu step" data-step="2"><b>Evaporativo</b>: l'acqua evapora tutta; <b>bagnato</b>: resta liquida e scorre indietro, dove può ricongelare</li>
+        </ul>
+      </div>
+      <div class="vs-col de">
+        <h3>De-ice: rimuovere</h3>
+        <ul class="pm">
+          <li class="plus step" data-step="3">Si lascia formare uno strato sottile, poi lo si rompe o lo si stacca</li>
+          <li class="plus step" data-step="3">Funziona a cicli: consuma molto meno</li>
+          <li class="minus step" data-step="4">Tra un ciclo e l'altro l'ala porta un po' di ghiaccio</li>
+          <li class="minus step" data-step="4">I frammenti staccati possono colpire motori ed eliche (FOD)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="plate step" data-step="5">Anti-ice dove il ghiaccio non è mai tollerato: prese d'aria, sonde, parabrezza, bordi d'attacco dei getti. De-ice dove si può accettare un velo di ghiaccio: bordi d'attacco dei turboelica.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 11. ZONE PROTETTE -->
+<section class="slide" id="s-zone" data-title="Le zone protette" data-section="Le strategie">
+  <h2 class="s-title">Le zone protette</h2>
+  <div class="s-body grid-7-5 widget" data-widget="hotspot">
+    <svg class="plane-top" viewBox="0 0 800 760" role="group" aria-label="Velivolo visto dall'alto con le zone protette">
+      <g class="pl-body">
+        <path d="M368,318 L32,468 L28,498 L368,452 Z"/>
+        <path d="M432,318 L768,468 L772,498 L432,452 Z"/>
+        <path d="M384,628 L232,688 L230,708 L384,682 Z"/>
+        <path d="M416,628 L568,688 L570,708 L416,682 Z"/>
+        <path d="M400,40 C426,40 434,92 434,142 L434,600 C434,650 422,700 400,724 C378,700 366,650 366,600 L366,142 C366,92 374,40 400,40 Z"/>
+        <rect x="224" y="336" width="34" height="86" rx="15"/>
+        <rect x="542" y="336" width="34" height="86" rx="15"/>
+      </g>
+      <g class="pl-prot">
+        <path d="M368,318 L32,468"/><path d="M432,318 L768,468"/>
+        <path d="M384,628 L232,688"/><path d="M416,628 L568,688"/>
+        <path d="M224,350 H258"/><path d="M542,350 H576"/>
+      </g>
+      <path class="pl-win" d="M384,70 Q400,60 416,70"/>
+      <g class="hs-dots">
+        <g class="hs" data-id="1" tabindex="0" role="button" aria-label="Bordi d'attacco dell'ala"><circle class="hs-pulse" cx="640" cy="410" r="22"/><circle cx="640" cy="410" r="22"/><text x="640" y="419">1</text></g>
+        <g class="hs" data-id="2" tabindex="0" role="button" aria-label="Prese d'aria dei motori"><circle class="hs-pulse" cx="242" cy="318" r="22"/><circle cx="242" cy="318" r="22"/><text x="242" y="327">2</text></g>
+        <g class="hs" data-id="3" tabindex="0" role="button" aria-label="Parabrezza"><circle class="hs-pulse" cx="400" cy="96" r="22"/><circle cx="400" cy="96" r="22"/><text x="400" y="105">3</text></g>
+        <g class="hs" data-id="4" tabindex="0" role="button" aria-label="Sonde"><circle class="hs-pulse" cx="466" cy="140" r="22"/><circle cx="466" cy="140" r="22"/><text x="466" y="149">4</text></g>
+        <g class="hs" data-id="5" tabindex="0" role="button" aria-label="Impennaggi"><circle class="hs-pulse" cx="300" cy="640" r="22"/><circle cx="300" cy="640" r="22"/><text x="300" y="649">5</text></g>
+        <g class="hs" data-id="6" tabindex="0" role="button" aria-label="Scarichi dell'acqua"><circle class="hs-pulse" cx="466" cy="560" r="22"/><circle cx="466" cy="560" r="22"/><text x="466" y="569">6</text></g>
+        <g class="hs" data-id="7" tabindex="0" role="button" aria-label="Rilevatore di ghiaccio"><circle class="hs-pulse" cx="334" cy="200" r="22"/><circle cx="334" cy="200" r="22"/><text x="334" y="209">7</text></g>
+        <g class="hs" data-id="8" tabindex="0" role="button" aria-label="Eliche"><circle class="hs-pulse" cx="140" cy="400" r="22"/><circle cx="140" cy="400" r="22"/><text x="140" y="409">8</text></g>
+      </g>
+    </svg>
+    <div class="hs-panel">
+      <div class="hs-card" data-id="0">
+        <p class="lead">Tocca un numero: per ogni zona vedi come viene protetta.</p>
+        <p class="note">In blu i bordi d'attacco e le prese d'aria, le zone in cui il ghiaccio si forma per primo.</p>
+      </div>
+      <div class="hs-card" data-id="1" hidden><h3>Bordi d'attacco dell'ala</h3><p>Nell'A320 l'aria calda dell'impianto pneumatico riscalda le tre alette esterne (slat 3, 4 e 5) di ogni semiala. Nei turboelica si usano spesso i boots pneumatici; nel B787 resistenze elettriche.</p><p class="chips"><span class="chip hot">aria calda</span><span class="chip mech">boots</span><span class="chip el">elettrico</span></p></div>
+      <div class="hs-card" data-id="2" hidden><h3>Prese d'aria dei motori</h3><p>Il labbro della gondola è riscaldato con aria spillata dal compressore di alta pressione, con un impianto indipendente per ogni motore. Qui serve l'anti-ice: un frammento di ghiaccio ingerito danneggia il motore.</p><p class="chips"><span class="chip hot">aria calda</span></p></div>
+      <div class="hs-card" data-id="3" hidden><h3>Parabrezza</h3><p>Un film conduttivo trasparente nello strato del vetro lo riscalda: niente ghiaccio né appannamento, e il vetro caldo è più elastico contro l'urto dei volatili.</p><p class="chips"><span class="chip el">elettrico</span></p></div>
+      <div class="hs-card" data-id="4" hidden><h3>Sonde</h3><p>Tubi di Pitot, prese statiche, sensori d'incidenza e di temperatura totale sono riscaldati elettricamente: un'ostruzione rende inattendibili velocità e quota.</p><p class="chips"><span class="chip el">elettrico</span></p></div>
+      <div class="hs-card" data-id="5" hidden><h3>Impennaggi</h3><p>Nei turboelica i bordi d'attacco dell'orizzontale hanno i boots pneumatici. Nei grandi getti spesso non sono protetti: l'impennaggio è dimensionato e certificato per volare con il ghiaccio che vi si accumula.</p><p class="chips"><span class="chip mech">boots</span></p></div>
+      <div class="hs-card" data-id="6" hidden><h3>Scarichi dell'acqua</h3><p>Gli alberini di scarico delle acque di bordo sono riscaldati elettricamente per evitare che si ostruiscano o che si formino blocchi di ghiaccio.</p><p class="chips"><span class="chip el">elettrico</span></p></div>
+      <div class="hs-card" data-id="7" hidden><h3>Rilevatore di ghiaccio</h3><p>È messo dove il ghiaccio si forma per primo e avvisa l'equipaggio, o accende da solo gli impianti. Nel Piaggio P.180 è vicino al portello del carrello anteriore.</p><p class="chips"><span class="chip el">sensore</span></p></div>
+      <div class="hs-card" data-id="8" hidden><h3>Eliche</h3><p>Nei turboelica le pale hanno resistenze riscaldanti sul bordo d'attacco, alimentate a cicli attraverso contatti striscianti sul mozzo.</p><p class="chips"><span class="chip el">elettrico</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. FAMIGLIE -->
+<section class="slide" id="s-famiglie" data-title="Le famiglie di sistemi" data-section="Le strategie">
+  <h2 class="s-title">Le famiglie di sistemi</h2>
+  <div class="s-body">
+    <table class="tbl fam-tbl">
+      <thead><tr><th scope="col"></th><th scope="col">Principio</th><th scope="col">Dove si usa</th><th scope="col">Pregi</th><th scope="col">Limiti</th></tr></thead>
+      <tbody>
+        <tr class="step"><th scope="row"><span class="chip hot">Aria calda</span></th><td>Aria spillata dal compressore, distribuita in un tubo forato lungo il bordo d'attacco</td><td>Ali e prese d'aria dei getti</td><td>Molta energia disponibile, anti-ice continuo</td><td>Costa spinta e combustibile; fatica termica</td></tr>
+        <tr class="step"><th scope="row"><span class="chip el">Elettrico</span></th><td>Resistenze che scaldano per effetto Joule</td><td>Sonde, parabrezza, eliche; ali nel B787</td><td>Preciso, ciclabile a zone, niente tubazioni</td><td>Grande assorbimento elettrico</td></tr>
+        <tr class="step"><th scope="row"><span class="chip mech">Boots</span></th><td>Camere in gomma gonfiate a cicli che rompono il ghiaccio</td><td>Ali e impennaggi dei turboelica</td><td>Leggeri ed economici</td><td>Solo de-ice; usura; non toccano il ghiaccio dietro di loro</td></tr>
+        <tr class="step"><th scope="row"><span class="chip mech">Impulsi</span></th><td>Bobine che deformano di colpo la pelle e staccano il ghiaccio</td><td>Bordi d'attacco, applicazioni speciali</td><td>Energia molto bassa</td><td>Peso, complessità, fatica della pelle</td></tr>
+        <tr class="step"><th scope="row"><span class="chip chem">Chimico</span></th><td>Fluido a base di glicole che trasuda da fori microscopici</td><td>Aviazione generale</td><td>Protegge anche a valle del bordo</td><td>Serbatoio da riempire, autonomia limitata</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================================================== 14. ARIA CALDA -->
+<section class="slide" id="s-ariacalda" data-title="L'anti-ice ad aria calda" data-section="Sistemi termici">
+  <h2 class="s-title">L'anti-ice ad aria calda</h2>
+  <div class="s-body grid-7-5 widget" data-widget="ariacalda">
+    <div class="display ac-display">
+      <svg class="ac-svg" viewBox="0 0 1000 400" aria-label="Sezione del bordo d'attacco con il tubo piccolo"></svg>
+      <div class="ac-ctl">
+        <label class="rng"><span>Potenza termica richiesta \(Q\)</span><output data-o="Q">40 kW</output><input type="range" data-i="Q" min="5" max="150" step="5" value="40" aria-label="Potenza termica in kW"></label>
+        <label class="rng"><span>Aria in ingresso \(T_{in}\)</span><output data-o="Ti">200 °C</output><input type="range" data-i="Ti" min="60" max="250" step="5" value="200" aria-label="Temperatura in ingresso"></label>
+        <label class="rng"><span>Aria allo scarico \(T_{out}\)</span><output data-o="To">40 °C</output><input type="range" data-i="To" min="0" max="60" step="5" value="40" aria-label="Temperatura allo scarico"></label>
+      </div>
+    </div>
+    <div>
+      <p>L'aria spillata dal compressore arriva al <b>tubo piccolo</b> (piccolo tube), un condotto forato lungo il bordo d'attacco: i getti caldi colpiscono la pelle dall'interno e l'aria esce da feritoie.</p>
+      <div class="plate">\[ \dot m_a = \frac{Q}{c_p\,(T_{in} - T_{out})} \]<p class="ac-out"></p></div>
+      <p class="note">Piaggio P.180: aria spillata a circa 300 °C, miscelata con aria esterna e limitata a 90 °C per ridurre la fatica termica del bordo in lega 2024. A320: tre alette esterne per semiala e prese d'aria dei motori.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. ELETTROTERMICO -->
+<section class="slide" id="s-elettrotermico" data-title="Il riscaldamento elettrico a zone" data-section="Sistemi termici">
+  <h2 class="s-title">Il riscaldamento elettrico a zone</h2>
+  <div class="s-body grid-7-5 widget" data-widget="elettrotermico">
+    <div class="display et-display">
+      <svg class="et-svg" viewBox="0 0 1000 330" aria-label="Zone riscaldanti del bordo d'attacco"></svg>
+      <div class="et-ctl">
+        <label class="rng"><span>Zone \(N\)</span><output data-o="N">6</output><input type="range" data-i="N" min="2" max="10" step="1" value="6" aria-label="Numero di zone"></label>
+        <label class="rng"><span>Accensione per zona \(t_{on}\)</span><output data-o="t">10 s</output><input type="range" data-i="t" min="5" max="30" step="1" value="10" aria-label="Tempo di accensione"></label>
+        <label class="rng"><span>Ciclo \(T\)</span><output data-o="T">120 s</output><input type="range" data-i="T" min="20" max="300" step="10" value="120" aria-label="Durata del ciclo"></label>
+      </div>
+      <div class="et-bars"></div>
+    </div>
+    <div>
+      <p>Una <b>striscia di separazione</b> lungo la linea di ristagno resta sempre calda (anti-ice). Le <b>zone</b> a monte e a valle si accendono una dopo l'altra (de-ice): il ghiaccio si stacca e il vento lo porta via.</p>
+      <div class="plate">\[ P_m = P_s + P_z\,\frac{N\,t_{on}}{T} \]<p class="note">\(P_s = 2\ \mathrm{kW}\) striscia, \(P_z = 12\ \mathrm{kW}\) per zona: valori didattici.</p></div>
+      <p>Si usa su sonde, parabrezza ed eliche; nel B787 protegge anche l'ala, al posto dell'aria calda.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. PARABREZZA, SONDE, PRESE -->
+<section class="slide" id="s-parabrezza" data-title="Parabrezza, sonde, prese d'aria ed eliche" data-section="Sistemi termici">
+  <h2 class="s-title">Parabrezza, sonde, prese d'aria ed eliche</h2>
+  <div class="s-body grid-6-6">
+    <svg class="ws-svg" viewBox="0 0 640 460" role="img" aria-label="Sezione di un parabrezza riscaldato">
+      <text class="ws-h" x="20" y="34">Sezione di un parabrezza riscaldato</text>
+      <rect class="ws-glass" x="50" y="70" width="60" height="330" rx="4"/>
+      <rect class="ws-inter" x="110" y="70" width="26" height="330"/>
+      <rect class="ws-film" x="110" y="70" width="7" height="330"/>
+      <rect class="ws-glass" x="136" y="70" width="60" height="330" rx="4"/>
+      <rect class="ws-inter" x="196" y="70" width="26" height="330"/>
+      <rect class="ws-glass" x="222" y="70" width="60" height="330" rx="4"/>
+      <path class="ws-lead" d="M80,250 H306"/><text class="ws-l" x="316" y="258">vetro esterno</text>
+      <path class="ws-lead hl" d="M114,120 H306"/><text class="ws-l hl" x="316" y="116">film conduttivo trasparente</text><text class="ws-l sm" x="316" y="144">scalda per effetto Joule</text>
+      <path class="ws-lead" d="M209,330 H306"/><text class="ws-l" x="316" y="338">strati intermedi</text>
+      <path class="ws-lead" d="M252,384 H306"/><text class="ws-l" x="316" y="392">vetro interno</text>
+      <text class="ws-l sm" x="30" y="436">esterno</text><text class="ws-l sm" x="230" y="436">cabina</text>
+    </svg>
+    <ul class="points tight">
+      <li class="step"><b>Parabrezza</b>: il film riscaldante, controllato in temperatura, evita ghiaccio e appannamento e rende il vetro più resistente all'urto dei volatili.</li>
+      <li class="step"><b>Sonde</b>: resistenze annegate nel corpo del Pitot, delle prese statiche e dei sensori. In molti velivoli si accendono già a terra, a potenza ridotta.</li>
+      <li class="step"><b>Prese d'aria dei motori</b>: aria calda del compressore sul labbro della gondola, sempre anti-ice: il ghiaccio ingerito rompe le palette.</li>
+      <li class="step"><b>Eliche</b>: resistenze sulle pale, alimentate a cicli. Una pala sghiacciata e una no sbilanciano l'elica: i cicli sono simmetrici.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 17. BOOTS -->
+<section class="slide" id="s-boots" data-title="I boots pneumatici" data-section="Sistemi meccanici e chimici">
+  <h2 class="s-title">I boots pneumatici</h2>
+  <div class="s-body grid-7-5 widget" data-widget="boots">
+    <div class="display bo-display">
+      <svg class="bo-svg" viewBox="0 0 1000 420" aria-label="Boot pneumatico sul bordo d'attacco"></svg>
+      <div class="bo-ctl">
+        <div class="dseg" role="group" aria-label="Modalità">
+          <button type="button" data-m="fast" aria-pressed="true">FAST: ciclo ogni minuto</button>
+          <button type="button" data-m="slow" aria-pressed="false">SLOW: ogni tre minuti</button>
+        </div>
+        <button type="button" class="dbtn" data-act="sld" aria-pressed="false">Gocce grandi (SLD)</button>
+        <button type="button" class="dbtn" data-act="reset">Ricomincia</button>
+      </div>
+    </div>
+    <div>
+      <p>Camere di gomma incollate sul bordo d'attacco, gonfiate a cicli con aria compressa: si <b>deformano</b>, il ghiaccio si incrina e il vento lo strappa via.</p>
+      <ul class="points tight">
+        <li>È un sistema de-ice: si attende uno strato sottile, poi si gonfia.</li>
+        <li>Nell'ATR 72 in modalità FAST i boots ciclano ogni minuto, in SLOW ogni tre minuti.</li>
+        <li>Con le gocce grandi il ghiaccio si forma <b>dietro</b> il boot, dove nessun ciclo lo raggiunge.</li>
+      </ul>
+      <p class="note">Animazione accelerata: un minuto di volo dura 4 secondi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. ROSELAWN -->
+<section class="slide" id="s-roselawn" data-title="Roselawn, 31 ottobre 1994" data-section="Sistemi meccanici e chimici">
+  <h2 class="s-title">Roselawn, 31 ottobre 1994</h2>
+  <div class="s-body grid-6-6">
+    <svg class="rl-svg" viewBox="0 0 700 420" role="img" aria-label="Profilo con boot, cresta di ghiaccio e alettone">
+      <path class="rl-wing" d="M60,210 C60,170 120,150 220,146 L560,160 L640,196 L560,206 L220,252 C120,250 60,240 60,210 Z"/>
+      <path class="rl-boot" d="M150,154 C90,162 62,184 60,210 C62,236 90,250 150,252"/>
+      <path class="rl-ail" d="M560,160 L660,200 L560,206 Z"/>
+      <path class="rl-ridge step" data-step="2" d="M156,150 L170,126 L186,147 Z"/>
+      <path class="rl-flow step" data-step="3" d="M186,140 C260,110 360,120 440,150 C500,170 520,150 560,140" marker-end="url(#arr-hl)"/>
+      <text class="rl-l" x="50" y="300">boot</text><path class="rl-lead" d="M80,286 L96,240"/>
+      <text class="rl-l hl step" data-step="2" x="60" y="70">cresta di ghiaccio</text><path class="rl-lead step" data-step="2" d="M150,78 L166,122"/>
+      <text class="rl-l" x="560" y="250">alettone</text>
+      <text class="rl-l hl step" data-step="3" x="400" y="98">flusso separato</text>
+    </svg>
+    <ol class="src-list">
+      <li class="step" data-step="1">Un ATR 72 dell'American Eagle (volo 4184) attende in circuito d'attesa, in pioviggine che gela: gocce sopraffuse grandi, fuori dall'inviluppo di certificazione.</li>
+      <li class="step" data-step="2">Le gocce grandi colpiscono il profilo più indietro: si forma una <b>cresta di ghiaccio dietro i boots</b>, davanti agli alettoni.</li>
+      <li class="step" data-step="3">L'NTSB attribuisce la perdita di controllo a un'<b>improvvisa inversione del momento di cerniera degli alettoni</b>: il velivolo rolla, 68 vittime.</li>
+      <li class="step" data-step="4">Conseguenze: boots estesi più indietro sulla corda, nuove procedure e, anni dopo, l'Appendice O per le gocce sopraffuse grandi.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================================================== 19. ALTRI SISTEMI -->
+<section class="slide" id="s-altri" data-title="Impulsi elettromagnetici e fluidi" data-section="Sistemi meccanici e chimici">
+  <h2 class="s-title">Impulsi elettromagnetici e fluidi</h2>
+  <div class="s-body grid-2 alt-grid">
+    <div class="alt-col">
+      <svg viewBox="0 0 520 230" class="alt-svg" role="img" aria-label="Bobina che deforma la pelle del bordo d'attacco">
+        <path class="al-skin" d="M500,30 C300,30 120,40 60,115 C120,190 300,200 500,200"/>
+        <path class="al-ice" d="M66,70 C40,90 30,105 28,115 C30,125 40,140 66,160 C58,140 56,128 56,115 C56,102 58,90 66,70 Z"/>
+        <rect class="al-coil" x="110" y="90" width="60" height="50" rx="6"/>
+        <path class="al-pulse" d="M100,100 Q84,115 100,130 M88,92 Q66,115 88,138"/>
+        <text class="al-l" x="190" y="122">bobina</text>
+        <text class="al-l" x="510" y="226" text-anchor="end">pelle del bordo d'attacco</text>
+      </svg>
+      <h3>Impulsi elettromagnetici</h3>
+      <p>Un condensatore si scarica in una bobina vicina alla pelle: le correnti indotte la deformano di colpo e il ghiaccio si stacca.</p>
+      <p class="note">Energia molto bassa; per contro peso, complessità e fatica della pelle sollecitata.</p>
+    </div>
+    <div class="alt-col">
+      <svg viewBox="0 0 520 230" class="alt-svg" role="img" aria-label="Bordo d'attacco poroso che trasuda fluido">
+        <path class="al-skin" d="M500,30 C300,30 120,40 60,115 C120,190 300,200 500,200"/>
+        <path class="al-panel" d="M220,36 C140,40 80,70 60,115 C80,160 140,190 220,194"/>
+        <g class="al-fluid"><circle cx="70" cy="96" r="5"/><circle cx="62" cy="122" r="5"/><circle cx="86" cy="76" r="4"/><circle cx="90" cy="156" r="4"/><circle cx="130" cy="54" r="4"/><circle cx="130" cy="178" r="4"/></g>
+        <path class="al-film" d="M60,115 C90,170 200,198 500,206"/>
+        <text class="al-l" x="250" y="110">pannello poroso</text>
+        <text class="al-l" x="510" y="226" text-anchor="end">il fluido scorre verso valle</text>
+      </svg>
+      <h3>Fluido sul bordo d'attacco</h3>
+      <p>Un fluido a base di glicole trasuda da fori microscopici del bordo d'attacco e abbassa il punto di congelamento dell'acqua che arriva.</p>
+      <p class="note">Protegge anche a valle; ma servono un serbatoio e un impianto in pressione, e l'autonomia dipende dal fluido a bordo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. RILEVATORE -->
+<section class="slide" id="s-rilevatore" data-title="Il rilevatore magnetostrittivo" data-section="Rilevazione e terra">
+  <h2 class="s-title">Il rilevatore magnetostrittivo</h2>
+  <div class="s-body grid-7-5 widget" data-widget="rilevatore">
+    <div class="display rv-display">
+      <svg class="rv-svg" viewBox="0 0 1000 420" aria-label="Frequenza di risonanza della sonda nel tempo"></svg>
+      <div class="rv-ctl">
+        <div class="dseg" role="group" aria-label="Intensità del ghiaccio">
+          <button type="button" data-i="0" aria-pressed="false">Aria asciutta</button>
+          <button type="button" data-i="1" aria-pressed="true">Ghiaccio debole</button>
+          <button type="button" data-i="2" aria-pressed="false">Ghiaccio forte</button>
+        </div>
+        <span class="rv-light" aria-live="polite">ICE</span>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Uno stelo che sporge nel flusso vibra alla sua <b>frequenza di risonanza</b>: 40 kHz nel Rosemount 871.</li>
+        <li>Il ghiaccio aggiunge massa: la <b>frequenza scende</b>, come per una massa su una molla.</li>
+        <li>Alla soglia (circa 0,5 mm di ghiaccio nel P.180) scatta l'allarme <b>ICE</b> e una resistenza interna scioglie il ghiaccio: la sonda è pronta per un nuovo ciclo.</li>
+        <li>Contando i cicli al minuto si stima l'<b>intensità</b> del ghiaccio.</li>
+      </ul>
+      <div class="plate">\[ f = \frac{1}{2\pi}\sqrt{\frac{k}{m}} \quad\Rightarrow\quad m \uparrow\;\; f \downarrow \]</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. TERRA -->
+<section class="slide" id="s-terra" data-title="Lo sghiacciamento a terra" data-section="Rilevazione e terra">
+  <h2 class="s-title">Lo sghiacciamento a terra</h2>
+  <div class="s-body">
+    <p class="lead">Concetto di <b>velivolo pulito</b>: si decolla senza brina, neve né ghiaccio sulle superfici critiche.</p>
+    <table class="tbl fl-tbl">
+      <thead><tr><th scope="col">Fluido</th><th scope="col">Caratteristiche</th><th scope="col">Uso</th></tr></thead>
+      <tbody>
+        <tr class="step"><th scope="row"><span class="sw t1"></span>Tipo I</th><td>Glicole non ispessito, colorato in arancione, spruzzato caldo (60–82 °C all'ugello)</td><td>Sghiacciamento: scioglie e lava via; protegge per poco tempo</td></tr>
+        <tr class="step"><th scope="row"><span class="sw t2"></span>Tipo II</th><td>Ispessito, da incolore a giallo paglierino; scivola via alla corsa di decollo</td><td>Protezione antighiaccio dopo lo sghiacciamento</td></tr>
+        <tr class="step"><th scope="row"><span class="sw t3"></span>Tipo III</th><td>Ispessito meno dei tipi II e IV, giallo</td><td>Velivoli lenti, rotazione sotto i 100 nodi</td></tr>
+        <tr class="step"><th scope="row"><span class="sw t4"></span>Tipo IV</th><td>Come il tipo II, colorato in verde</td><td>Il tempo di protezione più lungo</td></tr>
+      </tbody>
+    </table>
+    <p class="plate step">Il <b>tempo di protezione</b> (holdover time) dipende da fluido, concentrazione, temperatura e precipitazione: le tabelle aggiornate ogni inverno dicono entro quanto si deve decollare.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 23. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Cinque idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Cinque idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big">
+      <li class="step">Il ghiaccio nasce da <b>gocce sopraffuse</b>, liquide fino a circa −40 °C, che congelano quando colpiscono il velivolo.</li>
+      <li class="step">Le gocce grandi colpiscono <b>più indietro</b>: possono superare le zone protette.</li>
+      <li class="step">Con il ghiaccio \(C_{L,max}\) cala e \(V_s\) cresce: si stalla prima e a velocità più alta.</li>
+      <li class="step"><b>Anti-ice</b> dove il ghiaccio non è tollerabile, <b>de-ice</b> a cicli dove si può accettare un velo sottile.</li>
+      <li class="step">Rilevare per tempo e decollare <b>puliti</b>: il primo impianto antighiaccio sono le procedure.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 24. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>

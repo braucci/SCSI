@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Stili specifici della presentazione su pressurizzazione e condizionamento
+   ========================================================================== */
+
+:root { --hp: #c4410f; --hp-soft: #f6d9cc; --lp: #1c55cf; --lp-soft: #d3e0fa; }
+[data-theme="cockpit"] { --hp: #ff7a45; --hp-soft: #4a2418; --lp: #5aa9ff; --lp-soft: #17304d; }
+
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes bus-in { to { transform: scaleX(1); } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.mk-ink { fill: var(--ink-2); }
+.mk-hp { fill: var(--hp); }
+.mk-lp { fill: var(--lp); }
+
+/* ---------- copertina ---------- */
+.cover { padding: 0; }
+.cover-grid { display: grid; grid-template-columns: 1fr 640px; gap: 40px; height: 100%; padding: 80px 120px 0 120px; align-items: center; }
+.cover-ata { font-size: 28px; color: var(--ink-2); margin: 0 0 18px; }
+.cover h1 { font: 700 128px/.98 var(--f-head); letter-spacing: -0.012em; margin: 0 0 30px; max-width: 980px; }
+.cover-sub { font-size: 38px; line-height: 1.3; color: var(--ink-2); margin: 0 0 64px; max-width: 900px; }
+.cover-author { border-left: 6px solid var(--accent); padding: 4px 0 4px 26px; }
+.cover-author p { margin: 0; }
+.cover-author .who { font: 600 44px/1.15 var(--f-head); }
+.cover-author .where { font-size: 30px; color: var(--ink-2); }
+.cover-hint { margin-top: 56px; font-size: 24px; color: var(--ink-2); }
+.cover-sch { width: 640px; height: 780px; overflow: hidden; }
+
+/* ---------- letture numeriche ---------- */
+.read { display: grid; gap: 6px; margin: 16px 0; }
+.read p { margin: 0 !important; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 27px; }
+.read b { font: 600 29px var(--f-mono); color: var(--accent); white-space: nowrap; }
+/* ---------- confronti ---------- */
+.vs-col.a h3 { color: var(--accent); }
+.vs-col.b h3 { color: var(--hp); }
+.pm li.neu::before { content: '\2192'; color: var(--ink-2); }
+.vs-col.plus h3 { color: var(--ok); }
+.vs-col.minus h3 { color: var(--bad); }
+
+/* ---------- copertina ---------- */
+.cv-small { font: 500 25px var(--f-body); fill: var(--ink-2); }
+.cv-arrows path { stroke: var(--hp); stroke-width: 7; marker-end: url(#arr-hp); }
+.cover.active .cv-arrows { animation: pulse-a 1.6s ease-in-out infinite; }
+@keyframes pulse-a { 50% { opacity: .35; } }
+.cv-fus { fill: var(--surface); stroke: var(--ink); stroke-width: 7; }
+.cv-floor { stroke: var(--ink-2); stroke-width: 5; }
+.cv-seats rect { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 2; }
+.cv-in { font: 500 28px var(--f-body); fill: var(--ink-2); text-anchor: middle; }
+.cv-in.b { font: 700 64px var(--f-head); fill: var(--accent); }
+.cv-lab { font: 500 24px var(--f-body); fill: var(--ink-2); }
+.cv-ofv { fill: var(--ink-2); }
+.cv-puff circle { fill: var(--lp); opacity: 0; }
+.cover.active .cv-puff circle { animation: puff 1.8s var(--d, 0s) ease-out infinite; }
+@keyframes puff { 0% { opacity: .9; transform: translateY(0); } 100% { opacity: 0; transform: translateY(70px); } }
+.cv-big { font: 700 64px var(--f-head); fill: var(--hp); }
+
+/* ---------- cifre grandi ---------- */
+.big3 p { display: grid; grid-template-columns: 300px 1fr; align-items: baseline; gap: 24px; margin: 0 0 26px !important; border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.big3 b { font: 700 60px/1 var(--f-head); color: var(--accent); }
+.big3 span { font-size: 28px; color: var(--ink-2); line-height: 1.3; }
+
+/* ---------- principio ---------- */
+.pz-svg, .tw-svg { width: 100%; height: auto; }
+.pz-fus { fill: var(--surface); stroke: var(--ink); stroke-width: 6; }
+.pz-in { fill: none; stroke: var(--hp); stroke-width: 9; }
+.pz-out { fill: none; stroke: var(--lp); stroke-width: 9; }
+.pz-v { fill: var(--ink-2); }
+.pz-l { font: 500 24px var(--f-body); fill: var(--ink-2); }
+.pz-t { font: 600 40px var(--f-head); fill: var(--accent); text-anchor: middle; }
+.pz-t.s { font: 500 26px var(--f-body); fill: var(--ink-2); }
+
+/* ---------- widget: contenitori ---------- */
+.ox-svg, .vc-svg, .dg-svg, .fu-svg, .mi-svg, .bt-svg, .ca-svg, .mx-svg, .di-svg { width: 100%; height: auto; display: block; }
+.vc-msg, .mi-msg { font-size: 27px; line-height: 1.36; min-height: 4.2em; }
+.vc-msg { padding: 14px 20px; background: var(--surface); border-left: 6px solid var(--accent); }
+.vc-display .dseg button { font-size: 20px; padding: 12px 14px; }
+.dg-ctl, .ca-ctl, .mx-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+.fu-ctl, .mi-ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.fu-ctl .rng > span, .mi-ctl .rng > span { font-size: 21px; }
+.bt-display .dseg, .ca-display .dseg { margin-bottom: 10px; }
+.bt-display .dseg button { font-size: 21px; }
+
+/* ---------- Δp ---------- */
+.dp-tbl th { font-size: 30px; width: 45%; }
+.dp-tbl td { font: 600 34px var(--f-mono); }
+.dp-tbl tr.hl td { color: var(--accent); }
+
+/* ---------- ciclo operativo ---------- */
+.cy-svg { width: 100%; height: auto; }
+.cy-b { fill: var(--surface); stroke: var(--ink-2); stroke-width: 3; }
+.cy-b.hot { stroke: var(--hp); stroke-width: 5; }
+.cy-b.cold { stroke: var(--lp); stroke-width: 5; }
+.cy-b.ok { stroke: var(--ok); stroke-width: 5; }
+.cy-t { font: 600 36px var(--f-head); fill: var(--ink); text-anchor: middle; }
+.cy-d { font: 500 22px var(--f-body); fill: var(--ink-2); text-anchor: middle; }
+.cy-a { fill: none; stroke: var(--ink-2); stroke-width: 4; }
+.cy-hot { fill: none; stroke: var(--hp); stroke-width: 5; stroke-dasharray: 12 8; }
+
+/* ---------- tre ruote ---------- */
+.tw-shaft { stroke: var(--ink); stroke-width: 12; }
+.tw-w { fill: var(--surface); stroke-width: 5; }
+.tw-w.t { stroke: var(--lp); }
+.tw-w.c { stroke: var(--hp); }
+.tw-w.f { stroke: var(--ok); }
+.tw-l { font: 600 30px var(--f-head); fill: var(--ink); }
+.tw-s { font: 500 21px var(--f-body); fill: var(--ink-2); }
+.tw-arr { fill: none; stroke: var(--ink-2); stroke-width: 3; stroke-dasharray: 8 8; }
+#s-umidita .s-body, #s-quote .s-body { align-items: center; }
+.mi-ctl .rng output { font-size: 25px; }

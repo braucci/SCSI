@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pressurizzazione e condizionamento — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM su pressurizzazione e condizionamento: ossigeno e quota, valvole della cabina, pressione differenziale, diagramma di pressurizzazione, fusoliera, bilancio termico, cicli ad aria, miscelazione e distribuzione.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/pressurizzazione.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-lp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-lp" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 21</p>
+      <h1>Pressurizzazione e condizionamento</h1>
+      <p class="cover-sub">Come si respira, si sta al caldo e si sta al fresco a undicimila metri di quota</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Sezione di fusoliera pressurizzata: la pressione interna spinge sulle pareti, l'aria esce dalla valvola di efflusso">
+      <text class="cv-small" x="40" y="60">fuori: 11&nbsp;000&nbsp;m, 22,6&nbsp;kPa</text>
+      <g class="cv-arrows">
+        <path d="M320,150 V110"/><path d="M490,220 L518,192"/><path d="M560,390 H600"/><path d="M490,560 L518,588"/>
+        <path d="M150,560 L122,588"/><path d="M80,390 H40"/><path d="M150,220 L122,192"/>
+      </g>
+      <circle class="cv-fus" cx="320" cy="390" r="210"/>
+      <path class="cv-floor" d="M128,470 H512"/>
+      <g class="cv-seats"><rect x="170" y="420" width="40" height="50" rx="6"/><rect x="230" y="420" width="40" height="50" rx="6"/><rect x="370" y="420" width="40" height="50" rx="6"/><rect x="430" y="420" width="40" height="50" rx="6"/></g>
+      <text class="cv-in" x="320" y="330">dentro: 2400&nbsp;m</text>
+      <text class="cv-in b" x="320" y="384">75,6&nbsp;kPa</text>
+      <text class="cv-lab" x="320" y="530" text-anchor="middle">stiva</text>
+      <rect class="cv-ofv" x="300" y="594" width="40" height="18" rx="3"/>
+      <g class="cv-puff"><circle cx="320" cy="630" r="7"/><circle cx="320" cy="630" r="6" style="--d:.6s"/><circle cx="320" cy="630" r="5" style="--d:1.2s"/></g>
+      <text class="cv-lab" x="360" y="618">valvola di efflusso</text>
+      <text class="cv-big" x="40" y="740">Δp = 53&nbsp;kPa</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-ossigeno"><span class="mg-n">1</span><span class="mg-t">Il benessere a bordo</span><span class="mg-d">Ossigeno e quota, quote cabina, temperatura e umidità</span></button></li>
+      <li><button type="button" data-goto="s-principio"><span class="mg-n">2</span><span class="mg-t">La pressurizzazione</span><span class="mg-d">Valvole, Δp standard, diagramma, fusoliera, missione</span></button></li>
+      <li><button type="button" data-goto="s-bilancio"><span class="mg-n">3</span><span class="mg-t">Il condizionamento</span><span class="mg-d">Bilancio termico e ciclo operativo</span></button></li>
+      <li><button type="button" data-goto="s-cicloaria"><span class="mg-n">4</span><span class="mg-t">I cicli ad aria</span><span class="mg-d">Joule inverso, bootstrap, umidità, miscelazione</span></button></li>
+      <li><button type="button" data-goto="s-vapore"><span class="mg-n">5</span><span class="mg-t">Freon e distribuzione</span><span class="mg-d">Il ciclo a vapore, i condotti e le bocchette</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">6</span><span class="mg-t">Sintesi</span><span class="mg-d">Cinque idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. OSSIGENO E QUOTA -->
+<section class="slide" id="s-ossigeno" data-title="Ossigeno e quota" data-section="Il benessere a bordo">
+  <h2 class="s-title">Ossigeno e quota</h2>
+  <div class="s-body grid-7-5 widget" data-widget="ossigeno">
+    <div class="display ox-display">
+      <svg class="ox-svg" viewBox="0 0 1000 440" aria-label="Pressione parziale dell'ossigeno in funzione della quota"></svg>
+      <label class="rng"><span>Quota</span><output data-o="h">8000&nbsp;ft</output><input type="range" data-i="h" min="0" max="45000" step="500" value="8000" aria-label="Quota in piedi"></label>
+    </div>
+    <div>
+      <p>Conta la <b>pressione parziale</b> dell'ossigeno: circa il 20&nbsp;% della pressione totale, a ogni quota.</p>
+      <div class="read">
+        <p><span>Pressione dell'aria tipo</span><b data-o="p"></b></p>
+        <p><span>Pressione parziale dell'ossigeno</span><b data-o="po"></b></p>
+      </div>
+      <p class="plate warn">Sotto circa <b>80 mmHg</b> d'ossigeno arriva l'<b>ipossia</b>: debolezza, poca concentrazione, poi la perdita di conoscenza. A 20&nbsp;000&nbsp;ft il rischio è elevato.</p>
+      <p class="note">Due rimedi: alzare la pressione totale (la <b>pressurizzazione</b>) o la percentuale d'ossigeno (l'<b>impianto ossigeno</b>). Con l'aria tipo la soglia cade verso i 16&nbsp;700&nbsp;ft; la dispensa la arrotonda a circa 15&nbsp;000&nbsp;ft, con margine.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. QUOTE CABINA -->
+<section class="slide" id="s-quote" data-title="Le condizioni di benessere" data-section="Il benessere a bordo">
+  <h2 class="s-title">Le condizioni di benessere</h2>
+  <div class="s-body grid-2">
+    <div>
+      <div class="big3">
+        <p class="step" data-step="1"><b>8000&nbsp;ft</b><span>quota cabina massima dei velivoli da trasporto</span></p>
+        <p class="step" data-step="2"><b>500 ft/min</b><span>massima salita della cabina</span></p>
+        <p class="step" data-step="2"><b>250 ft/min</b><span>massima discesa: l'orecchio medio compensa più lentamente</span></p>
+        <p class="step" data-step="3"><b>20&nbsp;000&nbsp;ft</b><span>cabina dei militari, con maschera: meno comfort, meno carico e meno peso</span></p>
+      </div>
+    </div>
+    <div>
+      <table class="tbl mini step" data-step="4">
+        <caption>Temperature di cabina accettabili</caption>
+        <thead><tr><th scope="col">Stagione</th><th scope="col">Temperatura</th></tr></thead>
+        <tbody><tr><th scope="row">Estate</th><td>20–24&nbsp;°C</td></tr><tr><th scope="row">Inverno</th><td>18–22&nbsp;°C</td></tr></tbody>
+      </table>
+      <p class="step" data-step="4">Umidità relativa fra il <b>30</b> e il <b>70&nbsp;%</b>, con un ricambio d'aria adeguato.</p>
+      <p class="plate warn step" data-step="5">Queste condizioni valgono <b>sempre</b>: fermi al sole all'equatore, in crociera, a terra al polo. È la sosta al sole, non la crociera, a dimensionare l'impianto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. PRINCIPIO -->
+<section class="slide" id="s-principio" data-title="Il principio della pressurizzazione" data-section="La pressurizzazione">
+  <h2 class="s-title">Il principio della pressurizzazione</h2>
+  <div class="s-body grid-6-6">
+    <svg class="pz-svg" viewBox="0 0 760 460" role="img" aria-label="Fusoliera con aria in ingresso dal condizionamento e in uscita dalla valvola di efflusso">
+      <rect class="pz-fus" x="60" y="110" width="640" height="230" rx="115"/>
+      <path class="pz-in step" data-step="1" d="M20,60 H200 V110" marker-end="url(#arr-hp)"/>
+      <text class="pz-l step" data-step="1" x="210" y="56">aria dal condizionamento</text>
+      <path class="pz-out step" data-step="2" d="M560,340 V420 H740" marker-end="url(#arr-lp)"/>
+      <rect class="pz-v step" data-step="2" x="540" y="330" width="40" height="22" rx="3"/>
+      <text class="pz-l step" data-step="2" x="420" y="450">valvola di efflusso</text>
+      <text class="pz-t" x="380" y="216">p cabina</text>
+      <text class="pz-t s" x="380" y="256">maggiore di p esterna</text>
+    </svg>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">Si immette in fusoliera aria <b>spillata</b> dai motori (o da un compressore apposito), già trattata in temperatura e umidità.</li>
+        <li class="step" data-step="2">Si regola <b>ciò che esce</b>, non ciò che entra: le valvole di efflusso strozzano lo scarico. E l'aria si ricambia di continuo.</li>
+        <li class="step" data-step="3">Nasce un carico \(\Delta p = p_{cab} - p_{ext}\) su tutta la fusoliera: statico e a <b>fatica</b>, con porte e finestrini che concentrano gli sforzi.</li>
+      </ul>
+      <p class="note step" data-step="4">Prima del decollo si impostano quota di crociera e velocità di salita della cabina; prima della discesa, la pressione dell'aeroporto e la velocità di discesa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. VALVOLE DELLA CABINA -->
+<section class="slide" id="s-valvole" data-title="Le valvole della cabina" data-section="La pressurizzazione">
+  <h2 class="s-title sm">Le valvole della cabina</h2>
+  <div class="s-body grid-7-5 widget" data-widget="valvole">
+    <div class="display vc-display">
+      <svg class="vc-svg" viewBox="0 0 1000 460" aria-label="Fusoliera con valvole di ingresso, efflusso, sicurezza e anti-vuoto"></svg>
+      <div class="dseg" role="group" aria-label="Situazione">
+        <button type="button" data-sc="ok" aria-pressed="true">Crociera</button>
+        <button type="button" data-sc="fail" aria-pressed="false">Avaria dell'alimentazione</button>
+        <button type="button" data-sc="over" aria-pressed="false">Sovrapressione</button>
+        <button type="button" data-sc="neg" aria-pressed="false">Fuori più che dentro</button>
+      </div>
+    </div>
+    <div>
+      <p class="vc-msg" aria-live="polite"></p>
+      <ul class="points tight">
+        <li>Avvisatore acustico e luminoso oltre i <b>10&nbsp;000&nbsp;ft</b> di quota cabina.</li>
+        <li>In cabina: altimetro e variometro di cabina, indicatore di pressione differenziale.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. DELTA P STANDARD -->
+<section class="slide" id="s-dp" data-title="Il valore standard della pressione differenziale" data-section="La pressurizzazione">
+  <h2 class="s-title sm">Il valore standard della pressione differenziale</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <p class="lead">La struttura si dimensiona sulla differenza fra la pressione alla quota di volo più alta e quella alla quota cabina più alta.</p>
+      <div class="plate">\[ \Delta p = p(2400\ \mathrm{m}) - p(11\,000\ \mathrm{m}) \]</div>
+      <p class="note">2400&nbsp;m ≈ 8000&nbsp;ft: quota cabina massima. 11&nbsp;000&nbsp;m: limite superiore della quota di volo. Pressioni dell'aria tipo ISA.</p>
+    </div>
+    <div>
+      <table class="tbl dp-tbl">
+        <tbody>
+          <tr class="step"><th scope="row">\(p(2400\ \mathrm{m})\)</th><td>75,6&nbsp;kPa</td></tr>
+          <tr class="step"><th scope="row">\(p(11\,000\ \mathrm{m})\)</th><td>22,6&nbsp;kPa</td></tr>
+          <tr class="step hl"><th scope="row">\(\Delta p\)</th><td>53,0&nbsp;kPa = 7,69&nbsp;psi</td></tr>
+        </tbody>
+      </table>
+      <p class="note step">In vari testi si trova 7,46&nbsp;psi: corrisponde a una quota cabina di circa 2566&nbsp;m invece di 2400&nbsp;m. L'ordine di grandezza e la logica non cambiano.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. DIAGRAMMA -->
+<section class="slide" id="s-diagramma" data-title="Il diagramma di pressurizzazione" data-section="La pressurizzazione">
+  <h2 class="s-title sm">Il diagramma di pressurizzazione</h2>
+  <div class="s-body grid-7-5 widget" data-widget="diagramma">
+    <div class="display dg-display">
+      <svg class="dg-svg" viewBox="0 0 1000 470" aria-label="Pressione esterna e pressione di cabina in funzione della quota"></svg>
+      <div class="dg-ctl">
+        <label class="rng"><span>Pressione differenziale massima</span><output data-o="dp">7,7&nbsp;psi</output><input type="range" data-i="dp" min="4" max="9.5" step="0.1" value="7.7" aria-label="Pressione differenziale massima in psi"></label>
+        <label class="rng"><span>Quota di volo</span><output data-o="h">35&nbsp;000&nbsp;ft</output><input type="range" data-i="h" min="0" max="45000" step="500" value="35000" aria-label="Quota di volo in piedi"></label>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li><b>Curva 1</b>: la pressione esterna, aria tipo.</li>
+        <li><b>Curva 2</b>: la curva 1 spostata in alto di \(\Delta p_{max}\).</li>
+        <li>La cabina deve stare fra le due: sotto la 2 (la struttura regge) e sopra la 1 (la fusoliera non va schiacciata).</li>
+      </ul>
+      <div class="read">
+        <p><span>Quota cabina</span><b data-o="hc"></b></p>
+        <p><span>Quota massima con cabina a 8000&nbsp;ft</span><b data-o="hm"></b></p>
+      </div>
+      <p class="note">Qui la cabina sta a 8000&nbsp;ft finché \(\Delta p\) lo permette, poi sale con il velivolo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. FUSOLIERA -->
+<section class="slide" id="s-fusoliera" data-title="La fusoliera è un serbatoio in pressione" data-section="La pressurizzazione">
+  <h2 class="s-title sm">La fusoliera è un serbatoio in pressione</h2>
+  <div class="s-body grid-7-5 widget" data-widget="fusoliera">
+    <div class="display fu-display">
+      <svg class="fu-svg" viewBox="0 0 1000 400" aria-label="Tensioni circonferenziale e longitudinale nel rivestimento"></svg>
+      <div class="fu-ctl">
+        <label class="rng"><span>Raggio \(r\)</span><output data-o="r">1,90&nbsp;m</output><input type="range" data-i="r" min="1" max="3.5" step="0.05" value="1.9" aria-label="Raggio della fusoliera in metri"></label>
+        <label class="rng"><span>Spessore \(t\)</span><output data-o="t">1,6&nbsp;mm</output><input type="range" data-i="t" min="0.8" max="3" step="0.1" value="1.6" aria-label="Spessore del rivestimento"></label>
+        <label class="rng"><span>\(\Delta p\)</span><output data-o="dp">53&nbsp;kPa</output><input type="range" data-i="dp" min="20" max="65" step="1" value="53" aria-label="Pressione differenziale in kPa"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ \sigma_c = \frac{\Delta p\, r}{t} \qquad \sigma_l = \frac{\Delta p\, r}{2\,t} \]<p class="note">Tensioni di membrana di un cilindro sottile: la circonferenziale è il doppio della longitudinale.</p></div>
+      <div class="read">
+        <p><span>Circonferenziale \(\sigma_c\)</span><b data-o="sc"></b></p>
+        <p><span>Longitudinale \(\sigma_l\)</span><b data-o="sl"></b></p>
+      </div>
+      <p class="note">Il ciclo si ripete a ogni volo: conta la <b>fatica</b>, specie attorno a porte e finestrini, che concentrano gli sforzi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. MISSIONE -->
+<section class="slide" id="s-missione" data-title="La missione: chi detta i tempi della discesa" data-section="La pressurizzazione">
+  <h2 class="s-title sm">La missione: chi detta i tempi della discesa</h2>
+  <div class="s-body grid-7-5 widget" data-widget="missione">
+    <div class="display mi-display">
+      <svg class="mi-svg" viewBox="0 0 1000 420" aria-label="Quota del velivolo e quota cabina nel tempo"></svg>
+      <div class="mi-ctl">
+        <label class="rng"><span>Crociera</span><output data-o="h">41&nbsp;000&nbsp;ft</output><input type="range" data-i="h" min="20000" max="45000" step="1000" value="41000" aria-label="Quota di crociera"></label>
+        <label class="rng"><span>Cabina</span><output data-o="c">7000&nbsp;ft</output><input type="range" data-i="c" min="2000" max="8000" step="500" value="7000" aria-label="Quota cabina in crociera"></label>
+        <label class="rng"><span>Discesa</span><output data-o="v">2000 ft/min</output><input type="range" data-i="v" min="1000" max="4000" step="100" value="2000" aria-label="Velocità di discesa del velivolo"></label>
+      </div>
+    </div>
+    <div>
+      <p>Destinazione al livello del mare; la cabina non scende più in fretta di <b>250 ft/min</b>.</p>
+      <div class="read">
+        <p><span>Discesa del velivolo</span><b data-o="ta"></b></p>
+        <p><span>Discesa della cabina</span><b data-o="tc"></b></p>
+      </div>
+      <p class="mi-msg plate" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. BILANCIO TERMICO -->
+<section class="slide" id="s-bilancio" data-title="Il bilancio termico della cabina" data-section="Il condizionamento">
+  <h2 class="s-title sm">Il bilancio termico della cabina</h2>
+  <div class="s-body grid-7-5 widget" data-widget="bilancio">
+    <div class="display bt-display">
+      <div class="dseg" role="group" aria-label="Condizione">
+        <button type="button" data-c="cr" aria-pressed="true">Crociera, −56,5&nbsp;°C</button>
+        <button type="button" data-c="eq" aria-pressed="false">A terra all'equatore, 45&nbsp;°C e sole</button>
+      </div>
+      <label class="rng"><span>Passeggeri</span><output data-o="n">150</output><input type="range" data-i="n" min="0" max="300" step="10" value="150" aria-label="Numero di passeggeri"></label>
+      <svg class="bt-svg" viewBox="0 0 1000 330" aria-label="Contributi al bilancio termico"></svg>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Passeggeri: 120 W di calore sensibile a testa; apparati: 8&nbsp;kW.</li>
+        <li>Pareti: \(\dot Q = U A\,(T_{ext} - T_{cab})\), con \(U = 1{,}2\ \mathrm{W/(m^2&nbsp;K)}\), \(A = 250\ \mathrm{m^2}\), cabina a 22&nbsp;°C.</li>
+        <li>Al sole: 15&nbsp;kW in più.</li>
+      </ul>
+      <p class="plate">Quasi sempre il calore va <b>tolto</b>. In crociera la parete non è a −56,5&nbsp;°C: il riscaldamento cinetico \(V^2/2c_p\) a Mach 0,85 vale circa 31&nbsp;K.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. CICLO OPERATIVO -->
+<section class="slide" id="s-ciclo" data-title="Il ciclo operativo" data-section="Il condizionamento">
+  <h2 class="s-title">Il ciclo operativo</h2>
+  <div class="s-body">
+    <svg class="cy-svg" viewBox="0 0 1680 420" role="img" aria-label="Aria spillata, raffreddamento, espansione, separazione dell'acqua, miscelazione, cabina, scarico">
+      <g class="step" data-step="1"><rect class="cy-b hot" x="0" y="80" width="220" height="110" rx="10"/><text class="cy-t" x="110" y="132">aria spillata</text><text class="cy-d" x="110" y="166">calda, in pressione</text></g>
+      <path class="cy-a step" data-step="2" d="M226,135 H272" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="2"><rect class="cy-b" x="280" y="80" width="220" height="110" rx="10"/><text class="cy-t" x="390" y="132">scambiatore</text><text class="cy-d" x="390" y="166">con l'aria esterna</text></g>
+      <path class="cy-a step" data-step="3" d="M506,135 H552" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="3"><rect class="cy-b cold" x="560" y="80" width="220" height="110" rx="10"/><text class="cy-t" x="670" y="132">turbina</text><text class="cy-d" x="670" y="166">espande e raffredda</text></g>
+      <path class="cy-a step" data-step="4" d="M786,135 H832" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="4"><rect class="cy-b cold" x="840" y="80" width="220" height="110" rx="10"/><text class="cy-t" x="950" y="132">separatore</text><text class="cy-d" x="950" y="166">toglie l'acqua</text></g>
+      <path class="cy-a step" data-step="5" d="M1066,135 H1112" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="5"><rect class="cy-b" x="1120" y="80" width="220" height="110" rx="10"/><text class="cy-t" x="1230" y="132">miscelatore</text><text class="cy-d" x="1230" y="166">calda + fredda</text></g>
+      <path class="cy-a step" data-step="6" d="M1346,135 H1392" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="6"><rect class="cy-b ok" x="1400" y="80" width="260" height="110" rx="10"/><text class="cy-t" x="1530" y="132">cabina</text><text class="cy-d" x="1530" y="166">poi stiva e avionica</text></g>
+      <path class="cy-hot step" data-step="5" d="M110,190 V280 H1230 V196" marker-end="url(#arr-hp)"/>
+      <text class="cy-d step" data-step="5" x="670" y="310">una parte dell'aria calda salta il ciclo frigorifero</text>
+      <path class="cy-a step" data-step="7" d="M1530,190 V360 H1200" marker-end="url(#arr-ink)"/>
+      <text class="cy-d step" data-step="7" x="1180" y="400" text-anchor="end">valvole di efflusso: fuori, dopo aver pressurizzato</text>
+    </svg>
+    <p class="note step" data-step="8">Il ciclo chiuso, con ricircolo e rigenerazione dell'ossigeno, si usa quasi solo nei veicoli spaziali: risparmia aria spillata ma pesa di più e vuole una tenuta migliore.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 13. CICLI AD ARIA -->
+<section class="slide" id="s-cicloaria" data-title="Il ciclo ad aria: Joule inverso e bootstrap" data-section="I cicli ad aria">
+  <h2 class="s-title sm">Il ciclo ad aria: Joule inverso e bootstrap</h2>
+  <div class="s-body grid-7-5 widget" data-widget="cicloaria">
+    <div class="display ca-display">
+      <div class="dseg" role="group" aria-label="Ciclo">
+        <button type="button" data-m="j" aria-pressed="true">Joule inverso</button>
+        <button type="button" data-m="b" aria-pressed="false">Bootstrap</button>
+      </div>
+      <svg class="ca-svg" viewBox="0 0 1000 380" aria-label="Stazioni del ciclo con le temperature"></svg>
+      <div class="ca-ctl">
+        <label class="rng"><span>Uscita scambiatore \(T_3\)</span><output data-o="T3">60&nbsp;°C</output><input type="range" data-i="T3" min="30" max="100" step="5" value="60" aria-label="Temperatura all'uscita dello scambiatore"></label>
+        <label class="rng"><span>Spillamento \(p_2\)</span><output data-o="p2">300&nbsp;kPa</output><input type="range" data-i="p2" min="200" max="500" step="10" value="300" aria-label="Pressione di spillamento"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ \frac{T_{out}}{T_{in}} = \left(\frac{p_{out}}{p_{in}}\right)^{\frac{k-1}{k}} \qquad W = \dot m\, c_p\,\Delta T \]<p class="note">Trasformazioni ideali, \(\dot m = 1\ \mathrm{kg/s}\); la turbina scarica alla pressione di cabina, 75,6&nbsp;kPa. Nel bootstrap il compressore raddoppia la pressione.</p></div>
+      <div class="read">
+        <p><span>Aria all'uscita della turbina</span><b data-o="Tu"></b></p>
+        <p><span>Lavoro della turbina</span><b data-o="Wt"></b></p>
+        <p><span>Lavoro del compressore</span><b data-o="Wc"></b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. TRE RUOTE -->
+<section class="slide" id="s-treruote" data-title="Tre ruote sullo stesso albero" data-section="I cicli ad aria">
+  <h2 class="s-title">Tre ruote sullo stesso albero</h2>
+  <div class="s-body grid-6-6">
+    <svg class="tw-svg" viewBox="0 0 760 420" role="img" aria-label="Macchina a ciclo d'aria: ventola, compressore e turbina sullo stesso albero">
+      <path class="tw-shaft" d="M60,210 H700"/>
+      <g class="step" data-step="1"><path class="tw-w t" d="M560,110 L660,140 V280 L560,310 Z"/><text class="tw-l" x="610" y="94" text-anchor="middle">turbina</text><text class="tw-s" x="610" y="345" text-anchor="middle">espande, raffredda</text><text class="tw-s" x="610" y="371" text-anchor="middle">e dà lavoro</text></g>
+      <g class="step" data-step="2"><path class="tw-w c" d="M300,140 L400,110 V310 L300,280 Z"/><text class="tw-l" x="350" y="94" text-anchor="middle">compressore</text><text class="tw-s" x="350" y="345" text-anchor="middle">ricomprime l'aria</text></g>
+      <g class="step" data-step="3"><path class="tw-w f" d="M90,90 L150,110 V310 L90,330 Z"/><text class="tw-l" x="120" y="74" text-anchor="middle">ventola</text><text class="tw-s" x="120" y="365" text-anchor="middle">spinge l'aria</text><text class="tw-s" x="120" y="391" text-anchor="middle">negli scambiatori</text></g>
+      <path class="tw-arr step" data-step="4" d="M640,240 Q480,400 340,240" marker-end="url(#arr-ink)"/>
+    </svg>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">La <b>turbina</b> recupera parte dell'energia spesa per comprimere.</li>
+        <li class="step" data-step="2">Nel <b>bootstrap</b> quel lavoro muove un compressore: a pari aria tolta al motore si arriva più in basso con la temperatura, oppure a pari freddo si spilla meno.</li>
+        <li class="step" data-step="3">Avanzando lavoro, sullo stesso albero si mette la <b>ventola</b> che forza l'aria negli scambiatori: è il ciclo <b>three wheels</b>.</li>
+        <li class="step" data-step="4">In volo l'aria di raffreddamento arriva dalle prese dinamiche; a terra servono la ventola, elettroventole o pompe a getto.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. UMIDITÀ -->
+<section class="slide" id="s-umidita" data-title="Togliere l'acqua" data-section="I cicli ad aria">
+  <h2 class="s-title">Togliere l'acqua</h2>
+  <div class="s-body grid-2">
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">Raffreddando l'aria la sua <b>umidità relativa</b> sale; oltre il 100&nbsp;% il vapore <b>condensa</b>.</li>
+        <li class="step" data-step="2">Per estrarla, l'acqua va raccolta in gocce grandi: per <b>centrifugazione</b>, o in un <b>coalescitore</b> che forma le gocce e le soffia su piastre di raccolta.</li>
+        <li class="step" data-step="3">L'acqua tolta si spruzza sull'aria di raffreddamento degli scambiatori: evaporando ne aumenta l'efficacia, gratis.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="plate step" data-step="4">
+        <p class="d-title">Prima della turbina, non dopo</p>
+        <p>Un tempo l'aria usciva dalla turbina poco sopra 0&nbsp;°C, per non formare ghiaccio sulle palette. Oggi l'acqua si toglie <b>ad alta pressione, prima</b> della turbina.</p>
+        <p>Così l'uscita può stare <b>decine di gradi sotto zero</b>: basta poca aria fredda in cabina, con un dispendio di energia contenuto.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. MISCELAZIONE -->
+<section class="slide" id="s-miscela" data-title="La miscelazione finale" data-section="I cicli ad aria">
+  <h2 class="s-title">La miscelazione finale</h2>
+  <div class="s-body grid-7-5 widget" data-widget="miscela">
+    <div class="display mx-display">
+      <svg class="mx-svg" viewBox="0 0 1000 340" aria-label="Aria fredda e aria calda che si mescolano"></svg>
+      <div class="mx-ctl">
+        <label class="rng"><span>Aria fredda \(T_f\)</span><output data-o="Tf">−89&nbsp;°C</output><input type="range" data-i="Tf" min="-90" max="10" step="1" value="-89" aria-label="Temperatura dell'aria fredda"></label>
+        <label class="rng"><span>Aria in cabina \(T\)</span><output data-o="T">22&nbsp;°C</output><input type="range" data-i="T" min="12" max="35" step="1" value="22" aria-label="Temperatura voluta"></label>
+      </div>
+    </div>
+    <div>
+      <p>La temperatura si regola mescolando l'aria uscita dal ciclo frigorifero con aria calda spillata a 200&nbsp;°C.</p>
+      <div class="plate">\[ x = \frac{T_c - T}{T_c - T_f} \]<p class="note">\(x\) frazione d'aria fredda nella miscela; stesso \(c_p\) per le due correnti.</p></div>
+      <div class="read"><p><span>Aria fredda</span><b data-o="x"></b></p><p><span>Aria calda</span><b data-o="y"></b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. CICLO A VAPORE -->
+<section class="slide" id="s-vapore" data-title="Il ciclo a vapore" data-section="Freon e distribuzione">
+  <h2 class="s-title">Il ciclo a vapore</h2>
+  <div class="s-body">
+    <p class="lead">Come nei condizionatori delle automobili: l'aria si raffredda in uno scambiatore dove scorre un <b>freon</b> con il suo ciclo frigorifero.</p>
+    <div class="vs">
+      <div class="vs-col plus">
+        <h3>Il vantaggio</h3>
+        <ul class="pm">
+          <li class="plus step">Molto più efficiente: sfrutta il cambiamento di fase, cioè il calore latente</li>
+          <li class="plus step">Conviene con il ricircolo: si immette aria nuova solo per rinnovare l'atmosfera</li>
+        </ul>
+      </div>
+      <div class="vs-col minus">
+        <h3>I limiti</h3>
+        <ul class="pm">
+          <li class="minus step">Manutenzione delicata: il circuito del freon deve restare sigillato</li>
+          <li class="minus step">Temperature massime di lavoro basse, circa 70&nbsp;°C</li>
+        </ul>
+      </div>
+    </div>
+    <p class="plate step">Per questo a bordo prevalgono i <b>cicli ad aria</b>: meno efficienti, ma semplici, e l'aria spillata c'è già.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 18. DISTRIBUZIONE -->
+<section class="slide" id="s-distribuzione" data-title="La distribuzione dell'aria" data-section="Freon e distribuzione">
+  <h2 class="s-title sm">La distribuzione dell'aria</h2>
+  <div class="s-body grid-7-5 widget" data-widget="distribuzione">
+    <div class="display di-display">
+      <svg class="di-svg" viewBox="0 0 1000 430" aria-label="Condotto con otto bocchette e le portate che escono"></svg>
+      <button type="button" class="dbtn" data-act="cal" aria-pressed="false">Bocchette tarate con strozzature</button>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Lungo il condotto la pressione cala per le <b>perdite di carico</b>: le bocchette lontane soffiano meno.</li>
+        <li>Verso la fine nel condotto resta poca aria: la pressione smette quasi di scendere, e il minimo cade <b>prima</b> dell'ultima bocchetta.</li>
+        <li>Rimedio: <b>strozzature</b> nelle bocchette più generose, finché la perdita totale è uguale per tutte.</li>
+      </ul>
+      <p class="note">Dopo la cabina l'aria va nei vani cargo, che riscalda e pressurizza, e a raffreddare l'avionica; poi esce dalle valvole di efflusso. Ogni chilogrammo d'aria spillata è costato spinta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Cinque idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Cinque idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big">
+      <li class="step">Conta la <b>pressione parziale</b> dell'ossigeno: la cabina si tiene sotto gli 8000&nbsp;ft.</li>
+      <li class="step">Si pressurizza regolando l'aria che <b>esce</b>; valvole di sicurezza e anti-vuoto proteggono la struttura.</li>
+      <li class="step">La fusoliera è un serbatoio in pressione: \(\Delta p\) di circa 53&nbsp;kPa, e ogni volo è un ciclo di <b>fatica</b>.</li>
+      <li class="step">Quasi sempre il calore va tolto: si comprime, si raffredda, si <b>espande in turbina</b>, si toglie l'acqua, si miscela.</li>
+      <li class="step">Il dimensionamento lo fa la sosta <b>al sole</b>, non la crociera.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 20. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>

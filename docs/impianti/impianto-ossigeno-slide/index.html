@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'impianto ossigeno — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM sull'impianto ossigeno: perché non arricchire la cabina, il limite fisiologico dei 33 000 ft, la decompressione, la riserva in bombole, i generatori chimici, la maschera a domanda, ossigeno liquido e OBOGS.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/ossigeno.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-lp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-lp" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 35</p>
+      <h1>L'impianto ossigeno</h1>
+      <p class="cover-sub">Quando la pressione non basta: arricchire l'aria, e perché lo si fa solo in emergenza o in cabina di pilotaggio</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Le maschere dell'ossigeno scendono dal pannello sopra i sedili">
+      <rect class="cv-psu" x="40" y="60" width="560" height="70" rx="8"/>
+      <g class="cv-mask" style="--d:.3s"><path class="cv-tube" d="M180,130 C186,220 170,300 180,380"/><path class="cv-cup" d="M150,380 H210 L202,430 C196,446 164,446 158,430 Z"/><path class="cv-strap" d="M150,392 C120,400 120,430 150,436"/></g>
+      <g class="cv-mask" style="--d:.55s"><path class="cv-tube" d="M320,130 C328,230 312,330 320,430"/><path class="cv-cup" d="M290,430 H350 L342,480 C336,496 304,496 298,480 Z"/><path class="cv-strap" d="M290,442 C260,450 260,480 290,486"/></g>
+      <g class="cv-mask" style="--d:.8s"><path class="cv-tube" d="M460,130 C466,210 452,290 460,360"/><path class="cv-cup" d="M430,360 H490 L482,410 C476,426 444,426 438,410 Z"/><path class="cv-strap" d="M430,372 C400,380 400,410 430,416"/></g>
+      <path class="cv-door" d="M120,130 H520"/>
+      <g class="cv-bub"><circle cx="320" cy="500" r="6"/><circle cx="332" cy="510" r="4" style="--b:.7s"/><circle cx="310" cy="512" r="5" style="--b:1.4s"/></g>
+      <text class="cv-big" x="40" y="640">14&nbsp;000&nbsp;ft</text>
+      <text class="cv-small" x="40" y="686">di quota cabina: le maschere</text>
+      <text class="cv-small" x="40" y="720">scendono da sole</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-arricchire"><span class="mg-n">1</span><span class="mg-t">Arricchire d'ossigeno</span><span class="mg-d">Il risparmio sulla struttura e i due ostacoli</span></button></li>
+      <li><button type="button" data-goto="s-alveolare"><span class="mg-n">2</span><span class="mg-t">Il limite fisiologico</span><span class="mg-d">L'ossigeno negli alveoli e la soglia dei 33&nbsp;000&nbsp;ft</span></button></li>
+      <li><button type="button" data-goto="s-emergenza"><span class="mg-n">3</span><span class="mg-t">L'emergenza sui civili</span><span class="mg-d">Decompressione, riserva in bombole, generatori chimici</span></button></li>
+      <li><button type="button" data-goto="s-militare"><span class="mg-n">4</span><span class="mg-t">I velivoli militari</span><span class="mg-d">Ossigeno per tutto il volo, maschera a domanda, sedile eiettabile</span></button></li>
+      <li><button type="button" data-goto="s-forme"><span class="mg-n">5</span><span class="mg-t">Le forme dell'ossigeno</span><span class="mg-d">Gassoso, liquido, separato dall'aria</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">6</span><span class="mg-t">Sintesi</span><span class="mg-d">Cinque idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. ARRICCHIRE -->
+<section class="slide" id="s-arricchire" data-title="La tentazione: meno Δp, meno peso" data-section="Arricchire d'ossigeno">
+  <h2 class="s-title sm">La tentazione: meno Δp, meno peso</h2>
+  <div class="s-body grid-7-5 widget" data-widget="arricchire">
+    <div class="display ar-display">
+      <svg class="ar-svg" viewBox="0 0 1000 380" aria-label="Pressione differenziale con cabina a 8000 e a 20 000 ft"></svg>
+      <label class="rng"><span>Quota di volo</span><output data-o="h">40&nbsp;000&nbsp;ft</output><input type="range" data-i="h" min="25000" max="50000" step="500" value="40000" aria-label="Quota di volo in piedi"></label>
+    </div>
+    <div>
+      <p>Per respirare conta la <b>pressione parziale</b> dell'ossigeno. Si può alzare la pressione totale, oppure la <b>percentuale</b> d'ossigeno.</p>
+      <ul class="points tight">
+        <li>Con la cabina a 8000&nbsp;ft la struttura regge il Δp pieno.</li>
+        <li>Con la cabina a 20&nbsp;000&nbsp;ft e la maschera, come sui militari, il Δp si dimezza: meno spessore, meno peso, meno fatica.</li>
+      </ul>
+      <div class="read">
+        <p><span>Δp con cabina a 8000&nbsp;ft</span><b data-o="d8"></b></p>
+        <p><span>Δp con cabina a 20&nbsp;000&nbsp;ft</span><b data-o="d20"></b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. OSTACOLI -->
+<section class="slide" id="s-ostacoli" data-title="Perché non lo si fa sui civili" data-section="Arricchire d'ossigeno">
+  <h2 class="s-title">Perché non lo si fa sui civili</h2>
+  <div class="s-body grid-2">
+    <div class="ob-card step" data-step="1">
+      <p class="ob-n">1</p>
+      <h3>Gli incendi</h3>
+      <p>L'ossigeno è il <b>comburente</b> per eccellenza. In un'atmosfera arricchita bruciano con violenza materiali che di solito si accendono a fatica, e un principio d'incendio diventa incontrollabile in pochi secondi.</p>
+      <p class="note">Con centinaia di passeggeri a bordo il rischio è inaccettabile.</p>
+    </div>
+    <div class="ob-card step" data-step="2">
+      <p class="ob-n">2</p>
+      <h3>Il limite dei 33&nbsp;000&nbsp;ft</h3>
+      <p>Oltre una pressione equivalente di circa <b>33&nbsp;000&nbsp;ft</b> la respirazione diventa carente <b>anche con ossigeno puro</b>: negli alveoli lo scambio si riduce troppo.</p>
+      <p class="note">Sembra un paradosso: come può mancare l'ossigeno se lo respiro al 100 %? Lo spiega la slide successiva.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. ALVEOLARE -->
+<section class="slide" id="s-alveolare" data-title="L'ossigeno negli alveoli" data-section="Il limite fisiologico">
+  <h2 class="s-title sm">L'ossigeno negli alveoli</h2>
+  <div class="s-body grid-7-5 widget" data-widget="alveolare">
+    <div class="display al-display">
+      <svg class="al-svg" viewBox="0 0 1000 430" aria-label="Pressione alveolare dell'ossigeno con l'aria e con l'ossigeno puro"></svg>
+      <label class="rng"><span>Quota</span><output data-o="h">33&nbsp;000&nbsp;ft</output><input type="range" data-i="h" min="0" max="45000" step="500" value="33000" aria-label="Quota in piedi"></label>
+    </div>
+    <div>
+      <div class="plate">\[ p_{A,O_2} = F_{i,O_2}\,(p - p_{H_2O}) - \frac{p_{A,CO_2}}{\mathcal R} \]<p class="note">Vapore acqueo saturo a 37&nbsp;°C: 47 mmHg, a qualsiasi quota; \(p_{A,CO_2} \approx 40\ \mathrm{mmHg}\); quoziente respiratorio \(\mathcal R \approx 0{,}8\).</p></div>
+      <div class="read">
+        <p><span>Respirando aria, 21&nbsp;%</span><b data-o="air"></b></p>
+        <p><span>Respirando ossigeno puro</span><b data-o="o2"></b></p>
+        <p><span>Ossigeno per stare come a terra</span><b data-o="F"></b></p>
+      </div>
+      <p class="note">I due termini sottratti non calano con la quota: salendo il margine si assottiglia in fretta. Verso i 33&nbsp;000&nbsp;ft l'ossigeno puro dà quello che l'aria dà al livello del mare.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. EMERGENZA -->
+<section class="slide" id="s-emergenza" data-title="La decompressione sui velivoli civili" data-section="L'emergenza sui civili">
+  <h2 class="s-title sm">La decompressione sui velivoli civili</h2>
+  <div class="s-body grid-6-6">
+    <ol class="src-list">
+      <li class="step" data-step="1">Se la pressurizzazione viene meno in alta quota, oltre i <b>10&nbsp;000&nbsp;ft</b> di cabina la respirazione si fa difficile.</li>
+      <li class="step" data-step="2">Le maschere scendono <b>da sole</b> dai pannelli sopra i sedili, di norma verso i <b>14&nbsp;000&nbsp;ft</b> di quota cabina.</li>
+      <li class="step" data-step="3">I piloti indossano per primi la loro maschera, poi avviano la <b>discesa d'emergenza</b>.</li>
+      <li class="step" data-step="4">L'ossigeno deve bastare a tutti fino alla quota di sicurezza: portata per persona, numero di persone, tempo di discesa.</li>
+    </ol>
+    <div>
+      <table class="tbl mini tuc step" data-step="5">
+        <caption>Tempo di coscienza utile senza ossigeno (FAA)</caption>
+        <thead><tr><th scope="col">Quota</th><th scope="col">Salita normale</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">18&nbsp;000&nbsp;ft</th><td>20–30 minuti</td></tr>
+          <tr><th scope="row">25&nbsp;000&nbsp;ft</th><td>3–5 minuti</td></tr>
+          <tr><th scope="row">30&nbsp;000&nbsp;ft</th><td>1–2 minuti</td></tr>
+          <tr><th scope="row">35&nbsp;000&nbsp;ft</th><td>30 secondi – 1 minuto</td></tr>
+          <tr><th scope="row">40&nbsp;000&nbsp;ft</th><td>15–20 secondi</td></tr>
+        </tbody>
+      </table>
+      <p class="plate warn step" data-step="6">Dopo una decompressione rapida questi tempi si dimezzano circa, e la perdita di conoscenza arriva <b>senza sintomi premonitori</b>. Per questo le maschere scendono da sole.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. RISERVA -->
+<section class="slide" id="s-riserva" data-title="Quanto ossigeno imbarcare" data-section="L'emergenza sui civili">
+  <h2 class="s-title">Quanto ossigeno imbarcare</h2>
+  <div class="s-body grid-7-5 widget" data-widget="riserva">
+    <div class="display rs-display">
+      <svg class="rs-svg" viewBox="0 0 1000 300" aria-label="Volume d'ossigeno e bombole necessarie"></svg>
+      <div class="rs-ctl">
+        <label class="rng"><span>Passeggeri \(n\)</span><output data-o="n">150</output><input type="range" data-i="n" min="20" max="400" step="10" value="150" aria-label="Numero di passeggeri"></label>
+        <label class="rng"><span>Portata a maschera</span><output data-o="q">4&nbsp;L/min</output><input type="range" data-i="q" min="1" max="6" step="0.5" value="4" aria-label="Portata per maschera"></label>
+        <label class="rng"><span>Discesa \(t\)</span><output data-o="t">15 min</output><input type="range" data-i="t" min="5" max="25" step="1" value="15" aria-label="Tempo di discesa"></label>
+        <label class="rng"><span>Carica bombole</span><output data-o="pb">126 atm</output><input type="range" data-i="pb" min="60" max="200" step="2" value="126" aria-label="Pressione di carica"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ V = n\,\dot V\,t \qquad V_{bombole} = \frac{V}{p_b / p_0} \]<p class="note">Volume a pressione ambiente di 1 atm e 20&nbsp;°C; espansione isoterma dalla bombola.</p></div>
+      <div class="read">
+        <p><span>Ossigeno da erogare</span><b data-o="V"></b></p>
+        <p><span>Massa d'ossigeno</span><b data-o="m"></b></p>
+        <p><span>Volume interno delle bombole</span><b data-o="Vb"></b></p>
+      </div>
+      <p class="note">Bombole d'acciaio, rete di tubazioni e riduttori: il conto in peso è salato. È il motivo dei generatori chimici.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. CHIMICO -->
+<section class="slide" id="s-chimico" data-title="Il generatore chimico di ossigeno" data-section="L'emergenza sui civili">
+  <h2 class="s-title sm">Il generatore chimico di ossigeno</h2>
+  <div class="s-body grid-7-5 widget" data-widget="chimico">
+    <div class="display ch-display">
+      <svg class="ch-svg" viewBox="0 0 1000 340" aria-label="Candela al clorato di sodio che alimenta le maschere di una fila"></svg>
+      <div class="ch-ctl">
+        <label class="rng"><span>Maschere</span><output data-o="k">3</output><input type="range" data-i="k" min="1" max="5" step="1" value="3" aria-label="Numero di maschere"></label>
+        <label class="rng"><span>Durata</span><output data-o="t">15 min</output><input type="range" data-i="t" min="10" max="22" step="1" value="15" aria-label="Durata in minuti"></label>
+        <label class="rng"><span>Portata</span><output data-o="q">4&nbsp;L/min</output><input type="range" data-i="q" min="1" max="6" step="0.5" value="4" aria-label="Portata per maschera"></label>
+      </div>
+      <button type="button" class="dbtn" data-act="pull">Tira la maschera</button>
+    </div>
+    <div>
+      <p>Sopra ogni fila una «candela» di <b>clorato di sodio</b>. Tirando la maschera si sfila lo spinotto e si innesca una reazione esotermica:</p>
+      <div class="plate">\[ \mathrm{NaClO_3} \;\longrightarrow\; \mathrm{NaCl} + \tfrac32\,\mathrm{O_2} \]<p class="note">\(M_{NaClO_3} = 106{,}44\ \mathrm{g/mol}\); volume molare a 20&nbsp;°C e 1 atm: 24,06 L/mol.</p></div>
+      <div class="read">
+        <p><span>Ossigeno</span><b data-o="V"></b></p>
+        <p><span>Clorato di sodio</span><b data-o="g"></b></p>
+      </div>
+      <p class="note">Una volta innescata la reazione non si ferma: dura in genere dai 12 ai 20 minuti. Il generatore si scalda molto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. MILITARI -->
+<section class="slide" id="s-militare" data-title="L'ossigeno sui velivoli militari" data-section="I velivoli militari">
+  <h2 class="s-title">L'ossigeno sui velivoli militari</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <p class="d-title">Tre funzioni</p>
+      <ol class="src-list">
+        <li class="step" data-step="1">Emergenza per decompressione dell'abitacolo.</li>
+        <li class="step" data-step="1">Ossigeno durante l'<b>espulsione</b> del pilota.</li>
+        <li class="step" data-step="2">Volare più in alto di quanto permetta la pressurizzazione, limitata di proposito per risparmiare struttura: è la differenza con il civile.</li>
+      </ol>
+      <p class="note step" data-step="4">Se la scorta finisce o l'impianto si guasta, il pilota si collega alla bombola del <b>sedile eiettabile</b>, che ha anche i suoi generatori per l'espulsione in quota.</p>
+    </div>
+    <div>
+      <div class="plate step" data-step="3">
+        <p class="d-title">La maschera a domanda (diluter-demand)</p>
+        <p>Non eroga a flusso continuo: a ogni inspirazione dà una miscela d'aria e ossigeno, con più ossigeno quanto più si sale, fino all'<b>ossigeno puro</b> verso i 33–35&nbsp;000&nbsp;ft.</p>
+        <p class="note">Si dà ogni volta solo quanto serve: la stessa idea della pompa a cilindrata variabile.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. FORME -->
+<section class="slide" id="s-forme" data-title="Ossigeno gassoso o liquido" data-section="Le forme dell'ossigeno">
+  <h2 class="s-title">Ossigeno gassoso o liquido</h2>
+  <div class="s-body">
+    <div class="vs">
+      <div class="vs-col a">
+        <h3>Gassoso, in bombole</h3>
+        <ul class="pm">
+          <li class="neu step" data-step="1">Bombole ad alta pressione, circa 126 atm, verdi</li>
+          <li class="neu step" data-step="1">Dicitura <i>Aviator's Breathing Oxygen</i>: più secco del medicale, l'umidità gelerebbe nei riduttori</li>
+          <li class="plus step" data-step="1">Semplice e affidabile</li>
+          <li class="minus step" data-step="1">Pesante</li>
+        </ul>
+      </div>
+      <div class="vs-col b">
+        <h3>Liquido (LOX)</h3>
+        <ul class="pm">
+          <li class="plus step" data-step="2">Molto più denso: a pari massa occupa poco</li>
+          <li class="minus step" data-step="2">Contenitori criogenici isolati</li>
+          <li class="minus step" data-step="2">Evapora di continuo</li>
+          <li class="neu step" data-step="2">Tipico dei militari di vecchia concezione</li>
+        </ul>
+      </div>
+    </div>
+    <p class="plate step" data-step="3">Entrambe le forme richiedono rifornimenti frequenti.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 11. OBOGS -->
+<section class="slide" id="s-obogs" data-title="Separare l'ossigeno dall'aria: OBOGS" data-section="Le forme dell'ossigeno">
+  <h2 class="s-title">Separare l'ossigeno dall'aria: OBOGS</h2>
+  <div class="s-body grid-6-6">
+    <svg class="og-svg" viewBox="0 0 760 460" role="img" aria-label="Due letti di zeolite: uno trattiene l'azoto, l'altro si spurga">
+      <path class="og-air" d="M30,230 H120"/>
+      <text class="og-l" x="20" y="272">aria</text><text class="og-l" x="20" y="298">spillata</text>
+      <path class="og-air" d="M120,230 V120 H200 M120,230 V340 H200"/>
+      <rect class="og-bed a" x="200" y="70" width="260" height="100" rx="14"/>
+      <rect class="og-bed b" x="200" y="290" width="260" height="100" rx="14"/>
+      <g class="og-dots a"><circle cx="240" cy="100" r="7"/><circle cx="290" cy="140" r="7"/><circle cx="340" cy="105" r="7"/><circle cx="390" cy="140" r="7"/><circle cx="430" cy="100" r="7"/></g>
+      <g class="og-dots b"><circle cx="240" cy="320" r="7"/><circle cx="290" cy="360" r="7"/><circle cx="340" cy="325" r="7"/><circle cx="390" cy="360" r="7"/><circle cx="430" cy="320" r="7"/></g>
+      <path class="og-o2" d="M460,120 H560 V230 H740"/>
+      <path class="og-o2 b" d="M460,340 H560 V230"/>
+      <text class="og-l o" x="580" y="272">al pilota: aria</text>
+      <text class="og-l o" x="580" y="298">ricca d'ossigeno</text>
+      <text class="og-s" x="330" y="56" text-anchor="middle">letto di zeolite</text>
+      <text class="og-s" x="330" y="420" text-anchor="middle">letto di zeolite</text>
+      <text class="og-k" x="330" y="200" text-anchor="middle">i due letti si alternano</text>
+    </svg>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">I <b>setacci molecolari</b> (zeoliti) trattengono l'azoto e lasciano passare un flusso ricco d'ossigeno.</li>
+        <li class="step" data-step="2">Mentre un letto lavora, l'altro si scarica dell'azoto: l'ossigeno si produce in volo, dall'aria che c'è già. Niente rifornimenti.</li>
+      </ul>
+      <p class="plate warn step" data-step="3">Ma dipende dall'impianto pneumatico, cioè dai motori: se si fermano, l'ossigeno manca proprio quando serve. Serve comunque una <b>riserva indipendente</b>: due fonti con la stessa sorgente sono una fonte sola.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. QUADRO -->
+<section class="slide" id="s-quadro" data-title="Civile e militare a confronto" data-section="Le forme dell'ossigeno">
+  <h2 class="s-title">Civile e militare a confronto</h2>
+  <div class="s-body">
+    <table class="tbl qd-tbl">
+      <thead><tr><th scope="col"></th><th scope="col">Civile</th><th scope="col">Militare</th></tr></thead>
+      <tbody>
+        <tr class="step"><th scope="row">Funzione</th><td>emergenza</td><td>tutto il volo, più l'emergenza</td></tr>
+        <tr class="step"><th scope="row">Quota cabina</th><td>8000&nbsp;ft</td><td>20&nbsp;000&nbsp;ft</td></tr>
+        <tr class="step"><th scope="row">Δp</th><td>pieno, 8–9&nbsp;psi</td><td>ridotto, circa la metà</td></tr>
+        <tr class="step"><th scope="row">Attivazione</th><td>automatica, in quota cabina</td><td>sempre</td></tr>
+        <tr class="step"><th scope="row">Fonte</th><td>generatori chimici ai passeggeri, bombole all'equipaggio</td><td>bombole, LOX o OBOGS</td></tr>
+        <tr class="step"><th scope="row">Erogazione</th><td>flusso continuo</td><td>a domanda, diluita</td></tr>
+        <tr class="step"><th scope="row">Riserva ultima</th><td>—</td><td>bombola del sedile eiettabile</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================================================== 13. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Cinque idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Cinque idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big">
+      <li class="step">Per respirare si può alzare la pressione o la <b>percentuale</b> d'ossigeno: sui civili si sceglie la pressione.</li>
+      <li class="step">Un'atmosfera ricca d'ossigeno <b>brucia</b>: niente cabine arricchite con i passeggeri a bordo.</li>
+      <li class="step">Vapore acqueo e anidride carbonica negli alveoli non calano con la quota: oltre circa <b>33&nbsp;000&nbsp;ft</b> non basta neppure l'ossigeno puro.</li>
+      <li class="step">In decompressione le maschere scendono <b>da sole</b>; l'ossigeno deve bastare fino alla fine della discesa d'emergenza.</li>
+      <li class="step">Bombole, LOX, generatori chimici, OBOGS: ogni fonte ha il suo prezzo, e una <b>riserva indipendente</b> serve sempre.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 14. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>

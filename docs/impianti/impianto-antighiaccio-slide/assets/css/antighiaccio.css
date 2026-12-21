@@ -1,0 +1,195 @@
+/* ==========================================================================
+   Stili specifici della presentazione sull'impianto antighiaccio
+   ========================================================================== */
+
+:root { --ice: #dff1fb; --ice-edge: #8fc3e0; --hot: #c4410f; --mech: #4a5b68; --chem: #6b3fa0; --el: #1c55cf; }
+[data-theme="cockpit"] { --ice: #d9eefa; --ice-edge: #8fc9ec; --hot: #ff7a45; --mech: #9cb0be; --chem: #c19bff; --el: #5aa9ff; }
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes bus-in { to { transform: scaleX(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- copertina ---------- */
+.cover { padding: 0; }
+.cover-grid { display: grid; grid-template-columns: 1fr 640px; gap: 40px; height: 100%; padding: 80px 120px 0 120px; align-items: center; }
+.cover-ata { font-size: 28px; color: var(--ink-2); margin: 0 0 18px; }
+.cover h1 { font: 700 128px/.98 var(--f-head); letter-spacing: -0.012em; margin: 0 0 30px; max-width: 980px; }
+.cover-sub { font-size: 38px; line-height: 1.3; color: var(--ink-2); margin: 0 0 64px; max-width: 900px; }
+.cover-author { border-left: 6px solid var(--accent); padding: 4px 0 4px 26px; }
+.cover-author p { margin: 0; }
+.cover-author .who { font: 600 44px/1.15 var(--f-head); }
+.cover-author .where { font-size: 30px; color: var(--ink-2); }
+.cover-hint { margin-top: 56px; font-size: 24px; color: var(--ink-2); }
+.cover-sch { width: 640px; height: 780px; overflow: hidden; }
+.cv-wing { fill: var(--surface); stroke: var(--ink-2); stroke-width: 5; }
+.cv-heat { fill: none; stroke: var(--hot); stroke-width: 10; stroke-linecap: round; opacity: 0; }
+.cv-ice { fill: var(--ice); stroke: var(--ice-edge); stroke-width: 3; transform-box: view-box; transform-origin: 300px 390px; transform: scale(0); }
+.cv-drops circle { fill: var(--accent); opacity: 0; transform: translate(0, calc(var(--y) * 1px)); }
+.cv-lab { font: 500 26px var(--f-body); fill: var(--ink-2); opacity: 0; }
+.cv-arrow, .cv-lead { fill: none; stroke: var(--ink-2); stroke-width: 2.5; opacity: 0; }
+.cv-temp { font: 500 24px var(--f-body); fill: var(--ink-2); opacity: 0; }
+.cv-temp.big { font: 700 64px var(--f-head); fill: var(--accent); }
+.cover.active .cv-drops circle { animation: drop 1.9s var(--d) linear infinite; }
+@keyframes drop {
+  0% { opacity: 0; transform: translate(-20px, calc(var(--y) * 1px)); }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px)); }
+}
+.cover.active .l1 { animation: fade-in .5s .2s forwards; }
+.cover.active .cv-ice { animation: ice-grow 3.2s .6s ease-in forwards, ice-melt 1.4s 4.6s ease-in forwards; }
+@keyframes ice-grow { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes ice-melt { from { opacity: 1; } to { opacity: 0; transform: scale(1) translateX(-30px); } }
+.cover.active .l2 { animation: fade-in .4s 2.4s forwards, fade-out .5s 5.4s forwards; }
+.cover.active .cv-heat { animation: fade-in .6s 4.2s forwards; }
+.cover.active .l3 { animation: fade-in .4s 4.4s forwards; }
+.cover.active .cv-temp { animation: fade-in .5s 4.9s forwards; }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---------- mappa a sette voci ---------- */
+.map-grid li:last-child { grid-column: 1 / -1; max-width: calc(50% - 28px); }
+
+/* ---------- cifre chiave ---------- */
+.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 26px 0; }
+.fig { margin: 0 !important; padding: 18px 22px; background: var(--surface); border-top: 6px solid var(--warn); }
+.fig .fv { display: block; font-size: 52px; line-height: 1.1; }
+.fig .fn { display: block; font: 600 32px/1.15 var(--f-head); color: var(--warn); margin-top: 6px; }
+.d-title { font: 600 32px var(--f-head) !important; color: var(--accent); margin-top: 6px !important; }
+
+/* ---------- colonna d'atmosfera ---------- */
+.atm-svg { width: 100%; height: auto; max-height: 760px; }
+.atm-warm { fill: color-mix(in srgb, var(--hot) 12%, var(--surface)); }
+.atm-ice { fill: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.atm-cold { fill: var(--surface-2); }
+.atm-axis { stroke: var(--ink-2); stroke-width: 3; }
+.atm-t { font: 500 22px var(--f-body); fill: var(--ink-2); }
+.atm-iso { font: 600 24px var(--f-mono); fill: var(--ink); }
+.atm-line { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 8 6; }
+.atm-z { font: 500 24px var(--f-body); fill: var(--ink-2); text-anchor: middle; }
+.atm-z.b { font: 700 32px var(--f-head); fill: var(--accent); }
+.atm-drops circle { fill: var(--accent); }
+.atm-cryst path { fill: none; stroke: var(--ink-2); stroke-width: 2.5; }
+
+/* ---------- tipi di ghiaccio ---------- */
+.ty-display .dseg { margin: 4px 0 10px; }
+.ty-svg { width: 100%; height: auto; display: block; }
+.ty-card h3 { font-size: 52px; color: var(--accent); }
+.ty-desc { font-size: 31px; line-height: 1.4; min-height: 6.8em; }
+
+/* ---------- traiettorie ---------- */
+.gc-svg { width: 100%; height: auto; display: block; }
+.gc-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 8px; }
+.gc-read { display: grid; gap: 8px; margin: 18px 0; }
+.gc-read p, .pt-read p { margin: 0 !important; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 28px; }
+.gc-read b, .pt-read b { font: 600 30px var(--f-mono); color: var(--accent); white-space: nowrap; }
+
+/* ---------- riscaldamento cinetico ---------- */
+.kn-svg { width: 100%; height: auto; display: block; }
+.kn-out { font-size: 26px; line-height: 1.45; margin: 8px 0 0 !important; min-height: 4.4em; }
+
+/* ---------- portanza ---------- */
+.pt-svg { width: 100%; height: auto; display: block; }
+.pt-read { display: grid; gap: 6px; margin: 16px 0; }
+
+/* ---------- pro e contro ---------- */
+.vs-col.anti h3 { color: var(--hot); }
+.vs-col.de h3 { color: var(--accent); }
+.pm li.neu::before { content: '\2192'; color: var(--ink-2); }
+
+/* ---------- zone protette ---------- */
+.pl-prot path { fill: none; stroke: var(--accent); stroke-width: 9; stroke-linecap: round; }
+.chip.hot { color: var(--hot); }
+.chip.el { color: var(--el); }
+.chip.mech { color: var(--mech); }
+.chip.chem { color: var(--chem); }
+
+/* ---------- famiglie di sistemi ---------- */
+.fam-tbl td { font-size: 26px; }
+.fam-tbl tbody th { width: 13%; }
+.fam-tbl .chip { font-size: 23px; white-space: nowrap; }
+
+/* ---------- aria calda ---------- */
+.ac-svg { width: 100%; height: auto; display: block; }
+.ac-ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 10px; }
+.ac-ctl .rng > span { font-size: 21px; }
+.ac-flow { animation: flow .7s linear infinite; }
+.ac-jet { stroke-dasharray: 8 10; animation: flow .5s linear infinite; }
+.ac-back { stroke: var(--hl); stroke-dasharray: 8 8; animation: flow .9s linear infinite; }
+.ac-out { font-size: 26px; line-height: 1.45; margin-top: 6px !important; }
+
+/* ---------- elettrotermico ---------- */
+.et-svg { width: 100%; height: auto; display: block; }
+.et-z { fill: #1d2f3a; stroke: #3d5361; stroke-width: 2; transition: fill .15s; }
+.et-z.on { fill: #c4410f; stroke: #ff7a45; }
+.et-ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 6px; }
+.et-ctl .rng > span { font-size: 21px; }
+.et-bars { margin-top: 6px; }
+.et-bar { display: grid; grid-template-columns: 300px 1fr; align-items: center; gap: 14px; margin-bottom: 8px; position: relative; }
+.et-bar span { font-size: 22px; color: var(--d-soft); }
+.et-bar i { display: block; height: 30px; border-radius: 3px; transition: width .3s; }
+.et-bar b { position: absolute; right: 0; font: 600 26px var(--f-mono); }
+.et-f { margin: 4px 0 0 !important; font-size: 24px; }
+
+/* ---------- parabrezza ---------- */
+.ws-svg { width: 100%; height: auto; }
+.ws-h { font: 600 28px var(--f-head); fill: var(--ink); }
+.ws-glass { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); stroke: var(--ink-2); stroke-width: 2.5; }
+.ws-inter { fill: var(--surface-2); }
+.ws-film { fill: var(--hot); }
+.ws-lead { stroke: var(--ink-2); stroke-width: 2; }
+.ws-lead.hl { stroke: var(--hot); }
+.ws-out { stroke: var(--ink-2); stroke-width: 3; }
+.ws-l { font: 500 23px var(--f-body); fill: var(--ink-2); }
+.ws-l.hl { fill: var(--hot); font-weight: 600; }
+.ws-l.sm { font-size: 20px; }
+
+/* ---------- boots ---------- */
+.bo-svg { width: 100%; height: auto; display: block; }
+.bo-ctl { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+
+/* ---------- Roselawn ---------- */
+.rl-svg { width: 100%; height: auto; }
+.rl-wing { fill: var(--surface); stroke: var(--ink-2); stroke-width: 3; }
+.rl-boot { fill: none; stroke: #2b2f33; stroke-width: 12; }
+.rl-ail { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 3; }
+.rl-ridge { fill: var(--ice); stroke: var(--ice-edge); stroke-width: 3; }
+.rl-flow { fill: none; stroke: var(--hl); stroke-width: 4; stroke-dasharray: 10 8; }
+.rl-l { font: 500 24px var(--f-body); fill: var(--ink-2); }
+.rl-l.hl { fill: var(--hl); font-weight: 600; }
+.rl-lead { stroke: var(--ink-2); stroke-width: 2; }
+#s-roselawn .src-list li { font-size: 28px; }
+
+/* ---------- impulsi e fluidi ---------- */
+.alt-grid { gap: 72px; align-items: start; }
+.alt-svg { width: 100%; height: auto; margin-bottom: 10px; }
+.alt-col p { font-size: 29px; line-height: 1.38; }
+.al-skin { fill: var(--surface); stroke: var(--ink-2); stroke-width: 5; }
+.al-ice { fill: var(--ice); stroke: var(--ice-edge); stroke-width: 2; }
+.al-coil { fill: none; stroke: var(--hot); stroke-width: 5; stroke-dasharray: 6 4; }
+.al-pulse { fill: none; stroke: var(--hot); stroke-width: 3; }
+.al-panel { fill: none; stroke: var(--chem); stroke-width: 10; stroke-dasharray: 2 6; }
+.al-fluid circle { fill: var(--chem); opacity: .75; }
+.al-film { fill: none; stroke: var(--chem); stroke-width: 4; opacity: .55; }
+.al-l { font: 500 22px var(--f-body); fill: var(--ink-2); }
+
+/* ---------- rilevatore ---------- */
+.rv-svg { width: 100%; height: auto; display: block; }
+.rv-ctl { display: flex; gap: 22px; align-items: center; margin-top: 8px; }
+.rv-light {
+  margin-left: auto; font: 700 30px/1 var(--f-mono); letter-spacing: .12em; padding: 12px 22px; border-radius: 8px;
+  color: #3a1512; background: #24161a; border: 3px solid #3a2226; transition: all .15s;
+}
+.rv-light.on { color: #fff; background: #d62f22; border-color: #ff6a5e; box-shadow: 0 0 22px rgba(255,90,78,.6); }
+
+/* ---------- fluidi a terra ---------- */
+.fl-tbl { margin: 10px 0 22px; }
+.fl-tbl td { font-size: 27px; }
+.fl-tbl tbody th { width: 16%; white-space: nowrap; }
+.sw { display: inline-block; width: 26px; height: 26px; border-radius: 50%; margin-right: 14px; vertical-align: -4px; border: 2px solid var(--line); }
+.sw.t1 { background: #f08a24; }
+.sw.t2 { background: #f3e7b4; }
+.sw.t3 { background: #f2d21b; }
+.sw.t4 { background: #2f9e44; }

@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Stili specifici della presentazione sull'impianto combustibile
+   ========================================================================== */
+
+:root { --hp: #c4410f; --hp-soft: #f6d9cc; --lp: #1c55cf; --lp-soft: #d3e0fa; }
+[data-theme="cockpit"] { --hp: #ff7a45; --hp-soft: #4a2418; --lp: #5aa9ff; --lp-soft: #17304d; }
+
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes bus-in { to { transform: scaleX(1); } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.mk-ink { fill: var(--ink-2); }
+.mk-hp { fill: var(--hp); }
+.mk-lp { fill: var(--lp); }
+
+/* ---------- copertina ---------- */
+.cover { padding: 0; }
+.cover-grid { display: grid; grid-template-columns: 1fr 640px; gap: 40px; height: 100%; padding: 80px 120px 0 120px; align-items: center; }
+.cover-ata { font-size: 28px; color: var(--ink-2); margin: 0 0 18px; }
+.cover h1 { font: 700 128px/.98 var(--f-head); letter-spacing: -0.012em; margin: 0 0 30px; max-width: 980px; }
+.cover-sub { font-size: 38px; line-height: 1.3; color: var(--ink-2); margin: 0 0 64px; max-width: 900px; }
+.cover-author { border-left: 6px solid var(--accent); padding: 4px 0 4px 26px; }
+.cover-author p { margin: 0; }
+.cover-author .who { font: 600 44px/1.15 var(--f-head); }
+.cover-author .where { font-size: 30px; color: var(--ink-2); }
+.cover-hint { margin-top: 56px; font-size: 24px; color: var(--ink-2); }
+.cover-sch { width: 640px; height: 780px; overflow: hidden; }
+
+/* ---------- letture numeriche ---------- */
+.read { display: grid; gap: 6px; margin: 16px 0; }
+.read p { margin: 0 !important; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 27px; }
+.read b { font: 600 29px var(--f-mono); color: var(--accent); white-space: nowrap; }
+/* ---------- confronti ---------- */
+.vs-col.a h3 { color: var(--accent); }
+.vs-col.b h3 { color: var(--hp); }
+.pm li.neu::before { content: '\2192'; color: var(--ink-2); }
+.vs-col.plus h3 { color: var(--ok); }
+.vs-col.minus h3 { color: var(--bad); }
+
+:root { --fuel: #e0a020; --fuel-soft: #f7e3b5; }
+[data-theme="cockpit"] { --fuel: #ffb224; --fuel-soft: #4a3a14; }
+
+/* ---------- copertina ---------- */
+.cv-fus { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 3; }
+.cv-wing { fill: var(--surface); stroke: var(--ink); stroke-width: 5; }
+.cv-tank { fill: var(--fuel-soft); stroke: var(--fuel); stroke-width: 3; }
+.cover.active .cv-tank.c { animation: drain 5s 1s ease-in forwards; }
+@keyframes drain { to { fill-opacity: .08; } }
+.cv-eng { fill: var(--surface-2); stroke: var(--ink); stroke-width: 4; }
+.cv-line { fill: none; stroke: var(--fuel); stroke-width: 8; stroke-dasharray: 12 8; }
+.cover.active .cv-line { animation: flow .6s linear infinite; }
+.cv-pump { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+.cv-lab { font: 500 25px var(--f-body); fill: var(--ink-2); }
+.cv-lab.l1 { opacity: 0; }
+.cover.active .l1 { animation: fade-in .6s 3s forwards; }
+.cv-big { font: 700 96px var(--f-head); fill: var(--fuel); }
+.cv-small { font: 500 26px var(--f-body); fill: var(--ink-2); }
+
+/* ---------- tabelle e schede ---------- */
+.fu-tbl td { font-size: 27px; }
+.fu-tbl tbody th { width: 34%; }
+.ri p { display: flex; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); padding: 8px 0; margin: 0 !important; font-size: 26px; }
+.ri b { font: 600 28px var(--f-mono); color: var(--accent); }
+.cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 30px; }
+.card { background: var(--surface); border-top: 6px solid var(--fuel); padding: 22px 28px; border-radius: 4px; }
+.card h3 { font-size: 44px !important; }
+.card p { font-size: 27px; line-height: 1.36; }
+.pm-l { position: relative; padding-left: 36px; margin: 0 0 6px !important; }
+.pm-l::before { position: absolute; left: 0; font: 700 30px/1 var(--f-mono); }
+.pm-l.plus::before { content: '+'; color: var(--ok); }
+.pm-l.minus::before { content: '\2212'; color: var(--bad); }
+.src-list.mini li { font-size: 24px; margin-bottom: 12px; padding-left: 54px; }
+.src-list.mini li::before { width: 36px; height: 36px; font-size: 20px; line-height: 36px; }
+
+/* ---------- widget: contenitori ---------- */
+.de-svg, .al-svg, .sc-svg, .ms-svg, .cf-svg, .bd-svg { width: 100%; height: auto; display: block; }
+.de-ctl, .al-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+.sc-ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.sc-ctl .rng > span { font-size: 21px; }
+.cf-seg button { font-size: 21px; padding: 12px 16px; }
+.cf-msg { font-size: 27px; line-height: 1.36; min-height: 5em; padding: 14px 20px; background: var(--surface); border-left: 6px solid var(--accent); }
+
+/* ---------- rifornimento ---------- */
+.rf-svg, .in-svg { width: 100%; height: auto; }
+.rf-wing { fill: var(--surface); stroke: var(--ink); stroke-width: 4; }
+.rf-panel { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 3; }
+.rf-truck { fill: var(--fuel-soft); stroke: var(--fuel); stroke-width: 4; }
+.rf-wh { fill: var(--ink-2); }
+.rf-hose { fill: none; stroke: var(--fuel); stroke-width: 10; stroke-linecap: round; }
+.rf-gnd { fill: none; stroke: var(--ok); stroke-width: 4; stroke-dasharray: 8 6; }
+.rf-cap { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+.rf-l { font: 500 24px var(--f-body); fill: var(--ink-2); }
+.rf-l.g { fill: var(--ok); font-weight: 600; }
+
+/* ---------- dentro il serbatoio ---------- */
+.in-tank { fill: var(--surface); stroke: var(--ink); stroke-width: 5; }
+.in-fuel { fill: var(--fuel-soft); }
+.in-rib path { stroke: var(--ink-2); stroke-width: 6; }
+.in-flap { stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+.in-arr { stroke: var(--ink-2); stroke-width: 3; }
+.in-sump { fill: var(--fuel-soft); stroke: var(--ink); stroke-width: 3; }
+.in-pump { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+.in-vent { fill: none; stroke: var(--lp); stroke-width: 6; }
+.in-l { font: 500 22px var(--f-body); fill: var(--ink-2); }
+.in-s { font: 600 22px var(--f-body); fill: var(--ink-2); }
+.sc-ctl .rng output { font-size: 24px; }

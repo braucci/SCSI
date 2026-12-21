@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Stili specifici della presentazione sull'impianto ossigeno
+   ========================================================================== */
+
+:root { --hp: #c4410f; --hp-soft: #f6d9cc; --lp: #1c55cf; --lp-soft: #d3e0fa; }
+[data-theme="cockpit"] { --hp: #ff7a45; --hp-soft: #4a2418; --lp: #5aa9ff; --lp-soft: #17304d; }
+
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes bus-in { to { transform: scaleX(1); } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.mk-ink { fill: var(--ink-2); }
+.mk-hp { fill: var(--hp); }
+.mk-lp { fill: var(--lp); }
+
+/* ---------- copertina ---------- */
+.cover { padding: 0; }
+.cover-grid { display: grid; grid-template-columns: 1fr 640px; gap: 40px; height: 100%; padding: 80px 120px 0 120px; align-items: center; }
+.cover-ata { font-size: 28px; color: var(--ink-2); margin: 0 0 18px; }
+.cover h1 { font: 700 128px/.98 var(--f-head); letter-spacing: -0.012em; margin: 0 0 30px; max-width: 980px; }
+.cover-sub { font-size: 38px; line-height: 1.3; color: var(--ink-2); margin: 0 0 64px; max-width: 900px; }
+.cover-author { border-left: 6px solid var(--accent); padding: 4px 0 4px 26px; }
+.cover-author p { margin: 0; }
+.cover-author .who { font: 600 44px/1.15 var(--f-head); }
+.cover-author .where { font-size: 30px; color: var(--ink-2); }
+.cover-hint { margin-top: 56px; font-size: 24px; color: var(--ink-2); }
+.cover-sch { width: 640px; height: 780px; overflow: hidden; }
+
+/* ---------- letture numeriche ---------- */
+.read { display: grid; gap: 6px; margin: 16px 0; }
+.read p { margin: 0 !important; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 27px; }
+.read b { font: 600 29px var(--f-mono); color: var(--accent); white-space: nowrap; }
+/* ---------- confronti ---------- */
+.vs-col.a h3 { color: var(--accent); }
+.vs-col.b h3 { color: var(--hp); }
+.pm li.neu::before { content: '\2192'; color: var(--ink-2); }
+.vs-col.plus h3 { color: var(--ok); }
+.vs-col.minus h3 { color: var(--bad); }
+
+
+/* ---------- copertina ---------- */
+.cv-psu { fill: var(--surface); stroke: var(--ink-2); stroke-width: 4; }
+.cv-door { stroke: var(--ink-2); stroke-width: 8; stroke-linecap: round; }
+.cover.active .cv-door { animation: door .4s .1s ease-out forwards; }
+@keyframes door { to { opacity: 0; } }
+.cv-tube { fill: none; stroke: var(--ink-2); stroke-width: 3; }
+.cv-cup { fill: #ffd84a; stroke: #b8901a; stroke-width: 3; }
+.cv-strap { fill: none; stroke: var(--ink-2); stroke-width: 3; }
+.cv-mask { transform: translateY(-420px); }
+.cover.active .cv-mask { animation: mdrop .9s var(--d) cubic-bezier(.3,1.4,.5,1) forwards, swing 2.4s calc(var(--d) + .9s) ease-in-out infinite; transform-box: view-box; transform-origin: 320px 130px; }
+@keyframes mdrop { from { transform: translateY(-420px); } to { transform: translateY(0); } }
+@keyframes swing { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(1.5deg); } }
+.cv-bub circle { fill: var(--lp); opacity: 0; }
+.cover.active .cv-bub circle { animation: bub 1.6s calc(1.8s + var(--b, 0s)) ease-out infinite; }
+@keyframes bub { 0% { opacity: .9; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-60px); } }
+.cv-big { font: 700 96px var(--f-head); fill: var(--accent); }
+.cv-small { font: 500 28px var(--f-body); fill: var(--ink-2); }
+
+/* ---------- ostacoli ---------- */
+.ob-card { background: var(--surface); border-top: 6px solid var(--hp); padding: 24px 32px; border-radius: 4px; position: relative; }
+.ob-card + .ob-card { border-top-color: var(--accent); }
+.ob-n { position: absolute; right: 24px; top: 10px; font: 700 96px/1 var(--f-head); color: var(--line); margin: 0 !important; }
+.ob-card h3 { font-size: 50px !important; }
+
+/* ---------- widget: contenitori ---------- */
+.ar-svg, .al-svg, .rs-svg, .ch-svg { width: 100%; height: auto; display: block; }
+.rs-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+.ch-ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.ch-ctl .rng > span { font-size: 21px; }
+.tuc td, .tuc th { font-size: 26px; }
+.qd-tbl td { font-size: 28px; }
+.qd-tbl tbody th { width: 20%; }
+
+/* ---------- OBOGS ---------- */
+.og-svg { width: 100%; height: auto; }
+.og-air { fill: none; stroke: var(--ink-2); stroke-width: 8; stroke-linejoin: round; }
+.og-o2 { fill: none; stroke: var(--ok); stroke-width: 8; stroke-linejoin: round; }
+.og-bed { fill: var(--surface); stroke: var(--ink-2); stroke-width: 4; }
+.og-dots circle { fill: var(--accent); }
+.slide.active .og-dots.a circle { animation: bed-a 6s ease-in-out infinite; }
+.slide.active .og-dots.b circle { animation: bed-b 6s ease-in-out infinite; }
+.slide.active .og-o2 { animation: o2a 6s steps(1) infinite; }
+.slide.active .og-o2.b { animation: o2b 6s steps(1) infinite; }
+@keyframes bed-a { 0%, 45% { opacity: 1; } 50%, 95% { opacity: .15; } 100% { opacity: 1; } }
+@keyframes bed-b { 0%, 45% { opacity: .15; } 50%, 95% { opacity: 1; } 100% { opacity: .15; } }
+@keyframes o2a { 0% { opacity: 1; } 50% { opacity: .2; } }
+@keyframes o2b { 0% { opacity: .2; } 50% { opacity: 1; } }
+.og-l { font: 600 24px var(--f-body); fill: var(--ink-2); }
+.og-l.o { fill: var(--ok); }
+.og-s { font: 500 22px var(--f-body); fill: var(--ink-2); }
+.og-k { font: 600 24px var(--f-body); fill: var(--accent); }
+#s-ostacoli .s-body { align-items: center; }

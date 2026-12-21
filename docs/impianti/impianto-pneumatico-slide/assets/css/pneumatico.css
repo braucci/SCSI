@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Stili specifici della presentazione sull'impianto pneumatico
+   ========================================================================== */
+
+:root { --hp: #c4410f; --hp-soft: #f6d9cc; --lp: #1c55cf; --lp-soft: #d3e0fa; }
+[data-theme="cockpit"] { --hp: #ff7a45; --hp-soft: #4a2418; --lp: #5aa9ff; --lp-soft: #17304d; }
+
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes bus-in { to { transform: scaleX(1); } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.mk-ink { fill: var(--ink-2); }
+.mk-hp { fill: var(--hp); }
+.mk-lp { fill: var(--lp); }
+
+/* ---------- copertina ---------- */
+.cover { padding: 0; }
+.cover-grid { display: grid; grid-template-columns: 1fr 640px; gap: 40px; height: 100%; padding: 80px 120px 0 120px; align-items: center; }
+.cover-ata { font-size: 28px; color: var(--ink-2); margin: 0 0 18px; }
+.cover h1 { font: 700 128px/.98 var(--f-head); letter-spacing: -0.012em; margin: 0 0 30px; max-width: 980px; }
+.cover-sub { font-size: 38px; line-height: 1.3; color: var(--ink-2); margin: 0 0 64px; max-width: 900px; }
+.cover-author { border-left: 6px solid var(--accent); padding: 4px 0 4px 26px; }
+.cover-author p { margin: 0; }
+.cover-author .who { font: 600 44px/1.15 var(--f-head); }
+.cover-author .where { font-size: 30px; color: var(--ink-2); }
+.cover-hint { margin-top: 56px; font-size: 24px; color: var(--ink-2); }
+.cover-sch { width: 640px; height: 780px; overflow: hidden; }
+
+/* ---------- letture numeriche ---------- */
+.read { display: grid; gap: 6px; margin: 16px 0; }
+.read p { margin: 0 !important; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 27px; }
+.read b { font: 600 29px var(--f-mono); color: var(--accent); white-space: nowrap; }
+.cv-nac { fill: var(--surface); stroke: var(--ink-2); stroke-width: 4; }
+.cv-fan ellipse { fill: none; stroke: var(--ink-2); stroke-width: 4; transform-box: fill-box; transform-origin: center; }
+.cv-fan path { stroke: var(--ink-2); stroke-width: 3; }
+.cover.active .cv-fan ellipse { animation: fan .5s linear infinite; }
+@keyframes fan { 50% { transform: scaleX(.2); } }
+.cv-core { fill: none; stroke: var(--ink-2); stroke-width: 3; }
+.cv-blades path { stroke: var(--ink-2); stroke-width: 5; }
+.cv-blades.t path { stroke: var(--hp); }
+.cv-burn { fill: var(--hp-soft); stroke: var(--hp); stroke-width: 3; }
+.cv-bleed { fill: none; stroke-width: 12; stroke-linejoin: round; }
+.cv-bleed.lp { stroke: #e09a2c; }
+.cv-bleed.hp { stroke: var(--hp); }
+.cv-bleed.ok { stroke: var(--ok); }
+.cv-fanair { stroke: var(--lp); stroke-width: 8; }
+.cover.active .cv-bleed, .cover.active .cv-fanair { stroke-dasharray: 14 10; animation: flow .6s linear infinite; }
+.cv-pcc { fill: var(--surface); stroke: var(--ink); stroke-width: 4; }
+.cv-lab { font: 500 25px var(--f-body); fill: var(--ink-2); }
+.cv-lead { stroke: var(--ink-2); stroke-width: 2.5; opacity: 0; }
+.cv-lab.sm { font-size: 22px; }
+.cv-lab.c { text-anchor: middle; font-weight: 600; fill: var(--ink); }
+.cv-lab.l1, .cv-lab.l2, .cv-lab.l3, .cv-lead.l2 { opacity: 0; }
+.cover.active .l1 { animation: fade-in .5s .4s forwards; }
+.cover.active .l2 { animation: fade-in .5s 1s forwards; }
+.cover.active .l3 { animation: fade-in .5s 1.6s forwards; }
+.cv-big { font: 700 64px var(--f-head); fill: var(--ok); }
+.cv-small { font: 500 21px var(--f-body); fill: var(--ink-2); }
+
+/* ---------- mappa a sei voci ---------- */
+
+/* ---------- utenze ---------- */
+.use { display: grid; grid-template-columns: 470px 1fr; column-gap: 24px; align-items: center; margin-bottom: 14px; }
+.use-n { font: 600 29px/1.2 var(--f-body); }
+.use-bar { display: block; height: 26px; width: var(--w); background: var(--accent); border-radius: 3px; }
+.use-bar.hot { background: var(--hp); }
+.use-d { grid-column: 2; font-size: 22px; color: var(--ink-2); }
+.use.step .use-bar { transform-origin: left center; }
+
+/* ---------- confronti ---------- */
+.vs-col.a h3 { color: var(--accent); }
+.vs-col.b h3 { color: var(--hp); }
+.pm li.neu::before { content: '\2192'; color: var(--ink-2); }
+.cf-tbl td { font-size: 29px; }
+.cf-tbl tbody th { width: 22%; }
+
+/* ---------- widget: contenitori ---------- */
+.sp-svg, .rg-svg, .xb-svg, .ml-svg, .tb-svg { width: 100%; height: auto; display: block; }
+.sp-ctl, .rg-btns { display: flex; gap: 14px; flex-wrap: wrap; }
+.sp-msg, .xb-msg { font-size: 27px; line-height: 1.36; min-height: 4.2em; padding: 14px 20px; background: var(--surface); border-left: 6px solid var(--accent); }
+.po-ctl, .tb-ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+.po-ctl .rng > span, .tb-ctl .rng > span { font-size: 21px; }
+.po-bars { margin: 10px 0; }
+.po-bar { display: grid; grid-template-columns: 250px 1fr 170px; align-items: center; gap: 14px; margin-bottom: 12px; }
+.po-bar span { font-size: 22px; color: var(--d-soft); }
+.po-bar i { display: block; height: 34px; border-radius: 3px; transition: width .3s; }
+.po-bar b { font: 600 25px var(--f-mono); text-align: right; }
+.rg-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+.xb-seg button { font-size: 20px; padding: 12px 14px; }
+
+/* ---------- APU ---------- */
+.apu-svg, .pt-svg, .lk-svg, .st-svg { width: 100%; height: auto; }
+.pl { fill: var(--surface); stroke: var(--ink-2); stroke-width: 3; }
+.eng { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 3; }
+.apu-box { fill: var(--hp-soft); stroke: var(--hp); stroke-width: 3; }
+.apu-l { font: 600 25px var(--f-body); fill: var(--ink); }
+.apu-s { font: 500 22px var(--f-body); fill: var(--ink-2); }
+.duct { fill: none; stroke: var(--hp); stroke-width: 8; stroke-linejoin: round; }
+.cart { fill: var(--surface-2); stroke: var(--ink-2); stroke-width: 3; }
+.wh { fill: var(--ink-2); }
+
+/* ---------- protezioni ---------- */
+.pt-core { stroke: var(--ink-2); stroke-width: 3; }
+.pt-bl path { stroke: var(--ink-2); stroke-width: 5; }
+.pt-ip { fill: none; stroke: #e09a2c; stroke-width: 10; }
+.pt-hp { fill: none; stroke: var(--hp); stroke-width: 10; }
+.pt-l { font: 600 24px var(--f-body); fill: var(--ink-2); }
+.pt-back { fill: none; stroke: var(--hp); stroke-width: 5; stroke-dasharray: 10 8; }
+.pt-w { font: 600 26px var(--f-body); fill: var(--hp); }
+.pt-cv { fill: var(--surface); stroke: var(--ok); stroke-width: 4; }
+.pt-cvx { stroke: var(--ok); stroke-width: 4; }
+.pt-ok { font: 600 22px var(--f-body); fill: var(--ok); }
+
+/* ---------- perdite ---------- */
+.lk-duct { fill: none; stroke: var(--hp); stroke-width: 7; stroke-linejoin: round; }
+.lk-loop { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 6 5; }
+.lk-hot { fill: var(--bad); opacity: .35; stroke: var(--bad); stroke-width: 3; }
+.lk-l { font: 600 24px var(--f-body); fill: var(--bad); }
+
+/* ---------- avviamento ---------- */
+.st-b { fill: var(--surface); stroke: var(--ink-2); stroke-width: 3; }
+.st-b.hl { stroke: var(--accent); stroke-width: 5; }
+.st-t { font: 600 30px var(--f-head); fill: var(--ink); text-anchor: middle; }
+.st-a { stroke: var(--ink-2); stroke-width: 4; }
+.st-s { font: 500 24px var(--f-body); fill: var(--ink-2); text-anchor: middle; }
+#s-avviamento .src-list li { font-size: 27px; }

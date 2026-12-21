@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'impianto combustibile — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM sull'impianto combustibile: benzina e cherosene, densità e massa, serbatoi alari e bending relief, tipi di serbatoio, rifornimento e scarico rapido, architettura interna, sonde capacitive, alimentazione incrociata, pompe booster e banda di funzionamento.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/combustibile.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-lp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-lp" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 28</p>
+      <h1>L'impianto combustibile</h1>
+      <p class="cover-sub">Dove si stiva il carburante, come si misura e come arriva ai motori in ogni condizione</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Semiala in pianta con serbatoio centrale, interno ed esterno; il combustibile va al motore">
+      <rect class="cv-fus" x="560" y="90" width="80" height="520" rx="30"/>
+      <path class="cv-wing" d="M560,200 L70,330 L70,400 L560,450 Z"/>
+      <path class="cv-tank c" d="M500,214 L560,200 L560,450 L500,444 Z"/>
+      <path class="cv-tank i" d="M300,267 L496,215 L496,444 L300,424 Z"/>
+      <path class="cv-tank o" d="M130,314 L296,268 L296,423 L130,406 Z"/>
+      <rect class="cv-eng" x="350" y="460" width="60" height="120" rx="26"/>
+      <path class="cv-line" d="M420,400 V520 H410"/>
+      <circle class="cv-pump" cx="420" cy="400" r="12"/>
+      <text class="cv-lab" x="552" y="178" text-anchor="end">centrale</text>
+      <text class="cv-lab" x="400" y="250" text-anchor="middle">interno</text>
+      <text class="cv-lab" x="210" y="296" text-anchor="middle">esterno</text>
+      <text class="cv-lab l1" x="40" y="520">prima si consuma</text>
+      <text class="cv-lab l1" x="40" y="552">il serbatoio centrale</text>
+      <text class="cv-big" x="40" y="680">0,80 kg/L</text>
+      <text class="cv-small" x="40" y="722">cherosene Jet A-1 a 15&nbsp;°C</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-scopo"><span class="mg-n">1</span><span class="mg-t">Il combustibile</span><span class="mg-d">Scopo dell'impianto, benzina e cherosene, densità</span></button></li>
+      <li><button type="button" data-goto="s-ala"><span class="mg-n">2</span><span class="mg-t">I serbatoi</span><span class="mg-d">Ala o fusoliera, centraggio, tipi di serbatoio</span></button></li>
+      <li><button type="button" data-goto="s-rifornimento"><span class="mg-n">3</span><span class="mg-t">Rifornimento e scarico</span><span class="mg-d">Per gravità o in pressione, scarico rapido</span></button></li>
+      <li><button type="button" data-goto="s-interno"><span class="mg-n">4</span><span class="mg-t">Dentro il serbatoio</span><span class="mg-d">Paratie, valvole a flabello, pozzetto, misura della quantità</span></button></li>
+      <li><button type="button" data-goto="s-distribuzione"><span class="mg-n">5</span><span class="mg-t">Distribuzione e pompe</span><span class="mg-d">Alimentazione incrociata, booster, banda di funzionamento</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">6</span><span class="mg-t">Sintesi</span><span class="mg-d">Cinque idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. SCOPO -->
+<section class="slide" id="s-scopo" data-title="Che cosa deve fare l'impianto" data-section="Il combustibile">
+  <h2 class="s-title">Che cosa deve fare l'impianto</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <ul class="points">
+        <li class="step" data-step="1">Contenere il combustibile: i <b>serbatoi</b>.</li>
+        <li class="step" data-step="1">Spostarlo e portarlo ai motori: le <b>pompe di trasferimento</b> e di <b>alimentazione</b>.</li>
+        <li class="step" data-step="2">Dare ai motori la <b>portata</b> e la <b>pressione</b> richieste in ogni condizione di volo, di quota e di temperatura.</li>
+      </ul>
+    </div>
+    <p class="plate warn step" data-step="3">Il requisito che detta l'architettura: l'impianto deve poter alimentare <b>tutti i motori</b> anche in avaria di una parte del sistema di alimentazione.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 4. COMBUSTIBILI -->
+<section class="slide" id="s-combustibili" data-title="Benzina avio e cherosene" data-section="Il combustibile">
+  <h2 class="s-title">Benzina avio e cherosene</h2>
+  <div class="s-body grid-7-5">
+    <div>
+      <table class="tbl fu-tbl">
+        <thead><tr><th scope="col"></th><th scope="col">Benzina avio</th><th scope="col">Cherosene</th></tr></thead>
+        <tbody>
+          <tr class="step" data-step="1"><th scope="row">Infiammabilità (flash point)</th><td>sotto 0&nbsp;°C</td><td>circa 38&nbsp;°C</td></tr>
+          <tr class="step" data-step="2"><th scope="row">Accensione</th><td>circa 400&nbsp;°C</td><td>circa 230&nbsp;°C</td></tr>
+          <tr class="step" data-step="3"><th scope="row">Congelamento</th><td>circa −60&nbsp;°C</td><td>da −60 a −50&nbsp;°C</td></tr>
+          <tr class="step" data-step="3"><th scope="row">Densità a 15&nbsp;°C</th><td>circa 0,74 kg/L</td><td>0,75–0,85 kg/L</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Flash point: i vapori si accendono con una scintilla, ma la fiamma non si sostiene. Il punto di accensione viene dopo.</p>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1"><b>Benzina</b>: i vapori si accendono anche sotto zero, ma per autoaccendersi serve molto caldo. Perfetta per il motore a pistoni: l'accensione la comanda la candela.</li>
+        <li class="step" data-step="2"><b>Cherosene</b>: poco infiammabile a temperatura ambiente, più sicuro da stivare; brucia stabilmente a temperatura più bassa. Ideale per il getto, dove la combustione è continua.</li>
+      </ul>
+      <p class="plate warn step" data-step="4">Più sicuro a temperatura ambiente, ma su una superficie calda, uno scarico o un freno, il cherosene si accende <b>più facilmente</b>.</p>
+      <p class="note step" data-step="4">Sigle: 100LL, la benzina azzurra; Jet A, Jet A-1; per i militari JP-4, JP-5…</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. DENSITÀ -->
+<section class="slide" id="s-densita" data-title="Litri o chilogrammi" data-section="Il combustibile">
+  <h2 class="s-title">Litri o chilogrammi</h2>
+  <div class="s-body grid-7-5 widget" data-widget="densita">
+    <div class="display de-display">
+      <svg class="de-svg" viewBox="0 0 1000 320" aria-label="Massa di combustibile al variare della temperatura"></svg>
+      <div class="de-ctl">
+        <label class="rng"><span>Volume imbarcato</span><output data-o="V">26&nbsp;000&nbsp;L</output><input type="range" data-i="V" min="5000" max="60000" step="1000" value="26000" aria-label="Volume in litri"></label>
+        <label class="rng"><span>Temperatura del combustibile</span><output data-o="T">35&nbsp;°C</output><input type="range" data-i="T" min="-40" max="45" step="1" value="35" aria-label="Temperatura in gradi"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ \rho(T) = \rho_{15}\,\bigl[1 - 0{,}0009\,(T - 15)\bigr] \]<p class="note">\(\rho_{15} = 0{,}800\ \mathrm{kg/L}\): la densità cala di circa lo 0,09&nbsp;% per grado.</p></div>
+      <div class="read">
+        <p><span>Densità</span><b data-o="r"></b></p>
+        <p><span>Massa a bordo</span><b data-o="m"></b></p>
+        <p><span>Differenza rispetto a 15&nbsp;°C</span><b data-o="d"></b></p>
+      </div>
+      <p class="note">I motori bruciano chilogrammi, non litri. E fra −20 e +35&nbsp;°C il volume varia di circa il 5&nbsp;%: per questo i serbatoi non si riempiono mai fino all'orlo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. ALA -->
+<section class="slide" id="s-ala" data-title="Perché il combustibile sta nelle ali" data-section="I serbatoi">
+  <h2 class="s-title sm">Perché il combustibile sta nelle ali</h2>
+  <div class="s-body grid-7-5 widget" data-widget="ala">
+    <div class="display al-display">
+      <svg class="al-svg" viewBox="0 0 1000 380" aria-label="Semiala con portanza e peso del combustibile"></svg>
+      <div class="al-ctl">
+        <label class="rng"><span>Combustibile alare</span><output data-o="m">8000&nbsp;kg</output><input type="range" data-i="m" min="0" max="16000" step="500" value="8000" aria-label="Massa di combustibile alare"></label>
+        <label class="rng"><span>Fattore di carico \(n\)</span><output data-o="n">2,5</output><input type="range" data-i="n" min="1" max="3.8" step="0.1" value="2.5" aria-label="Fattore di carico"></label>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Il cassone alare è un volume poco utile ad altro.</li>
+        <li>Il combustibile sta vicino al <b>baricentro</b>: consumandolo, il centraggio cambia poco.</li>
+        <li>Il suo peso si oppone alla portanza e <b>scarica la flessione</b>: è il bending relief.</li>
+      </ul>
+      <div class="read">
+        <p><span>Momento della portanza alla radice</span><b data-o="ML"></b></p>
+        <p><span>Sgravio del combustibile</span><b data-o="Mc"></b></p>
+      </div>
+      <p class="note">78 t, semiapertura 14&nbsp;m, portanza ellittica con centro a 5,94&nbsp;m; combustibile a 6,3&nbsp;m dalla radice. Per questo si consuma per primo il serbatoio <b>centrale</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. FUSOLIERA E TRASFERIMENTI -->
+<section class="slide" id="s-fusoliera" data-title="Fusoliera, coda e trasferimenti" data-section="I serbatoi">
+  <h2 class="s-title">Fusoliera, coda e trasferimenti</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">Solo in <b>fusoliera</b> quando l'ala è troppo sottile, come in molti supersonici, o quando serve <b>agilità in rollio</b>.</li>
+        <li class="step" data-step="3">Un serbatoio di <b>coda</b> (trim tank) usato in crociera porta indietro il baricentro: meno deportanza dell'equilibratore, meno resistenza indotta. Ma è delicato per il centraggio.</li>
+        <li class="step" data-step="4">Le <b>pompe di trasferimento</b> spostano il combustibile fra i serbatoi per il centraggio e lo portano dai serbatoi secondari a quelli principali, che alimentano i motori.</li>
+      </ul>
+    </div>
+    <div class="plate step" data-step="2">
+      <p class="d-title">8000&nbsp;kg, momento d'inerzia di rollio</p>
+      <div class="ri">
+        <p><span>in ala, fra 2,8 e 12,6&nbsp;m</span><b>538&nbsp;000&nbsp;kg m²</b></p>
+        <p><span>in fusoliera, raggio 0,9&nbsp;m</span><b>3240&nbsp;kg m²</b></p>
+      </div>
+      <p class="note">\(I_{ala} = m\,(y_1^2 + y_1 y_2 + y_2^2)/3\), \(I_{fus} = m\,r^2/2\): circa <b>166 volte</b> di meno.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. TIPI -->
+<section class="slide" id="s-tipi" data-title="Integrali, flessibili, rigidi" data-section="I serbatoi">
+  <h2 class="s-title">Integrali, flessibili, rigidi</h2>
+  <div class="s-body">
+    <div class="cards3">
+      <div class="card step"><h3>Integrali</h3><p>Ricavati dalla struttura dell'ala, sigillando il vano: la struttura fa da parete.</p><p class="pm-l plus">il più leggero</p><p class="pm-l minus">montaggio e manutenzione difficili</p></div>
+      <div class="card step"><h3>Flessibili</h3><p>Sacche di materiale sintetico fissate in pochi punti, come nell'elicottero Agusta A109.</p><p class="pm-l plus">non irrigidiscono la struttura</p><p class="pm-l minus">possono usurarsi muovendosi</p></div>
+      <div class="card step"><h3>Rigidi</h3><p>Componenti a sé, in fusoliera, legati alla struttura solo dagli attacchi.</p><p class="pm-l plus">indipendenti</p><p class="pm-l minus">più pesanti</p></div>
+    </div>
+    <p class="plate step">I <b>serbatoi esterni</b> dei caccia allungano l'autonomia, ma aggiungono resistenza; si sganciano in combattimento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 9. RIFORNIMENTO -->
+<section class="slide" id="s-rifornimento" data-title="Il rifornimento" data-section="Rifornimento e scarico">
+  <h2 class="s-title">Il rifornimento</h2>
+  <div class="s-body grid-6-6">
+    <svg class="rf-svg" viewBox="0 0 760 460" role="img" aria-label="Autobotte collegata al pannello di rifornimento con il cavo di messa a terra">
+      <path class="rf-wing" d="M40,120 H720 L700,190 H60 Z"/>
+      <rect class="rf-panel step" data-step="2" x="420" y="196" width="80" height="44" rx="4"/>
+      <text class="rf-l step" data-step="2" x="510" y="226">pannello</text>
+      <rect class="rf-truck" x="60" y="330" width="260" height="90" rx="10"/>
+      <circle class="rf-wh" cx="110" cy="430" r="18"/><circle class="rf-wh" cx="270" cy="430" r="18"/>
+      <path class="rf-hose step" data-step="2" d="M320,360 C400,360 430,300 460,240"/>
+      <path class="rf-gnd step" data-step="3" d="M120,330 C140,260 200,220 240,190"/>
+      <text class="rf-l g step" data-step="3" x="262" y="300">messa a terra</text>
+      <g class="step" data-step="1"><circle class="rf-cap" cx="200" cy="120" r="12"/><text class="rf-l" x="200" y="96" text-anchor="middle">bocchettone</text></g>
+    </svg>
+    <ul class="points tight">
+      <li class="step" data-step="1"><b>Per gravità</b>, dai bocchettoni sul dorso, negli impianti semplici; i bocchettoni restano anche sui grandi, per quando mancano i servizi a terra.</li>
+      <li class="step" data-step="2"><b>In pressione</b>, da un pannello accessibile da terra che comanda il riempimento di tutti o parte dei serbatoi.</li>
+      <li class="step" data-step="3">Prima si collegano elettricamente velivolo e autobotte: con i vapori presenti basta <b>una scintilla</b> elettrostatica.</li>
+      <li class="step" data-step="4">Resta sempre un <b>volume di espansione</b>. Molti militari si riforniscono anche in volo, con una sonda.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 10. SCARICO RAPIDO -->
+<section class="slide" id="s-scarico" data-title="Lo scarico rapido" data-section="Rifornimento e scarico">
+  <h2 class="s-title">Lo scarico rapido</h2>
+  <div class="s-body grid-7-5 widget" data-widget="scarico">
+    <div class="display sc-display">
+      <svg class="sc-svg" viewBox="0 0 1000 300" aria-label="Peso del velivolo durante lo scarico del combustibile"></svg>
+      <div class="sc-ctl">
+        <label class="rng"><span>Decollo</span><output data-o="W">78&nbsp;000&nbsp;kg</output><input type="range" data-i="W" min="60000" max="90000" step="500" value="78000" aria-label="Peso al decollo"></label>
+        <label class="rng"><span>Atterraggio</span><output data-o="L">65&nbsp;000&nbsp;kg</output><input type="range" data-i="L" min="50000" max="80000" step="500" value="65000" aria-label="Peso massimo all'atterraggio"></label>
+        <label class="rng"><span>Scarico</span><output data-o="r">900 kg/min</output><input type="range" data-i="r" min="300" max="2500" step="50" value="900" aria-label="Portata di scarico"></label>
+      </div>
+      <button type="button" class="dbtn" data-act="go">Avvia lo scarico</button>
+    </div>
+    <div>
+      <p>Molti velivoli non possono atterrare al peso massimo al decollo. Se devono rientrare subito, <b>scaricano</b> combustibile in volo (fuel jettison).</p>
+      <div class="read">
+        <p><span>Da scaricare</span><b data-o="dm"></b></p>
+        <p><span>Tempo necessario</span><b data-o="t"></b></p>
+      </div>
+      <p class="note">Si atterra più leggeri e con meno combustibile a bordo: meno rischio d'incendio dopo l'atterraggio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. DENTRO IL SERBATOIO -->
+<section class="slide" id="s-interno" data-title="Dentro il serbatoio alare" data-section="Dentro il serbatoio">
+  <h2 class="s-title">Dentro il serbatoio alare</h2>
+  <div class="s-body grid-6-6">
+    <svg class="in-svg" viewBox="0 0 760 460" role="img" aria-label="Sezione del serbatoio alare con centine, valvole a flabello, sfiato, pozzetto e pompa">
+      <path class="in-tank" d="M40,120 L720,170 L720,350 L40,360 Z"/>
+      <path class="in-fuel" d="M44,260 L716,260 L716,346 L44,356 Z"/>
+      <g class="in-rib"><path d="M200,131 V357"/><path d="M360,143 V354"/><path d="M520,155 V352"/></g>
+      <g class="step" data-step="1"><path class="in-flap" d="M200,320 L222,336"/><path class="in-flap" d="M360,318 L382,334"/><path class="in-flap" d="M520,316 L542,332"/><text class="in-l" x="420" y="396">flabelli: il combustibile</text><text class="in-l" x="420" y="422">scende solo verso la radice</text><path class="in-arr" d="M640,300 H570" marker-end="url(#arr-ink)"/></g>
+      <g class="step" data-step="2"><rect class="in-sump" x="60" y="356" width="90" height="40" rx="6"/><circle class="in-pump" cx="105" cy="376" r="14"/><text class="in-l" x="105" y="440" text-anchor="middle">pozzetto e pompa</text></g>
+      <g class="step" data-step="3"><path class="in-vent" d="M620,165 V80 H700"/><text class="in-l" x="740" y="56" text-anchor="end">sfiato e pressurizzazione</text></g>
+      <text class="in-s" x="60" y="110">radice</text><text class="in-s" x="708" y="206" text-anchor="end">estremità</text>
+    </svg>
+    <ul class="points tight">
+      <li class="step" data-step="1"><b>Paratie e centine</b> smorzano lo sbattimento; i fori di alleggerimento hanno <b>valvole a flabello</b>, valvole di non ritorno che lasciano scendere il combustibile verso la radice, dove pescano le pompe.</li>
+      <li class="step" data-step="2">Nel <b>pozzetto</b> la presa non pesca dal fondo: acqua e impurità si raccolgono sotto e si spurgano nel controllo prevolo. La pompa del pozzetto tiene in pressione l'aspirazione delle pompe principali.</li>
+      <li class="step" data-step="3"><b>Sfiati</b> per la ventilazione e il rifornimento; spesso i serbatoi si pressurizzano con aria dell'impianto pneumatico, per vaporizzare meno.</li>
+      <li class="step" data-step="4">Nel volo rovescio dei getti acrobatici il pozzetto si chiude e tiene una piccola riserva: con fattore di carico negativo il combustibile sale.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 12. MISURA -->
+<section class="slide" id="s-misura" data-title="La sonda capacitiva" data-section="Dentro il serbatoio">
+  <h2 class="s-title sm">La sonda capacitiva</h2>
+  <div class="s-body grid-7-5 widget" data-widget="misura">
+    <div class="display ms-display">
+      <svg class="ms-svg" viewBox="0 0 1000 400" aria-label="Sezione del serbatoio con la sonda capacitiva e la curva livello-volume"></svg>
+      <label class="rng"><span>Combustibile nel serbatoio</span><output data-o="v">60&nbsp;%</output><input type="range" data-i="v" min="0" max="100" step="1" value="60" aria-label="Volume in percentuale"></label>
+    </div>
+    <div>
+      <p>Due cilindri coassiali formano un <b>condensatore</b>: il combustibile, con costante dielettrica circa 2,1 contro 1 dell'aria, ne cambia la capacità.</p>
+      <div class="read">
+        <p><span>Livello nella sonda</span><b data-o="h"></b></p>
+        <p><span>Capacità</span><b data-o="C"></b></p>
+      </div>
+      <ol class="src-list mini">
+        <li><b>Il segnale oscilla</b>: armature forate, il combustibile entra ed esce piano e la sonda fa la media da sola.</li>
+        <li><b>Il livello non è il volume</b>: il serbatoio non è un prisma; servono più sonde e una curva di taratura nel calcolatore.</li>
+        <li><b>Il volume non è la massa</b>: serve anche la temperatura.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. DISTRIBUZIONE -->
+<section class="slide" id="s-distribuzione" data-title="L'alimentazione incrociata" data-section="Distribuzione e pompe">
+  <h2 class="s-title sm">L'alimentazione incrociata</h2>
+  <div class="s-body grid-8-4 widget" data-widget="crossfeed">
+    <div class="display cf-display">
+      <svg class="cf-svg" viewBox="0 0 1100 540" aria-label="Serbatoi, pompe, crossfeed e motori di un bimotore"></svg>
+      <div class="dseg cf-seg" role="group" aria-label="Situazione">
+        <button type="button" data-sc="ok" aria-pressed="true">Normale</button>
+        <button type="button" data-sc="pump" aria-pressed="false">Pompe sinistre in avaria</button>
+        <button type="button" data-sc="eng" aria-pressed="false">Motore 1 spento</button>
+        <button type="button" data-sc="imb" aria-pressed="false">Squilibrio</button>
+      </div>
+    </div>
+    <div>
+      <p class="cf-msg" aria-live="polite"></p>
+      <p class="note">Schema semplificato di un bimotore con serbatoi alari e centrale. Le pompe di ogni serbatoio sono dimensionate per fare da sole il lavoro di tutte.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. POMPE -->
+<section class="slide" id="s-pompe" data-title="Perché servono le pompe booster" data-section="Distribuzione e pompe">
+  <h2 class="s-title">Perché servono le pompe booster</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">Nei monomotori a carburatore basta la <b>gravità</b>: serbatoio, valvola d'esclusione, filtro, spurgo.</li>
+        <li class="step" data-step="2">Nei getti le portate sono grandi e le <b>perdite di carico</b> pure: servono pompe che tengano la pressione sopra la tensione di vapore, pena la cavitazione.</li>
+        <li class="step" data-step="3">Si mettono il più a monte possibile: <b>elettropompe centrifughe immerse</b> nei serbatoi. Non spingono il combustibile: creano le condizioni perché il motore lo prenda.</li>
+        <li class="step" data-step="4">Fuori dalla zona del fuoco, le <b>valvole tagliafuoco</b> chiudono l'alimentazione di un motore in fiamme.</li>
+      </ul>
+    </div>
+    <div>
+      <table class="tbl mini step" data-step="2">
+        <caption>Linea da 40&nbsp;mm, 1,5&nbsp;kg/s di cherosene, tubo liscio</caption>
+        <thead><tr><th scope="col">Motore</th><th scope="col">Lunghezza</th><th scope="col">Perdita</th></tr></thead>
+        <tbody><tr><th scope="row">in ala</th><td>8&nbsp;m</td><td>4,0&nbsp;kPa</td></tr><tr><th scope="row">in coda</th><td>25&nbsp;m</td><td>12,5&nbsp;kPa</td></tr></tbody>
+      </table>
+      <p class="plate step" data-step="3">Olio a 21&nbsp;MPa con portate minime: pompe volumetriche. Combustibile a pressione modesta con portate grandi: pompe <b>centrifughe</b>, che tollerano anche di girare a secco per poco. Stessa parola, due macchine opposte.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. BANDA -->
+<section class="slide" id="s-banda" data-title="Il diagramma di funzionamento della pompa" data-section="Distribuzione e pompe">
+  <h2 class="s-title sm">Il diagramma di funzionamento della pompa</h2>
+  <div class="s-body grid-7-5 widget" data-widget="banda">
+    <div class="display bd-display">
+      <svg class="bd-svg" viewBox="0 0 1000 420" aria-label="Banda ammessa per la pressione della pompa in funzione della portata"></svg>
+      <label class="rng"><span>Coefficiente di perdita \(K\)</span><output data-o="K">150</output><input type="range" data-i="K" min="0" max="400" step="5" value="150" aria-label="Coefficiente delle perdite"></label>
+    </div>
+    <div>
+      <p>Il motore vuole all'ingresso una pressione fra \(p_{MIN}\) e \(p_{MAX}\); fra pompa e motore si perde \(\Delta p = K Q^2\).</p>
+      <div class="plate">\[ p_{MIN} + K Q^2 \;\le\; p_P \;\le\; p_{MAX} + K Q^2 \]<p class="note">\(p_{MIN} = 50\ \mathrm{kPa}\), \(p_{MAX} = 350\ \mathrm{kPa}\), \(Q\) fra 0,30 e 1,20&nbsp;kg/s; \(K\) in kPa/(kg/s)².</p></div>
+      <div class="read">
+        <p><span>\(K\) massimo per una pompa a pressione costante</span><b data-o="Km"></b></p>
+      </div>
+      <p class="note">La curva della pompa deve restare tutta dentro la banda fra le due parabole.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Cinque idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Cinque idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big">
+      <li class="step">Il cherosene è meno infiammabile della benzina a temperatura ambiente, ma si accende prima sulle superfici <b>calde</b>.</li>
+      <li class="step">Si misura in <b>chilogrammi</b>: la densità cambia con la temperatura, e il livello non è il volume.</li>
+      <li class="step">Nelle ali il combustibile sta vicino al baricentro e <b>scarica la flessione</b>: si consuma prima il serbatoio centrale.</li>
+      <li class="step">Ogni motore deve poter bere da <b>ogni serbatoio</b>: crossfeed e pompe dimensionate per l'avaria delle altre.</li>
+      <li class="step">Le pompe booster immerse evitano la <b>cavitazione</b>; la pressione all'ingresso motore deve stare in una banda.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 17. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>

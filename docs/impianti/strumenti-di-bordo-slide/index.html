@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gli strumenti di bordo — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM sugli strumenti di bordo: T di base, bussola, prese di pressione, altimetro, variometro, anemometro, velocità, giroscopi, orizzonte artificiale, virosbandometro, girobussola.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/strumenti.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-lp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-lp" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 34</p>
+      <h1>Gli strumenti di bordo</h1>
+      <p class="cover-sub">Capsule, prese di pressione e giroscopi: come il velivolo misura quota, velocità, assetto e rotta</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Orizzonte artificiale: il cielo e il suolo si inclinano dietro la sagoma fissa del velivolo">
+      <defs><clipPath id="cv-clip"><circle cx="320" cy="340" r="250"/></clipPath></defs>
+      <circle class="cv-case" cx="320" cy="340" r="290"/>
+      <g clip-path="url(#cv-clip)">
+        <g class="cv-hor">
+          <rect class="cv-sky" x="-200" y="-300" width="1040" height="640"/>
+          <rect class="cv-gnd" x="-200" y="340" width="1040" height="640"/>
+          <path class="cv-line" d="M-200,340 H840"/>
+          <path class="cv-lad" d="M280,290 H360 M290,240 H350 M280,390 H360 M290,440 H350"/>
+        </g>
+      </g>
+      <circle class="cv-ring" cx="320" cy="340" r="250"/>
+      <path class="cv-tick" d="M320,90 V60 M445,123.5 L460,97.5 M536.5,215 L562.5,200 M195,123.5 L180,97.5 M103.5,215 L77.5,200"/>
+      <path class="cv-plane" d="M190,340 H275 L300,365 L320,345 L340,365 L365,340 H450"/>
+      <circle class="cv-dot" cx="320" cy="345" r="8"/>
+      <text class="cv-msg" x="320" y="712" text-anchor="middle">L'orizzonte resta fermo nello spazio</text>
+      <text class="cv-msg s" x="320" y="752" text-anchor="middle">è il velivolo a inclinarsi</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-cabina"><span class="mg-n">1</span><span class="mg-t">La cabina e la bussola</span><span class="mg-d">La T di base, la bussola magnetica</span></button></li>
+      <li><button type="button" data-goto="s-prese"><span class="mg-n">2</span><span class="mg-t">Le prese di pressione</span><span class="mg-d">Presa statica fragile, Pitot robusto</span></button></li>
+      <li><button type="button" data-goto="s-capsula"><span class="mg-n">3</span><span class="mg-t">Gli strumenti a capsula</span><span class="mg-d">Altimetro, variometro, anemometro, machmetro</span></button></li>
+      <li><button type="button" data-goto="s-giroscopio"><span class="mg-n">4</span><span class="mg-t">Gli strumenti giroscopici</span><span class="mg-d">Rigidità e precessione, orizzonte, virosbandometro</span></button></li>
+      <li><button type="button" data-goto="s-girobussola"><span class="mg-n">5</span><span class="mg-t">Rotta e sensori di oggi</span><span class="mg-d">Girobussola, laser, fibra ottica, MEMS</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">6</span><span class="mg-t">Sintesi</span><span class="mg-d">Sei idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. CABINA -->
+<section class="slide" id="s-cabina" data-title="La T di base" data-section="La cabina e la bussola">
+  <h2 class="s-title sm">La T di base</h2>
+  <div class="s-body grid-7-5 widget" data-widget="tcabina">
+    <div class="display tc-display">
+      <svg class="tc-svg" viewBox="0 0 1000 400" aria-label="I quattro strumenti principali disposti a T, in versione classica o su schermo"></svg>
+      <div class="dseg" role="group" aria-label="Presentazione">
+        <button type="button" data-v="cl" aria-pressed="true">Strumenti classici</button>
+        <button type="button" data-v="gl" aria-pressed="false">Schermo</button>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Al centro l'<b>orizzonte artificiale</b>, a sinistra l'<b>anemometro</b>, a destra l'<b>altimetro</b>, sotto il <b>girodirezionale</b>.</li>
+        <li>Sono i quattro parametri che si guardano più spesso: lo sguardo li trova senza cercarli. È tempo di reazione.</li>
+        <li>Con gli schermi il calcolatore mostra tutto su richiesta e avvisa dei malfunzionamenti; ma la T è rimasta.</li>
+      </ul>
+      <p class="note">Sotto il vetro non c'è più nessuna capsula, ma il pilota guarda ancora nello stesso posto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. BUSSOLA -->
+<section class="slide" id="s-bussola" data-title="La bussola magnetica" data-section="La cabina e la bussola">
+  <h2 class="s-title sm">La bussola magnetica</h2>
+  <div class="s-body grid-5-7">
+    <svg class="bu-svg" viewBox="0 0 520 560" role="img" aria-label="Rosa della bussola con linea di fede">
+      <circle class="bu-case" cx="260" cy="260" r="230"/>
+      <g class="bu-rose">
+        <circle class="bu-card" cx="260" cy="260" r="190"/>
+        <path class="bu-tk" d="M260,70 V100 M450,260 H420 M260,450 V420 M70,260 H100 M394,126 L377,143 M394,394 L377,377 M126,394 L143,377 M126,126 L143,143"/>
+        <text class="bu-l n" x="260" y="140" text-anchor="middle">N</text>
+        <text class="bu-l" x="390" y="270" text-anchor="middle">E</text>
+        <text class="bu-l" x="260" y="400" text-anchor="middle">S</text>
+        <text class="bu-l" x="130" y="270" text-anchor="middle">W</text>
+      </g>
+      <path class="bu-fede" d="M260,20 V120"/>
+      <text class="bu-s" x="260" y="530" text-anchor="middle">linea di fede: solidale col velivolo</text>
+    </svg>
+    <div>
+      <p>Un ago magnetico, una rosa graduata, un bagno di liquido. Funziona senza elettricità, senza aria compressa, senza calcolatori: per questo è ancora obbligatoria. Tre errori:</p>
+      <ul class="points tight">
+        <li class="step"><b>Declinazione</b>: i poli magnetici non sono quelli geografici e si spostano negli anni; si corregge con le carte.</li>
+        <li class="step"><b>Inclinazione</b>: le linee di campo si immergono verso i poli. Si abbassa il baricentro della rosa, che diventa un pendolo: sensibile alle accelerazioni, quindi alle manovre.</li>
+        <li class="step"><b>Deviazione</b>: motori e radio disturbano il campo; il <i>giro di bussola</i> la riduce con magneti di compensazione e ne riporta il residuo in tabella.</li>
+      </ul>
+      <p class="plate step">Affidabile nel lungo periodo, troppo oscillante in manovra. Oggi la misura arriva da una <b>valvola di flusso</b> all'estremità alare, senza parti mobili.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. PRESE -->
+<section class="slide" id="s-prese" data-title="Presa statica e tubo di Pitot" data-section="Le prese di pressione">
+  <h2 class="s-title sm">Presa statica e tubo di Pitot</h2>
+  <div class="s-body grid-7-5 widget" data-widget="prese">
+    <div class="display pr-display">
+      <svg class="pr-svg" viewBox="0 0 1000 380" aria-label="Effetto di un disallineamento sul Pitot e sulla presa statica"></svg>
+      <label class="rng"><span>Disallineamento \(\alpha\)</span><output data-o="a">10°</output><input type="range" data-i="a" min="0" max="25" step="1" value="10" aria-label="Angolo di disallineamento"></label>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Il <b>Pitot</b> ferma l'aria e ne legge la pressione totale: conta \(V\cos\alpha\), e il coseno vicino a zero è piatto.</li>
+        <li>La <b>presa statica</b> sul fianco deve leggere l'aria indisturbata: sente \(V\sin\alpha\), e il seno cresce come l'angolo. Per questo le prese statiche sono due, simmetriche, e se ne fa la media.</li>
+      </ul>
+      <p class="plate warn">Pitot ghiacciato e ostruito: l'anemometro fa l'altimetro, sale in salita e scende in discesa. Il riscaldamento del Pitot è la prima voce della checklist prima di entrare in nube.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. CAPSULA -->
+<section class="slide" id="s-capsula" data-title="La capsula aneroide" data-section="Gli strumenti a capsula">
+  <h2 class="s-title sm">La capsula aneroide</h2>
+  <div class="s-body grid-5-7">
+    <svg class="cp-svg" viewBox="0 0 520 560" role="img" aria-label="Capsula corrugata dentro una cassa, con l'indice mosso da un leveraggio">
+      <rect class="cp-case" x="40" y="40" width="440" height="440" rx="20"/>
+      <g class="cp-caps">
+        <path class="cp-c" d="M110,300 Q130,280 150,300 T190,300 T230,300 T270,300 T310,300 T350,300 T390,300 T410,300 L410,360 Q390,380 370,360 T330,360 T290,360 T250,360 T210,360 T170,360 T130,360 T110,360 Z"/>
+      </g>
+      <path class="cp-lev" d="M260,300 V200 L360,150"/>
+      <circle class="cp-piv" cx="260" cy="200" r="7"/>
+      <path class="cp-in" d="M260,480 V360"/>
+      <path class="cp-out" d="M480,420 H430"/>
+      <text class="cp-l" x="270" y="530">dentro la capsula</text>
+      <text class="cp-l" x="424" y="408" text-anchor="end">nella cassa</text>
+      <text class="cp-l s" x="80" y="110">pochi centesimi di millimetro,</text>
+      <text class="cp-l s" x="80" y="144">amplificati dai leveraggi</text>
+    </svg>
+    <div>
+      <p>Una capsula di metallo corrugato in cui si è fatto il vuoto: <i>a-nerós</i>, senza liquido. La pressione esterna la schiaccia, l'elasticità si oppone, e ogni pressione ha il suo spessore.</p>
+      <table class="tbl mini cp-tbl">
+        <thead><tr><th scope="col">Strumento</th><th scope="col">Dentro la capsula</th><th scope="col">Nella cassa</th></tr></thead>
+        <tbody>
+          <tr class="step"><th scope="row">Altimetro</th><td>vuoto, sigillata</td><td>statica</td></tr>
+          <tr class="step"><th scope="row">Variometro</th><td>statica, diretta</td><td>statica, da un capillare</td></tr>
+          <tr class="step"><th scope="row">Anemometro</th><td>totale, dal Pitot</td><td>statica</td></tr>
+        </tbody>
+      </table>
+      <p class="plate step">Cambiando ciò che entra dentro e fuori, lo stesso oggetto diventa tre strumenti.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. ALTIMETRO -->
+<section class="slide" id="s-altimetro" data-title="L'altimetro e il calaggio" data-section="Gli strumenti a capsula">
+  <h2 class="s-title sm">L'altimetro e il calaggio</h2>
+  <div class="s-body grid-7-5 widget" data-widget="altimetro">
+    <div class="display al-display">
+      <svg class="al-svg" viewBox="0 0 1000 380" aria-label="Altimetro e quota vera del velivolo"></svg>
+      <div class="w-ctl three">
+        <label class="rng"><span>QNH reale</span><output data-o="q">993 mbar</output><input type="range" data-i="q" min="980" max="1040" step="1" value="993" aria-label="Pressione reale riportata al livello del mare"></label>
+        <label class="rng"><span>Calaggio</span><output data-o="k">1013 mbar</output><input type="range" data-i="k" min="980" max="1040" step="1" value="1013" aria-label="Pressione impostata nella finestra di Kollsman"></label>
+        <label class="rng"><span>Quota vera</span><output data-o="z">460&nbsp;ft</output><input type="range" data-i="z" min="0" max="3000" step="10" value="460" aria-label="Quota vera"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ \frac{p}{p_0} = \left(1 - \frac{a\,z}{T_0}\right)^{\frac{g}{R a}} \]<p class="note">Aria tipo: \(T_0 = 288\) K, \(a = 0{,}0065\) K/m. Vicino al suolo 1 mbar vale circa 27&nbsp;ft.</p></div>
+      <div class="read">
+        <p><span>Pressione statica</span><b data-o="p"></b></p>
+        <p><span>Quota indicata</span><b data-o="zi"></b></p>
+        <p><span>Errore</span><b data-o="e"></b></p>
+      </div>
+      <p class="note"><i>From high to low, look out below</i>: verso la bassa pressione, senza aggiornare il calaggio, si è più bassi di quel che si crede.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. CALAGGI -->
+<section class="slide" id="s-calaggi" data-title="QNE, QNH, QFE" data-section="Gli strumenti a capsula">
+  <h2 class="s-title">QNE, QNH, QFE: tre modi di dire «quota»</h2>
+  <div class="s-body">
+    <table class="tbl qn-tbl">
+      <thead><tr><th scope="col">Calaggio</th><th scope="col">Che cosa si imposta</th><th scope="col">A che cosa serve</th></tr></thead>
+      <tbody>
+        <tr class="step"><th scope="row">QNE</th><td>1013,25 mbar, il valore dell'aria tipo</td><td>tutti i velivoli della zona leggono allo stesso modo: la <b>separazione</b> fra livelli di volo è corretta. In crociera.</td></tr>
+        <tr class="step"><th scope="row">QNH</th><td>la pressione locale riportata al livello del mare</td><td>all'atterraggio si legge la quota dell'aeroporto; ostacoli superati in decollo e avvicinamento.</td></tr>
+        <tr class="step"><th scope="row">QFE</th><td>la pressione dell'aeroporto</td><td>a terra si legge zero. Ormai in disuso: in basso si usa il QNH.</td></tr>
+      </tbody>
+    </table>
+    <p class="plate step">FL 350 non è una quota: è una <b>superficie isobara</b>. In crociera conta che due velivoli non stiano sulla stessa.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 9. VARIOMETRO -->
+<section class="slide" id="s-variometro" data-title="Il variometro e il suo capillare" data-section="Gli strumenti a capsula">
+  <h2 class="s-title sm">Il variometro e il suo capillare</h2>
+  <div class="s-body grid-7-5 widget" data-widget="variometro">
+    <div class="display vs-display">
+      <svg class="vs-svg" viewBox="0 0 1000 380" aria-label="Variometro e andamento nel tempo della velocità verticale vera e indicata"></svg>
+      <div class="vs-ctl">
+        <button type="button" class="dbtn" data-c="1500">Salita</button>
+        <button type="button" class="dbtn" data-c="0">Volo livellato</button>
+        <button type="button" class="dbtn" data-c="-1000">Discesa</button>
+        <div class="dseg" role="group" aria-label="Tipo di variometro">
+          <button type="button" data-t="vsi" aria-pressed="true">VSI</button>
+          <button type="button" data-t="ivsi" aria-pressed="false">IVSI</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Dentro la capsula arriva la statica <b>diretta</b>; nella cassa arriva attraverso un <b>capillare</b>, in ritardo.</li>
+        <li>In salita la statica cala: dentro subito, fuori dopo. La capsula si contrae, tanto più quanto più rapida è la salita.</li>
+        <li>Livellato, il capillare pareggia i conti e l'indice torna a zero.</li>
+      </ul>
+      <p class="note">Il ritardo è di 6–9 s: non si insegue il variometro, lo si usa come conferma. L'IVSI aggiunge una pompetta inerziale che anticipa il segnale.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. ANEMOMETRO -->
+<section class="slide" id="s-anemometro" data-title="L'anemometro e la presa statica" data-section="Gli strumenti a capsula">
+  <h2 class="s-title sm">L'anemometro e la presa statica</h2>
+  <div class="s-body grid-7-5 widget" data-widget="anemometro">
+    <div class="display an-display">
+      <svg class="an-svg" viewBox="0 0 1000 360" aria-label="Pressione dinamica a confronto con la pressione atmosferica, ed effetto di un errore della presa statica"></svg>
+      <div class="w-ctl">
+        <label class="rng"><span>Velocità \(v\)</span><output data-o="v">50&nbsp;m/s</output><input type="range" data-i="v" min="20" max="150" step="1" value="50" aria-label="Velocità"></label>
+        <label class="rng"><span>Errore della statica</span><output data-o="e">2,0 mbar</output><input type="range" data-i="e" min="0" max="5" step="0.1" value="2" aria-label="Errore della presa statica"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ p_t = p_s + \tfrac12\,\rho\,v^2 \]<p class="note">La capsula riceve la totale dentro e la statica fuori: misura la pressione dinamica. Livello del mare, \(\rho_0 = 1{,}225\ \mathrm{kg/m^3}\).</p></div>
+      <div class="read">
+        <p><span>Pressione dinamica</span><b data-o="q"></b></p>
+        <p><span>Errore sulla pressione dinamica</span><b data-o="eq"></b></p>
+        <p><span>Errore sulla velocità</span><b data-o="ev"></b></p>
+        <p><span>Lo stesso errore sull'altimetro</span><b data-o="ez"></b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. VELOCITÀ -->
+<section class="slide" id="s-velocita" data-title="IAS, EAS, TAS e Mach" data-section="Gli strumenti a capsula">
+  <h2 class="s-title sm">IAS, EAS, TAS e Mach</h2>
+  <div class="s-body grid-7-5 widget" data-widget="velocita">
+    <div class="display ve-display">
+      <svg class="ve-svg" viewBox="0 0 1000 360" aria-label="Velocità equivalente e velocità vera al variare della quota"></svg>
+      <div class="w-ctl">
+        <label class="rng"><span>EAS</span><output data-o="e">250 kt</output><input type="range" data-i="e" min="100" max="350" step="5" value="250" aria-label="Velocità equivalente"></label>
+        <label class="rng"><span>Quota</span><output data-o="h">20&nbsp;000&nbsp;ft</output><input type="range" data-i="h" min="0" max="40000" step="500" value="20000" aria-label="Quota"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ \tfrac12\rho_0 V_{EAS}^2 = \tfrac12\rho\,V_{TAS}^2 \;\Rightarrow\; V_{TAS} = \frac{V_{EAS}}{\sqrt{\sigma}} \]<p class="note">IAS letta, CAS corretta per errori di strumento e di presa, EAS corretta per la comprimibilità.</p></div>
+      <div class="read">
+        <p><span>\(\sigma = \rho/\rho_0\)</span><b data-o="s"></b></p>
+        <p><span>TAS</span><b data-o="t"></b></p>
+        <p><span>Regola: +2&nbsp;% ogni 1000&nbsp;ft</span><b data-o="r"></b></p>
+        <p><span>Mach di volo</span><b data-o="m"></b></p>
+      </div>
+      <p class="note">La EAS dice quanto si è lontani dallo stallo: le ali sentono solo la pressione dinamica. La TAS serve per navigare. Il <b>machmetro</b> divide con due capsule e un cinematismo la velocità per la velocità del suono.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. GIROSCOPIO -->
+<section class="slide" id="s-giroscopio" data-title="Rigidità e precessione" data-section="Gli strumenti giroscopici">
+  <h2 class="s-title sm">Rigidità e precessione</h2>
+  <div class="s-body grid-7-5 widget" data-widget="giroscopio">
+    <div class="display gy-display">
+      <svg class="gy-svg" viewBox="0 0 1000 380" aria-label="Disco rotante visto di fronte: dove si spinge e dove si muove"></svg>
+      <div class="gy-ctl">
+        <div class="dseg" role="group" aria-label="Punto di spinta">
+          <button type="button" data-p="0" aria-pressed="true">Spingi in alto</button>
+          <button type="button" data-p="1" aria-pressed="false">a destra</button>
+          <button type="button" data-p="2" aria-pressed="false">in basso</button>
+          <button type="button" data-p="3" aria-pressed="false">a sinistra</button>
+        </div>
+        <div class="dseg" role="group" aria-label="Verso di rotazione">
+          <button type="button" data-r="1" aria-pressed="true">Orario</button>
+          <button type="button" data-r="-1" aria-pressed="false">Antiorario</button>
+        </div>
+      </div>
+      <label class="rng"><span>Velocità del rotore</span><output data-o="n">20&nbsp;000 giri/min</output><input type="range" data-i="n" min="2000" max="25000" step="500" value="20000" aria-label="Velocità del rotore"></label>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li><b>Rigidità</b>: senza momenti esterni l'asse di spin resta fisso nello spazio. È il riferimento di tutti gli strumenti giroscopici.</li>
+        <li><b>Precessione</b>: spingi qui, si muove là, novanta gradi più avanti nel verso di rotazione.</li>
+      </ul>
+      <div class="read">
+        <p><span>Tenacia \(H = I\omega\)</span><b data-o="H"></b></p>
+        <p><span>Precessione \(\Omega = M/H\)</span><b data-o="O"></b></p>
+      </div>
+      <p class="note">Esempio: disco da 1&nbsp;kg e 4 cm di raggio, momento parassita di 0,01 N·m. Più il rotore gira, più lenta è la deriva.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. ORIZZONTE -->
+<section class="slide" id="s-orizzonte" data-title="L'orizzonte artificiale" data-section="Gli strumenti giroscopici">
+  <h2 class="s-title sm">L'orizzonte artificiale</h2>
+  <div class="s-body grid-7-5 widget" data-widget="orizzonte">
+    <div class="display oz-display">
+      <svg class="oz-svg" viewBox="0 0 1000 380" aria-label="Orizzonte artificiale e vista dal finestrino"></svg>
+      <div class="w-ctl">
+        <label class="rng"><span>Rollio</span><output data-o="r">20°</output><input type="range" data-i="r" min="-60" max="60" step="1" value="20" aria-label="Angolo di rollio"></label>
+        <label class="rng"><span>Beccheggio</span><output data-o="b">5°</output><input type="range" data-i="b" min="-20" max="20" step="1" value="5" aria-label="Angolo di beccheggio"></label>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Giroscopio a tre gradi di libertà, asse di spin <b>verticale</b>.</li>
+        <li>La gabbia esterna, incernierata lungo l'asse longitudinale, legge il <b>rollio</b>; la gabbia interna muove la figura dell'orizzonte e legge il <b>beccheggio</b>.</li>
+      </ul>
+      <p class="plate">L'orizzonte disegnato sta fermo nello spazio: è la sagoma del velivolo, solidale con la cassa, a inclinarsi. Il pilota vede il contrario, come dal finestrino.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. ERETTORE -->
+<section class="slide" id="s-erettore" data-title="L'erettore e le scale dei tempi" data-section="Gli strumenti giroscopici">
+  <h2 class="s-title sm">L'erettore e le scale dei tempi</h2>
+  <div class="s-body grid-7-5 widget" data-widget="erettore">
+    <div class="display er-display">
+      <svg class="er-svg" viewBox="0 0 1000 360" aria-label="Errore dell'orizzonte artificiale dopo una virata, al variare della velocità dell'erettore"></svg>
+      <div class="w-ctl three">
+        <label class="rng"><span>Erettore</span><output data-o="r">5 °/min</output><input type="range" data-i="r" min="1" max="60" step="1" value="5" aria-label="Velocità dell'erettore"></label>
+        <label class="rng"><span>Durata virata</span><output data-o="t">60 s</output><input type="range" data-i="t" min="10" max="180" step="5" value="60" aria-label="Durata della virata"></label>
+        <label class="rng"><span>Rollio</span><output data-o="f">30°</output><input type="range" data-i="f" min="10" max="45" step="1" value="30" aria-label="Rollio in virata"></label>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>La traiettoria segue la curvatura terrestre: la verticale locale ruota sotto il giroscopio. Un <b>erettore</b> a pendolo riallinea l'asse di spin.</li>
+        <li>In virata il pendolo vede la verticale <b>apparente</b>: un erettore veloce raddrizzerebbe l'orizzonte sul riferimento sbagliato.</li>
+      </ul>
+      <p class="plate">Abbastanza veloce da inseguire la curvatura terrestre (minuti), abbastanza lento da ignorare le manovre (secondi): 3–8 °/min.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. VIROSBANDOMETRO -->
+<section class="slide" id="s-viro" data-title="Il virosbandometro" data-section="Gli strumenti giroscopici">
+  <h2 class="s-title sm">Il virosbandometro</h2>
+  <div class="s-body grid-7-5 widget" data-widget="viro">
+    <div class="display vi-display">
+      <svg class="vi-svg" viewBox="0 0 1000 360" aria-label="Indicatore di virata e pallina dello sbandometro"></svg>
+      <div class="w-ctl three">
+        <label class="rng"><span>TAS</span><output data-o="v">194 kt</output><input type="range" data-i="v" min="80" max="350" step="1" value="194" aria-label="Velocità vera"></label>
+        <label class="rng"><span>Rollio</span><output data-o="f">20°</output><input type="range" data-i="f" min="0" max="45" step="1" value="20" aria-label="Angolo di rollio"></label>
+        <label class="rng"><span>Virata</span><output data-o="w">3,0 °/s</output><input type="range" data-i="w" min="0" max="6" step="0.1" value="3" aria-label="Velocità di virata"></label>
+      </div>
+      <button type="button" class="dbtn vi-btn" data-act="coord">Coordina la virata</button>
+    </div>
+    <div>
+      <div class="plate">\[ \tan\varphi = \frac{V\,\omega}{g} \]<p class="note">Virata corretta: la portanza orizzontale dà la forza centripeta, quella verticale equilibra il peso.</p></div>
+      <div class="read">
+        <p><span>Rollio per questa virata</span><b data-o="fr"></b></p>
+        <p><span>Regola: TAS/10 + 7</span><b data-o="ru"></b></p>
+        <p><span>Pallina</span><b data-o="b"></b></p>
+      </div>
+      <p class="note">Il virometro è un giroscopio a due gradi di libertà frenato da una molla: l'angolo della gabbia misura la velocità di virata. La virata standard, 3 °/s, ha una sola tacca.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. GIROBUSSOLA -->
+<section class="slide" id="s-girobussola" data-title="Bussola, giroscopio, girobussola" data-section="Rotta e sensori di oggi">
+  <h2 class="s-title sm">Bussola, giroscopio, girobussola</h2>
+  <div class="s-body grid-7-5 widget" data-widget="girobussola">
+    <div class="display gb-display">
+      <svg class="gb-svg" viewBox="0 0 1000 370" aria-label="Rotta indicata nel tempo dalla bussola, dal girodirezionale e dalla girobussola"></svg>
+      <label class="rng"><span>Deriva del girodirezionale</span><output data-o="d">20 °/h</output><input type="range" data-i="d" min="0" max="40" step="1" value="20" aria-label="Deriva del girodirezionale"></label>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>La <b>bussola</b> oscilla subito ma non deriva mai.</li>
+        <li>Il <b>girodirezionale</b> è preciso subito ma deriva nel tempo: va riallineato sulla bussola.</li>
+        <li>La <b>girobussola</b> lo riallinea da sola, con continuità, sul segnale della valvola di flusso.</li>
+      </ul>
+      <p class="plate">Due difetti complementari che si elidono: in miniatura, l'idea di ogni sistema di navigazione integrato.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. OGGI -->
+<section class="slide" id="s-oggi" data-title="Giroscopi senza parti in movimento" data-section="Rotta e sensori di oggi">
+  <h2 class="s-title">Giroscopi senza parti in movimento</h2>
+  <div class="s-body">
+    <div class="cards3">
+      <div class="card step"><h3>Laser e fibra ottica</h3><p>Due raggi di luce girano in versi opposti lungo un anello: se l'anello ruota, uno arriva prima dell'altro (effetto Sagnac). Precisi, immediati, senza usura.</p></div>
+      <div class="card step"><h3>MEMS</h3><p>Una minuscola massa vibrante incisa nel silicio sente la forza di Coriolis. Costano pochi euro: ruotano lo schermo del telefono.</p></div>
+      <div class="card step"><h3>Piattaforma inerziale</h3><p>Giroscopi e accelerometri insieme: assetto, rotta e posizione senza riferimenti esterni. È il cuore della navigazione autonoma.</p></div>
+    </div>
+    <p class="plate step">Il rotore a 20&nbsp;000 giri al minuto è quasi scomparso dai velivoli di linea. Il principio no: rigidità e precessione restano la fisica di tutto ciò che abbiamo visto.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 18. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Sei idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Sei idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big six">
+      <li class="step">La <b>T di base</b> mette assetto, velocità, quota e prua dove lo sguardo li trova, anche sullo schermo.</li>
+      <li class="step">La presa statica sente il <b>seno</b> del disallineamento, il Pitot il <b>coseno</b>: le statiche sono due e simmetriche.</li>
+      <li class="step">Una capsula, tre strumenti: conta che cosa entra <b>dentro</b> e che cosa resta <b>fuori</b>.</li>
+      <li class="step">Senza aggiornare il calaggio, verso la bassa pressione si è <b>più bassi</b> di quel che si crede.</li>
+      <li class="step">La <b>EAS</b> governa portanza e stallo, la <b>TAS</b> serve a navigare.</li>
+      <li class="step">Il giroscopio dà un riferimento fisso; l'erettore lento e la girobussola sfruttano la <b>separazione delle scale dei tempi</b>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 19. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>

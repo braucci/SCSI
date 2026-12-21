@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'impianto oleodinamico dell'aeromobile — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM sull'impianto oleodinamico (idraulico): richiami di fluidi, martinetto, architettura a circuiti indipendenti, pompe, regolazione, valvole, servovalvole, accumulatori e accessori.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/oleodinamico.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-lp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-lp" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 29: impianto idraulico</p>
+      <h1>L'impianto oleodinamico dell'aeromobile</h1>
+      <p class="cover-sub">Come un liquido in pressione muove carrelli, ipersostentatori e superfici di comando</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Una pompa manda olio in pressione a un martinetto che solleva un carico; l'olio torna al serbatoio">
+      <text class="cv-small" x="40" y="70">pressione di esercizio</text>
+      <text class="cv-big" x="40" y="138">21&nbsp;MPa</text>
+      <rect class="cv-tank" x="60" y="660" width="210" height="84" rx="6"/>
+      <rect class="cv-oil" x="64" y="690" width="202" height="50" rx="4"/>
+      <text class="cv-lab" x="165" y="770" text-anchor="middle">serbatoio</text>
+      <path class="cv-line lp" d="M165,690 V644"/>
+      <path class="cv-line hp" d="M209,600 H480 V562"/>
+      <path class="cv-line lp" d="M540,300 H600 V715 H270"/>
+      <circle class="cv-pump" cx="165" cy="600" r="44"/>
+      <path class="cv-pump-t" d="M165,566 L195,616 H135 Z"/>
+      <text class="cv-lab" x="100" y="560" text-anchor="end">pompa</text>
+      <rect class="cv-body" x="420" y="260" width="120" height="300" rx="6"/>
+      <clipPath id="cv-clip"><rect x="424" y="264" width="112" height="292"/></clipPath>
+      <g clip-path="url(#cv-clip)"><rect class="cv-lpcham cv-anim" x="424" y="216" width="112" height="300"/></g>
+      <g class="cv-anim">
+        <rect class="cv-load" x="380" y="196" width="200" height="24" rx="4"/>
+        <rect class="cv-rod" x="466" y="220" width="28" height="300"/>
+        <rect class="cv-piston" x="424" y="516" width="112" height="30" rx="3"/>
+      </g>
+      <text class="cv-lab l1" x="400" y="170" text-anchor="end">carico</text>
+      <text class="cv-lab l2" x="300" y="420" text-anchor="end">martinetto</text>
+      <path class="cv-lead l2" d="M310,412 H414"/>
+      <text class="cv-f" x="40" y="300">F = p · A</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-stadi"><span class="mg-n">1</span><span class="mg-t">Trasferire energia</span><span class="mg-d">I tre stadi di un impianto, i quattro modi di muovere</span></button></li>
+      <li><button type="button" data-goto="s-pascal"><span class="mg-n">2</span><span class="mg-t">Richiami di fluidi</span><span class="mg-d">Pascal, perdite di carico, il martinetto</span></button></li>
+      <li><button type="button" data-goto="s-aria"><span class="mg-n">3</span><span class="mg-t">Perché l'olio</span><span class="mg-d">Pressione, sicurezza, fluido di lavoro, pregi e difetti</span></button></li>
+      <li><button type="button" data-goto="s-architettura"><span class="mg-n">4</span><span class="mg-t">L'architettura</span><span class="mg-d">Circuiti indipendenti, ridondanza, pressione di esercizio</span></button></li>
+      <li><button type="button" data-goto="s-pompa"><span class="mg-n">5</span><span class="mg-t">Pompe e regolazione</span><span class="mg-d">Pistoncini assiali, valvola o retroazione sulla pompa</span></button></li>
+      <li><button type="button" data-goto="s-distributore"><span class="mg-n">6</span><span class="mg-t">Valvole e attuatori</span><span class="mg-d">Distributori, valvole, servovalvole, martinetti e motori</span></button></li>
+      <li><button type="button" data-goto="s-accumulatore"><span class="mg-n">7</span><span class="mg-t">Gli accessori</span><span class="mg-d">Accumulatori, serbatoi, filtri, guarnizioni e tubazioni</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">8</span><span class="mg-t">Sintesi</span><span class="mg-d">Cinque idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. TRE STADI -->
+<section class="slide" id="s-stadi" data-title="Un impianto per trasferire energia" data-section="Trasferire energia">
+  <h2 class="s-title">Un impianto per trasferire energia</h2>
+  <div class="s-body">
+    <svg class="chain-svg" viewBox="0 0 1680 300" role="img" aria-label="Generazione, regolazione, distribuzione e utenze in catena">
+      <g class="step" data-step="1"><rect class="ch-box" x="0" y="60" width="340" height="150" rx="10"/><text class="ch-t" x="170" y="122">Generazione</text><text class="ch-d" x="170" y="164">pompe mosse dai motori</text></g>
+      <path class="ch-arr step" data-step="2" d="M350,135 H420" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="2"><rect class="ch-box" x="430" y="60" width="340" height="150" rx="10"/><text class="ch-t" x="600" y="122">Regolazione</text><text class="ch-d" x="600" y="164">pressione costante</text></g>
+      <path class="ch-arr step" data-step="3" d="M780,135 H850" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="3"><rect class="ch-box" x="860" y="60" width="340" height="150" rx="10"/><text class="ch-t" x="1030" y="122">Distribuzione</text><text class="ch-d" x="1030" y="164">tubazioni e valvole</text></g>
+      <path class="ch-arr step" data-step="4" d="M1210,135 H1280" marker-end="url(#arr-ink)"/>
+      <g class="step" data-step="4"><rect class="ch-box hl" x="1290" y="60" width="380" height="150" rx="10"/><text class="ch-t" x="1480" y="122">Utenze</text><text class="ch-d" x="1480" y="164">martinetti e motori idraulici</text></g>
+    </svg>
+    <div class="grid-2 step" data-step="5">
+      <p class="plate">L'impianto tiene <b>costante il proprio potenziale</b> al variare della potenza assorbita: ogni utenza si progetta per un solo valore, noto e garantito.</p>
+      <div class="duo">
+        <p><span>impianto elettrico</span><b>tensione</b><i>115&nbsp;V CA, 28&nbsp;V CC</i></p>
+        <p><span>impianto oleodinamico</span><b>pressione</b><i>21&nbsp;MPa</i></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. QUATTRO MODI -->
+<section class="slide" id="s-quattro" data-title="Quattro modi di portare energia meccanica" data-section="Trasferire energia">
+  <h2 class="s-title">Quattro modi di portare energia meccanica</h2>
+  <div class="s-body">
+    <div class="cards4">
+      <div class="card step"><h3>Trasmissioni meccaniche</h3><p>Cavi, aste e leveraggi: semplici e affidabili, ma pesanti e complicati oltre le piccole potenze.</p><p class="card-ex">comandi di volo convenzionali</p></div>
+      <div class="card step"><h3>Motori a combustione</h3><p>Sono la sorgente primaria, ma decine di piccoli motori sparsi a bordo sarebbero assurdi.</p><p class="card-ex">solo come sorgente</p></div>
+      <div class="card step"><h3>Motori elettrici</h3><p>Energia facile da distribuire; per essere leggeri girano veloci, e per moti lenti o lineari servono riduttori.</p><p class="card-ex">pompe, attuatori leggeri</p></div>
+      <div class="card hl step"><h3>Motori idraulici</h3><p>Rotativi e soprattutto <b>lineari</b>: il martinetto. A pari potenza pesano e ingombrano molto meno degli elettrici.</p><p class="card-ex">carrello, ipersostentatori, comandi</p></div>
+    </div>
+    <p class="lead step">Quando le potenze crescono, accanto all'impianto elettrico serve un impianto <b>idraulico</b>.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 5. PASCAL -->
+<section class="slide" id="s-pascal" data-title="Il principio di Pascal e il torchio idraulico" data-section="Richiami di fluidi">
+  <h2 class="s-title">Il principio di Pascal e il torchio idraulico</h2>
+  <div class="s-body grid-7-5 widget" data-widget="torchio">
+    <div class="display tq-display">
+      <svg class="tq-svg" viewBox="0 0 1000 430" aria-label="Torchio idraulico con due pistoni"></svg>
+      <div class="tq-ctl">
+        <label class="rng"><span>Pistone piccolo \(d_1\)</span><output data-o="d1">20&nbsp;mm</output><input type="range" data-i="d1" min="10" max="50" step="1" value="20" aria-label="Diametro del pistone piccolo"></label>
+        <label class="rng"><span>Pistone grande \(d_2\)</span><output data-o="d2">200&nbsp;mm</output><input type="range" data-i="d2" min="100" max="250" step="5" value="200" aria-label="Diametro del pistone grande"></label>
+        <label class="rng"><span>Forza \(F_1\)</span><output data-o="F1">100 N</output><input type="range" data-i="F1" min="20" max="500" step="10" value="100" aria-label="Forza sul pistone piccolo"></label>
+        <label class="rng"><span>Corsa \(s_1\)</span><output data-o="s1">60&nbsp;mm</output><input type="range" data-i="s1" min="0" max="100" step="2" value="60" aria-label="Corsa del pistone piccolo"></label>
+      </div>
+    </div>
+    <div>
+      <p>In un fluido in quiete la pressione si trasmette <b>inalterata</b> in ogni punto e in ogni direzione.</p>
+      <div class="plate">\[ p = \frac{F_1}{A_1} = \frac{F_2}{A_2} \qquad A_1 s_1 = A_2 s_2 \]</div>
+      <div class="read">
+        <p><span>Pressione \(p\)</span><b data-o="p"></b></p>
+        <p><span>Forza sul pistone grande \(F_2\)</span><b data-o="F2"></b></p>
+        <p><span>Corsa del pistone grande \(s_2\)</span><b data-o="s2"></b></p>
+      </div>
+      <p class="note">Si amplifica la forza riducendo lo spostamento: il lavoro \(F_1 s_1 = F_2 s_2\) si conserva.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. PERDITE -->
+<section class="slide" id="s-perdite" data-title="Le perdite di carico" data-section="Richiami di fluidi">
+  <h2 class="s-title">Le perdite di carico</h2>
+  <div class="s-body grid-7-5 widget" data-widget="perdite">
+    <div class="display pd-display">
+      <svg class="pd-svg" viewBox="0 0 1000 330" aria-label="Tubazione con il profilo di velocità"></svg>
+      <div class="pd-ctl">
+        <label class="rng"><span>Portata \(Q\)</span><output data-o="Q">10&nbsp;L/min</output><input type="range" data-i="Q" min="2" max="60" step="1" value="10" aria-label="Portata in litri al minuto"></label>
+        <label class="rng"><span>Diametro \(D\)</span><output data-o="D">12&nbsp;mm</output><input type="range" data-i="D" min="6" max="25" step="1" value="12" aria-label="Diametro della tubazione"></label>
+        <label class="rng"><span>Viscosità \(\nu\)</span><output data-o="nu">15 cSt</output><input type="range" data-i="nu" min="5" max="200" step="5" value="15" aria-label="Viscosità cinematica"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ \mathrm{Re} = \frac{v\,D}{\nu} \qquad \Delta p = \lambda\,\frac{L}{D}\,\frac{\rho\,v^2}{2} \]<p class="note">Linea di mandata lunga \(L = 2\ \mathrm{m}\), olio con \(\rho = 850\ \mathrm{kg/m^3}\). Laminare: \(\lambda = 64/\mathrm{Re}\); turbolento: tubo liscio (Blasius).</p></div>
+      <div class="read">
+        <p><span>Velocità \(v = Q/A\)</span><b data-o="v"></b></p>
+        <p><span>Reynolds e regime</span><b data-o="Re"></b></p>
+        <p><span>Perdita \(\Delta p\)</span><b data-o="dp"></b></p>
+      </div>
+      <p class="note">Come la legge di Ohm, ma quadratica: \(\Delta p = K\,Q^2\). La pressione fa da tensione, la portata da corrente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. MARTINETTO -->
+<section class="slide" id="s-martinetto" data-title="Il martinetto a due vie" data-section="Richiami di fluidi">
+  <h2 class="s-title">Il martinetto a due vie</h2>
+  <div class="s-body grid-7-5 widget" data-widget="martinetto">
+    <div class="display mt-display">
+      <svg class="mt-svg" viewBox="0 0 1000 360" aria-label="Martinetto a due vie con pistone e stelo"></svg>
+      <div class="mt-ctl">
+        <label class="rng"><span>Pressione \(p\)</span><output data-o="p">21&nbsp;MPa</output><input type="range" data-i="p" min="3" max="28" step="0.5" value="21" aria-label="Pressione in megapascal"></label>
+        <label class="rng"><span>Pistone \(D\)</span><output data-o="D">90&nbsp;mm</output><input type="range" data-i="D" min="40" max="120" step="2" value="90" aria-label="Diametro del pistone"></label>
+        <label class="rng"><span>Stelo \(d_s\)</span><output data-o="ds">40&nbsp;mm</output><input type="range" data-i="ds" min="16" max="60" step="2" value="40" aria-label="Diametro dello stelo"></label>
+        <label class="rng"><span>Portata \(Q\)</span><output data-o="Q">20&nbsp;L/min</output><input type="range" data-i="Q" min="4" max="40" step="1" value="20" aria-label="Portata in litri al minuto"></label>
+      </div>
+      <div class="mt-btns">
+        <button type="button" class="dbtn" data-act="out" aria-pressed="false">Estrai</button>
+        <button type="button" class="dbtn" data-act="in" aria-pressed="false">Rientra</button>
+      </div>
+    </div>
+    <div>
+      <p>La forza viene dalla <b>pressione</b>, la velocità dalla <b>portata</b>.</p>
+      <div class="plate">\[ F = p\,A \qquad \dot x = \frac{Q}{A} \]</div>
+      <div class="read">
+        <p><span>Forza in uscita, area piena</span><b data-o="Fo"></b></p>
+        <p><span>Forza al rientro, corona</span><b data-o="Fi"></b></p>
+        <p><span>Velocità in uscita</span><b data-o="vo"></b></p>
+        <p><span>Velocità al rientro</span><b data-o="vi"></b></p>
+      </div>
+      <p class="note">Al rientro l'olio spinge sulla corona \(A' = \pi (D^2 - d_s^2)/4\): meno forza, più velocità.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. ARIA O OLIO -->
+<section class="slide" id="s-aria" data-title="Aria o olio: quanto è grande il pistone" data-section="Perché l'olio">
+  <h2 class="s-title">Aria o olio: quanto è grande il pistone</h2>
+  <div class="s-body grid-7-5 widget" data-widget="aria">
+    <div class="display ar-display">
+      <svg class="ar-svg" viewBox="0 0 1000 500" aria-label="Pistoni a confronto in scala"></svg>
+      <label class="rng"><span>Forza richiesta \(F\)</span><output data-o="F">120&nbsp;kN</output><input type="range" data-i="F" min="10" max="200" step="5" value="120" aria-label="Forza in kilonewton"></label>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li class="step"><b>Pressione</b>: l'impianto pneumatico di bordo lavora attorno a 0,2&nbsp;MPa, l'oleodinamico a 21&nbsp;MPa. A pari forza l'area è cento volte più piccola.</li>
+        <li class="step"><b>Sicurezza</b>: un gas a 21&nbsp;MPa è energia elastica accumulata, e una perdita diventa un'esplosione. L'olio quasi non si comprime: una perdita è un trafilamento.</li>
+        <li class="step"><b>Perdite di carico</b>: l'olio perde molto più dell'aria nello stesso tubo. Servono pompe vicine alle utenze, condotti corti e portate piccole: i moti idraulici non sono mai fulminei.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. FLUIDO -->
+<section class="slide" id="s-fluido" data-title="Il fluido di lavoro: dall'acqua allo Skydrol" data-section="Perché l'olio">
+  <h2 class="s-title">Il fluido di lavoro: dall'acqua allo Skydrol</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <p class="d-title">Perché l'olio e non l'acqua</p>
+      <ul class="points tight">
+        <li class="step"><b>Anticorrosivo</b>: protegge tubazioni e metalli, l'acqua fa l'opposto.</li>
+        <li class="step"><b>Lubrificante</b>: lubrifica pompe e accoppiamenti pistone e cilindro.</li>
+        <li class="step"><b>Congela a circa −60&nbsp;°C</b>: in crociera fuori si arriva a −56,5&nbsp;°C.</li>
+        <li class="step"><b>Viscosità poco sensibile alla temperatura</b>: perdite contenute a caldo e a freddo.</li>
+      </ul>
+      <p class="plate step">Nei velivoli a getto da trasporto si usa lo <b>Skydrol</b>, a base di esteri fosforici: resiste al fuoco, ma vuole guarnizioni compatibili ed è irritante.</p>
+    </div>
+    <div>
+      <p class="d-title">Quanto si comprime l'olio</p>
+      <div class="plate">\[ \frac{\Delta V}{V} = \frac{\Delta p}{\beta} = \frac{21\ \mathrm{MPa}}{1500\ \mathrm{MPa}} \approx 1{,}4\ \% \]<p class="note">\(\beta\) modulo di comprimibilità di un olio idraulico.</p></div>
+      <p class="step">Poco, ma non zero: per questo la pressione va <b>regolata</b>. Un volume chiuso che varia dell'1&nbsp;% fa saltare la pressione di circa 15&nbsp;MPa.</p>
+      <p class="note step">Unità: 21&nbsp;MPa ≈ 210 atm ≈ 3000&nbsp;psi. La pressione assoluta non può scendere sotto la tensione di vapore: il liquido evapora ed è la <b>cavitazione</b>, nemica delle pompe.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. PREGI E DIFETTI -->
+<section class="slide" id="s-pregi" data-title="Pregi e difetti dell'impianto oleodinamico" data-section="Perché l'olio">
+  <h2 class="s-title">Pregi e difetti dell'impianto oleodinamico</h2>
+  <div class="s-body">
+    <div class="vs">
+      <div class="vs-col plus">
+        <h3>Pregi</h3>
+        <ul class="pm">
+          <li class="plus step" data-step="1">Basso peso per unità di potenza installata</li>
+          <li class="plus step" data-step="1">Alto rendimento della trasmissione</li>
+          <li class="plus step" data-step="1">Grande flessibilità di installazione</li>
+          <li class="plus step" data-step="1">Sopporta sovraccarichi senza danni</li>
+          <li class="plus step" data-step="1">Affidabile, poca manutenzione ordinaria</li>
+          <li class="plus step" data-step="1">Bassa inerzia: risponde bene e si controlla facilmente</li>
+        </ul>
+      </div>
+      <div class="vs-col minus">
+        <h3>Difetti</h3>
+        <ul class="pm">
+          <li class="minus step" data-step="2">Una sola tubazione tranciata può svuotare l'<b>intero</b> impianto</li>
+          <li class="minus step" data-step="2">È difficile sincronizzare più attuatori</li>
+          <li class="minus step" data-step="2">I fluidi migliori non sono del tutto resistenti al fuoco</li>
+        </ul>
+        <p class="plate warn step" data-step="3">Dal primo difetto nasce l'architettura di bordo: se un circuito può svuotarsi, <b>i circuiti devono essere più di uno</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. ARCHITETTURA A320 -->
+<section class="slide" id="s-architettura" data-title="Tre circuiti indipendenti: l'A320" data-section="L'architettura">
+  <h2 class="s-title sm">Tre circuiti indipendenti: l'A320</h2>
+  <div class="s-body grid-8-4 widget" data-widget="a320">
+    <div class="display hy-display">
+      <svg class="hy-svg" viewBox="0 0 1100 600" aria-label="Circuiti verde, blu e giallo dell'A320"></svg>
+      <div class="hy-ctl">
+        <div class="dseg" role="group" aria-label="Scenario">
+          <button type="button" data-sc="ok" aria-pressed="true">Normale</button>
+          <button type="button" data-sc="e1" aria-pressed="false">Motore 1 spento</button>
+          <button type="button" data-sc="e2" aria-pressed="false">Motore 2 spento</button>
+          <button type="button" data-sc="both" aria-pressed="false">Entrambi spenti</button>
+        </div>
+        <button type="button" class="dbtn" data-act="yel" aria-pressed="false">Pompa elettrica gialla</button>
+      </div>
+    </div>
+    <div>
+      <p class="hy-msg" aria-live="polite"></p>
+      <ul class="points tight">
+        <li>Ogni circuito ha il suo serbatoio: <b>il fluido non passa</b> da un circuito all'altro.</li>
+        <li>La <b>PTU</b> (unità di trasferimento di potenza) collega verde e giallo: un motore idraulico trascina una pompa, si trasferisce potenza e non olio.</li>
+        <li>Ogni superficie di comando è mossa da almeno due circuiti.</li>
+      </ul>
+      <p class="note">Schema semplificato, a partire dalla documentazione pubblica dell'A320. La PTU entra da sola quando fra verde e giallo ci sono più di 500&nbsp;psi di differenza.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. RIDONDANZA -->
+<section class="slide" id="s-ridondanza" data-title="Ridondanza vera: indipendenza fisica" data-section="L'architettura">
+  <h2 class="s-title">Ridondanza vera: indipendenza fisica</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <p class="d-title">Chi muove le pompe</p>
+      <ul class="points tight">
+        <li class="step" data-step="1">I <b>motori</b>, tramite la scatola accessori</li>
+        <li class="step" data-step="1">Motori <b>elettrici</b> dedicati</li>
+        <li class="step" data-step="1">Turbinette ad <b>aria compressa</b> dell'impianto pneumatico</li>
+        <li class="step" data-step="1">La <b>RAT</b>, elichetta al vento relativo, in emergenza</li>
+        <li class="step" data-step="1">L'<b>equipaggio</b>, a mano: piccoli velivoli, carrello d'emergenza</li>
+      </ul>
+      <p class="note step" data-step="1">Una parte dell'impianto deve funzionare anche a terra a motori spenti: prove, carico, traino.</p>
+    </div>
+    <ol class="src-list">
+      <li class="step" data-step="2"><b>Boeing 747</b>: quattro circuiti indipendenti, ciascuno con una pompa sul suo motore e una mossa da una turbinetta ad aria. Ogni utenza è servita da almeno due circuiti.</li>
+      <li class="step" data-step="3"><b>ATR 42</b>: in avaria della generazione di un circuito è possibile l'alimentazione incrociata.</li>
+      <li class="step" data-step="4"><b>MD-80</b>: un circuito ne mette in pressione un altro con un gruppo reversibile motore idraulico e pompa. Passa potenza, non olio.</li>
+      <li class="step plate warn" data-step="5">Se i fluidi si mescolassero, una perdita o una contaminazione passerebbe da un circuito all'altro: la ridondanza sarebbe solo apparente.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================================================== 13. PRESSIONE -->
+<section class="slide" id="s-pressione" data-title="La pressione di alimentazione" data-section="L'architettura">
+  <h2 class="s-title">La pressione di alimentazione</h2>
+  <div class="s-body grid-7-5">
+    <svg class="pr-svg" viewBox="0 0 1000 560" role="img" aria-label="Pressioni di esercizio di alcuni velivoli">
+      <g class="pr-axis"><path d="M300,40 V500 H980"/></g>
+      <g class="pr-grid"><path d="M451.1,40 V500 M602.2,40 V500 M753.3,40 V500 M904.4,40 V500"/></g>
+      <g class="pr-x"><text x="300" y="534">0</text><text x="451.1" y="534">20</text><text x="602.2" y="534">40</text><text x="753.3" y="534">60</text><text x="904.4" y="534">80</text></g><text class="pr-u" x="640" y="556" text-anchor="middle">pressione di esercizio, MPa</text>
+      <g class="pr-row step" data-step="1"><text class="pr-l" x="280" y="102">Cessna Citation</text><rect class="pr-bar" x="300" y="76" width="79.3" height="40"/><text class="pr-v" x="391.3" y="104">10,5&nbsp;MPa</text></g>
+      <g class="pr-row step" data-step="1"><text class="pr-l" x="280" y="182">Standard: A320, 747</text><rect class="pr-bar main" x="300" y="156" width="158.7" height="40"/><text class="pr-v" x="470.7" y="184">21&nbsp;MPa = 3000&nbsp;psi</text></g>
+      <g class="pr-row step" data-step="2"><text class="pr-l" x="280" y="262">Tornado, Concorde</text><rect class="pr-bar" x="300" y="236" width="211.6" height="40"/><text class="pr-v" x="523.6" y="264">28&nbsp;MPa</text></g>
+      <g class="pr-row step" data-step="2"><text class="pr-l" x="280" y="342">A380, B787</text><rect class="pr-bar" x="300" y="316" width="260.7" height="40"/><text class="pr-v" x="572.7" y="344">34,5&nbsp;MPa = 5000&nbsp;psi</text></g>
+      <g class="pr-row step" data-step="3"><text class="pr-l" x="280" y="438">Collaudo a scoppio</text><rect class="pr-bar test" x="300" y="412" width="634.7" height="40"/><text class="pr-v in" x="920.7" y="440" text-anchor="end">84&nbsp;MPa: quattro volte i 21&nbsp;MPa</text></g>
+    </svg>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="4"><b>Più pressione</b>: dalla \(F = p\,A\), aree, pesi e portate più piccoli.</li>
+        <li class="step" data-step="4"><b>Ma</b> cresce la comprimibilità, soffrono le guarnizioni e alcuni componenti diventerebbero troppo piccoli e delicati.</li>
+      </ul>
+      <p class="plate step" data-step="5">L'impianto lavora a <b>pressione costante</b>: si attivano in parallelo quante utenze si vuole, purché le pompe diano la portata.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. POMPA -->
+<section class="slide" id="s-pompa" data-title="La pompa a pistoncini assiali" data-section="Pompe e regolazione">
+  <h2 class="s-title sm">La pompa a pistoncini assiali</h2>
+  <div class="s-body grid-8-4 widget" data-widget="pompa">
+    <div class="display pp-display">
+      <svg class="pp-svg" viewBox="0 0 1100 580" aria-label="Pompa a pistoncini assiali: vista laterale, vista frontale e portata nel tempo"></svg>
+      <div class="pp-ctl">
+        <label class="rng"><span>Inclinazione del piattello</span><output data-o="a">15°</output><input type="range" data-i="a" min="0" max="18" step="1" value="15" aria-label="Inclinazione del piattello in gradi"></label>
+        <label class="rng"><span>Giri \(n\)</span><output data-o="n">4000&nbsp;rpm</output><input type="range" data-i="n" min="1000" max="6000" step="250" value="4000" aria-label="Giri al minuto"></label>
+        <div><p class="d-h">Pistoncini</p><div class="dseg" role="group" aria-label="Numero di pistoncini">
+          <button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="7" aria-pressed="false">7</button><button type="button" data-n="8" aria-pressed="false">8</button><button type="button" data-n="9" aria-pressed="true">9</button>
+        </div></div>
+      </div>
+    </div>
+    <div>
+      <p>Il tamburo ruota, i pistoncini scorrono contro il piattello inclinato: l'<b>inclinazione</b> fissa la corsa, quindi cilindrata e portata.</p>
+      <div class="plate">\[ Q = \eta_V\, n\, V \qquad W = Q\,\Delta p \]</div>
+      <div class="read">
+        <p><span>Cilindrata \(V\)</span><b data-o="V"></b></p>
+        <p><span>Portata \(Q\)</span><b data-o="Q"></b></p>
+        <p><span>Potenza idraulica a 21&nbsp;MPa</span><b data-o="W"></b></p>
+        <p><span>Pulsazione della portata</span><b data-o="rip"></b></p>
+      </div>
+      <p class="note">\(\eta_V = 0{,}95\); cilindrata di 6&nbsp;cm³ a 18°. Un numero dispari di pistoncini pulsa meno di un numero pari anche maggiore.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. REGOLAZIONE -->
+<section class="slide" id="s-regolazione" data-title="Regolare la portata: valvola o pompa" data-section="Pompe e regolazione">
+  <h2 class="s-title">Regolare la portata: valvola o pompa</h2>
+  <div class="s-body grid-7-5 widget" data-widget="regolazione">
+    <div class="display rg-display">
+      <div class="dseg" role="group" aria-label="Tipo di regolazione">
+        <button type="button" data-m="v" aria-pressed="true">Valvola regolatrice</button>
+        <button type="button" data-m="p" aria-pressed="false">Retroazione sulla pompa</button>
+      </div>
+      <svg class="rg-svg" viewBox="0 0 1000 300" aria-label="Schema di regolazione"></svg>
+      <label class="rng"><span>Portata chiesta dalle utenze</span><output data-o="Q">8&nbsp;L/min</output><input type="range" data-i="Q" min="0" max="25" step="1" value="8" aria-label="Portata richiesta"></label>
+      <div class="rg-bars"></div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li><b>Valvola</b>: la pompa dà sempre la portata massima, la valvola scarica l'eccesso al serbatoio. Semplice, ma l'energia in più diventa <b>calore</b>.</li>
+        <li><b>Retroazione</b>: la pressione dell'impianto agisce su un pistoncino che inclina il piattello. La pompa dà solo la portata che serve.</li>
+      </ul>
+      <p class="note">Pompa da 25&nbsp;L/min a 21&nbsp;MPa. Senza regolazione la pressione seguirebbe la comprimibilità del liquido: salti di decine di MPa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. DISTRIBUTORE -->
+<section class="slide" id="s-distributore" data-title="La valvola distributrice a 4 vie e 3 posizioni" data-section="Valvole e attuatori">
+  <h2 class="s-title sm">La valvola distributrice a 4 vie e 3 posizioni</h2>
+  <div class="s-body grid-7-5 widget" data-widget="distributore">
+    <div class="display ds-display">
+      <svg class="ds-svg" viewBox="0 0 1000 560" aria-label="Valvola distributrice collegata a un martinetto"></svg>
+      <div class="dseg" role="group" aria-label="Posizione del cassetto">
+        <button type="button" data-pos="out" aria-pressed="false">Estrai</button>
+        <button type="button" data-pos="mid" aria-pressed="true">Neutro</button>
+        <button type="button" data-pos="in" aria-pressed="false">Rientra</button>
+      </div>
+    </div>
+    <div>
+      <p>Quattro vie: <b>P</b> alimentazione, <b>T</b> ritorno al serbatoio, <b>A</b> e <b>B</b> verso le due camere del martinetto.</p>
+      <ul class="points tight">
+        <li>Spostando il cassetto si sceglie quale camera riceve la pressione e quale scarica.</li>
+        <li>In <b>neutro</b> tutte le vie sono chiuse: l'olio resta intrappolato e il martinetto è bloccato.</li>
+        <li>Il comando può essere manuale, idraulico, pneumatico o elettrico (elettrovalvola con solenoidi).</li>
+      </ul>
+      <p class="note">Simbolo normalizzato: ogni quadrato è una posizione del cassetto.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. LE ALTRE VALVOLE -->
+<section class="slide" id="s-valvole" data-title="Le altre valvole" data-section="Valvole e attuatori">
+  <h2 class="s-title">Le altre valvole</h2>
+  <div class="s-body">
+    <table class="tbl vl-tbl">
+      <thead><tr><th scope="col">Valvola</th><th scope="col">Che cosa fa</th><th scope="col">Da ricordare</th></tr></thead>
+      <tbody>
+        <tr class="step"><th scope="row">Non ritorno</th><td>Lascia passare in un solo verso: una sfera o un cursore tenuto in sede da una molla</td><td>Dal verso sbagliato la pressione stessa la tiene chiusa</td></tr>
+        <tr class="step"><th scope="row">Sicurezza</th><td>Derivata, scarica al serbatoio in caso di sovrapressione</td><td>Tarata dal 20 al 40&nbsp;% sopra il nominale: 25–29&nbsp;MPa</td></tr>
+        <tr class="step"><th scope="row">Sequenza</th><td>Alimenta una seconda manovra solo a fine della prima</td><td>Portello, poi carrello: a fine corsa la pressione sale e apre la valvola</td></tr>
+        <tr class="step"><th scope="row">Riduttrice</th><td>Dà a un'utenza una pressione minore di quella dell'impianto</td><td>Sente la pressione a valle e strozza l'alimentazione</td></tr>
+        <tr class="step"><th scope="row">A navetta</th><td>Collega un'utenza al circuito normale o a quello d'emergenza</td><td>È il componente che rende operativa la ridondanza</td></tr>
+        <tr class="step"><th scope="row">Di esclusione</th><td>Chiude l'ingresso della pompa</td><td>In caso d'incendio riduce l'olio in circolazione</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================================================== 18. SERVOVALVOLA -->
+<section class="slide" id="s-servovalvola" data-title="La servovalvola a doppio ugello" data-section="Valvole e attuatori">
+  <h2 class="s-title">La servovalvola a doppio ugello</h2>
+  <div class="s-body grid-7-5 widget" data-widget="servovalvola">
+    <div class="display sv-display">
+      <svg class="sv-svg" viewBox="0 0 1000 470" aria-label="Valvola pilota a doppio ugello e valvola principale"></svg>
+      <label class="rng"><span>Segnale di comando: posizione dell'otturatore \(\alpha\)</span><output data-o="a">0,50</output><input type="range" data-i="a" min="0.1" max="0.9" step="0.01" value="0.5" aria-label="Posizione dell'otturatore"></label>
+    </div>
+    <div>
+      <p>Una valvola <b>proporzionale</b> a due stadi: un piccolo segnale elettrico sposta l'otturatore, lo sbilanciamento fra \(p_A\) e \(p_B\) muove il cassetto principale, che governa potenze idrauliche elevate.</p>
+      <div class="plate">\[ p_A = \frac{\alpha\,K_2\,p_S + K_1\,p_0}{K_1 + \alpha\,K_2} \]<p class="note">\(p_B\) uguale con \(1-\alpha\) al posto di \(\alpha\). Qui \(K_1 = K_2\), \(p_S = 21\ \mathrm{MPa}\), \(p_0 \approx 0\).</p></div>
+      <p class="note">È un partitore idraulico pilotato, ed è la porta d'accesso ai comandi di volo fly-by-wire.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. ATTUATORI -->
+<section class="slide" id="s-attuatori" data-title="Martinetti e motori idraulici" data-section="Valvole e attuatori">
+  <h2 class="s-title">Martinetti e motori idraulici</h2>
+  <div class="s-body grid-2">
+    <div>
+      <h3>I martinetti</h3>
+      <ul class="points tight">
+        <li class="step" data-step="1">A <b>semplice</b> o <b>doppio effetto</b>: il fluido spinge in un verso o in entrambi.</li>
+        <li class="step" data-step="1">Stelo <b>singolo</b> o <b>passante</b>: con lo stelo passante le due aree e le due forze sono uguali.</li>
+        <li class="step" data-step="1">Ancorati sullo stelo o sul corpo; il <b>telescopico</b> dà corse lunghe in poco spazio.</li>
+        <li class="step" data-step="2">Reggono solo <b>carichi assiali</b>: ogni carico trasversale va scaricato altrove.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>I motori idraulici</h3>
+      <ul class="points tight">
+        <li class="step" data-step="3">Sono pompe fatte funzionare al contrario: entra una portata, esce una rotazione.</li>
+        <li class="step" data-step="3"><b>Lenti</b> da 30 a 300&nbsp;rpm, <b>veloci</b> da 300 a 3000&nbsp;rpm; a bordo soprattutto a pistoncini e a ingranaggi.</li>
+      </ul>
+      <div class="plate step" data-step="4">\[ \text{pompa: } C_R = \frac{Q\,\Delta p}{\eta_G\,\omega} \qquad \text{motore: } C_R = \eta_G\,\frac{Q\,\Delta p}{\omega} \]<p class="note">Le perdite si pagano sempre: cambia solo il verso del flusso di potenza.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. ACCUMULATORE -->
+<section class="slide" id="s-accumulatore" data-title="L'accumulatore a gas" data-section="Gli accessori">
+  <h2 class="s-title sm">L'accumulatore a gas</h2>
+  <div class="s-body grid-7-5 widget" data-widget="accumulatore">
+    <div class="display ac-display">
+      <svg class="acc-svg" viewBox="0 0 1000 470" aria-label="Accumulatore a pistone e curve di carica e scarica"></svg>
+      <div class="acc-ctl">
+        <label class="rng"><span>Precarica \(p_P\)</span><output data-o="pP">10&nbsp;MPa</output><input type="range" data-i="pP" min="4" max="18" step="0.5" value="10" aria-label="Pressione di precarica"></label>
+        <label class="rng"><span>Minima utile \(p_m\)</span><output data-o="pm">14&nbsp;MPa</output><input type="range" data-i="pm" min="8" max="20" step="0.5" value="14" aria-label="Pressione minima di lavoro"></label>
+        <label class="rng"><span>Olio da erogare \(V_U\)</span><output data-o="VU">1,0&nbsp;L</output><input type="range" data-i="VU" min="0.2" max="3" step="0.1" value="1" aria-label="Volume d'olio da erogare in litri"></label>
+      </div>
+    </div>
+    <div>
+      <p>Azoto e olio separati da un pistone. Si carica <b>lentamente</b> (isoterma) e si scarica <b>in fretta</b> (adiabatica) quando serve.</p>
+      <div class="plate">\[ V_T = \frac{V_U}{\dfrac{p_P}{p_M}\left[\left(\dfrac{p_M}{p_m}\right)^{1/\gamma} - 1\right]} \]<p class="note">\(p_M = 21\ \mathrm{MPa}\), \(\gamma = 1{,}4\); il volume teorico si maggiora del 30&nbsp;%.</p></div>
+      <div class="read">
+        <p><span>Volume teorico \(V_T\)</span><b data-o="VT"></b></p>
+        <p><span>Volume di progetto, +30&nbsp;%</span><b data-o="VP"></b></p>
+      </div>
+      <p class="note">Serve in emergenza, aiuta le pompe nei picchi, smorza pulsazioni e colpi d'ariete.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 21. SERBATOIO E FILTRI -->
+<section class="slide" id="s-serbatoio" data-title="Serbatoio e filtri" data-section="Gli accessori">
+  <h2 class="s-title">Serbatoio e filtri</h2>
+  <div class="s-body grid-6-6">
+    <svg class="rs-svg" viewBox="0 0 760 600" role="img" aria-label="Serbatoio idraulico con le linee di mandata e di ritorno">
+      <rect class="rs-tank" x="160" y="130" width="400" height="360" rx="20"/>
+      <rect class="rs-oil" x="166" y="250" width="388" height="234" rx="14"/>
+      <path class="rs-lvl" d="M166,250 H554"/>
+      <g class="step" data-step="1"><path class="rs-air" d="M260,130 V60 H80" marker-start="url(#arr-ink)"/><text class="rs-l" x="80" y="46">pressurizzazione: qualche bar</text></g>
+      <g class="step" data-step="2"><path class="rs-main" d="M300,320 V560 H80"/><text class="rs-l hp" x="80" y="590">alle pompe principali</text><text class="rs-s" x="312" y="316">pesca in alto</text></g>
+      <g class="step" data-step="3"><path class="rs-aux" d="M420,484 V560 H700"/><text class="rs-l hp" x="700" y="590" text-anchor="end">alle pompe ausiliarie</text><text class="rs-s" x="432" y="470">dal fondo</text></g>
+      <g class="step" data-step="4"><path class="rs-ret" d="M740,180 H600 V290 H550" marker-end="url(#arr-lp)"/><rect class="rs-filter" x="584" y="160" width="36" height="44" rx="4"/><text class="rs-l lp" x="740" y="118" text-anchor="end">ritorno filtrato</text></g>
+      <g class="step" data-step="5"><rect class="rs-glass" x="560" y="300" width="20" height="130" rx="4"/><text class="rs-s" x="548" y="412" text-anchor="end">finestrella di livello</text></g>
+    </svg>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="2">La mandata principale <b>non pesca dal fondo</b>: lascia le impurità e una riserva.</li>
+        <li class="step" data-step="3">Esaurita o contaminata la riserva alta, l'emergenza ha ancora l'olio del fondo: <b>ridondanza a costo zero</b>.</li>
+        <li class="step" data-step="4">I <b>filtri</b> (da 5 a 50&nbsp;µm) stanno di solito sul ritorno: lì le perdite di carico non danneggiano la pompa.</li>
+        <li class="step" data-step="5">Se il filtro s'intasa si apre un <b>by-pass</b> e scatta l'indicatore di Δp: meglio olio sporco che nessun olio ai comandi.</li>
+      </ul>
+      <p class="note step" data-step="5">Il serbatoio separa l'aria, assorbe le variazioni di volume e dissipa calore. Pressurizzato, tiene la pompa lontana dalla cavitazione in quota.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. GUARNIZIONI E TUBAZIONI -->
+<section class="slide" id="s-guarnizioni" data-title="Guarnizioni e tubazioni" data-section="Gli accessori">
+  <h2 class="s-title">Guarnizioni e tubazioni</h2>
+  <div class="s-body grid-6-6 widget" data-widget="oring">
+    <div class="display or-display">
+      <svg class="or-svg" viewBox="0 0 800 420" aria-label="Sezione di un O-ring nella sua scanalatura"></svg>
+      <div class="or-ctl">
+        <div class="dseg" role="group" aria-label="Pressione">
+          <button type="button" data-s="0" aria-pressed="true">A riposo</button>
+          <button type="button" data-s="1" aria-pressed="false">In pressione</button>
+          <button type="button" data-s="2" aria-pressed="false">Troppa pressione</button>
+        </div>
+        <button type="button" class="dbtn" data-act="ring" aria-pressed="false">Anello antiestrusione</button>
+      </div>
+      <p class="or-msg d-note" aria-live="polite"></p>
+    </div>
+    <div>
+      <p>L'<b>O-ring</b> chiude il gioco fra parti in moto. La pressione lo schiaccia contro la scanalatura e lo fa tenere meglio; troppa pressione lo <b>estrude</b> nel gioco e lo consuma.</p>
+      <table class="tbl mini">
+        <caption>Velocità indicative dell'olio nelle tubazioni</caption>
+        <thead><tr><th scope="col">Linea</th><th scope="col">Velocità</th><th scope="col">Materiale tipico</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Aspirazione</th><td>1,2&nbsp;m/s</td><td>lontani dalla cavitazione</td></tr>
+          <tr><th scope="row">Mandata</th><td>5,0&nbsp;m/s</td><td>acciaio inossidabile</td></tr>
+          <tr><th scope="row">Ritorno</th><td>2,5&nbsp;m/s</td><td>lega di alluminio</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Tubi corti, rettilinei e con curve ampie; tratti flessibili dove l'organo si muove. Misure e raccordi seguono le norme MIL.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 23. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Cinque idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Cinque idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big">
+      <li class="step">La forza viene dalla <b>pressione</b>, la velocità dalla <b>portata</b>: \(F = p\,A\), \(\dot x = Q/A\).</li>
+      <li class="step">A bordo si sceglie l'<b>olio</b>: alta pressione, quasi incomprimibile, quindi pistoni piccoli e perdite senza esplosioni.</li>
+      <li class="step">Più <b>circuiti indipendenti</b>, con fluidi separati: si trasferisce potenza, mai olio.</li>
+      <li class="step">L'impianto lavora a <b>pressione costante</b>; la pompa a cilindrata variabile dà solo la portata che serve.</li>
+      <li class="step">Valvole, servovalvole e accumulatori trasformano la pressione in <b>comandi</b> sicuri, anche in emergenza.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 24. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>

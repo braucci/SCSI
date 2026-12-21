@@ -992,6 +992,10 @@ window.CORSO_CATALOG = {
         {
           "label": "Apri la monografia",
           "url": "pdf/Impianti_di_bordo.pdf"
+        },
+        {
+          "label": "Slide interattive (10 lezioni)",
+          "url": "impianti/index.html"
         }
       ],
       "featured": true
@@ -1359,6 +1363,27 @@ window.CORSO_CATALOG = {
       ],
       "year": 5,
       "byline": "Volo rettilineo uniforme orizzontale — metodo grafico, metodo analitico e inviluppo di volo; accompagna la monografia «Volo livellato — calcolo delle velocità»."
+    },
+    {
+      "id": "slide-impianti",
+      "section": "slide",
+      "area": "slide",
+      "title": "Gli impianti di bordo — dieci lezioni interattive",
+      "code": "SLIDE · IMPIANTI",
+      "meta": "Slide interattive · Impianti & Sistemi di bordo · V anno · UdA 5 · 10 presentazioni · 194 slide · 85 interattivi",
+      "description": "Non PDF da sfogliare ma <em>presentazioni interattive</em> che si aprono nel browser, una per impianto, da seguire in ordine come le tappe di una rotta: <em>elettrico</em>, <em>oleodinamico</em>, <em>pneumatico</em>, <em>antighiaccio</em>, <em>pressurizzazione e condizionamento</em>, <em>ossigeno</em>, <em>combustibile</em>, <em>sicurezza e antincendio</em>, <em>carrello d'atterraggio</em> e <em>strumenti di bordo</em>. Ogni slide si costruisce a passi; i display in stile ECAM permettono di provare dal vivo ciò che si studia: il simulatore dell'impianto elettrico di un bimotore di linea e il peso dei cavi al variare della tensione, i circuiti verde, blu e giallo dell'A320 con PTU e RAT, la regolazione dello spillamento, il punto in cui le gocce sopraffuse colpiscono il profilo e i boots pneumatici, il diagramma di pressurizzazione e il ciclo bootstrap, il pannello degli allarmi con la logica a due sensori, la legge di reazione dell'ammortizzatore oleopneumatico e l'<em>antiskid</em>, l'altimetro con il calaggio, il variometro con il suo capillare, l'orizzonte artificiale e il virosbandometro. Il portale del percorso segna le lezioni già studiate (il segno resta sul dispositivo dello studente) e indica la tappa da cui riprendere; ogni lezione si può anche scaricare in un archivio .zip e studiare senza connessione. Teoria per esteso ed esercizi svolti passo passo sono nella monografia collegata; i valori numerici sono ricalcolati in modo indipendente.",
+      "links": [
+        {
+          "label": "Apri il percorso",
+          "url": "impianti/index.html"
+        },
+        {
+          "label": "Monografia collegata",
+          "url": "pdf/Impianti_di_bordo.pdf"
+        }
+      ],
+      "year": 5,
+      "byline": "Percorso a dieci tappe per la LIM e per lo studio a casa — accompagna la monografia «Gli impianti di bordo» (<em>MON · IMPIANTI</em>)"
     },
     {
       "id": "doc-070",

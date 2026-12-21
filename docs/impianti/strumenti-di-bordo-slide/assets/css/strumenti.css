@@ -1,0 +1,104 @@
+/* ==========================================================================
+   Stili specifici della presentazione sull'strumenti di bordo
+   ========================================================================== */
+
+:root { --hp: #c4410f; --hp-soft: #f6d9cc; --lp: #1c55cf; --lp-soft: #d3e0fa; }
+[data-theme="cockpit"] { --hp: #ff7a45; --hp-soft: #4a2418; --lp: #5aa9ff; --lp-soft: #17304d; }
+
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes bus-in { to { transform: scaleX(1); } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.mk-ink { fill: var(--ink-2); }
+.mk-hp { fill: var(--hp); }
+.mk-lp { fill: var(--lp); }
+
+/* ---------- copertina ---------- */
+.cover { padding: 0; }
+.cover-grid { display: grid; grid-template-columns: 1fr 640px; gap: 40px; height: 100%; padding: 80px 120px 0 120px; align-items: center; }
+.cover-ata { font-size: 28px; color: var(--ink-2); margin: 0 0 18px; }
+.cover h1 { font: 700 128px/.98 var(--f-head); letter-spacing: -0.012em; margin: 0 0 30px; max-width: 980px; }
+.cover-sub { font-size: 38px; line-height: 1.3; color: var(--ink-2); margin: 0 0 64px; max-width: 900px; }
+.cover-author { border-left: 6px solid var(--accent); padding: 4px 0 4px 26px; }
+.cover-author p { margin: 0; }
+.cover-author .who { font: 600 44px/1.15 var(--f-head); }
+.cover-author .where { font-size: 30px; color: var(--ink-2); }
+.cover-hint { margin-top: 56px; font-size: 24px; color: var(--ink-2); }
+.cover-sch { width: 640px; height: 780px; overflow: hidden; }
+
+/* ---------- letture numeriche ---------- */
+.read { display: grid; gap: 6px; margin: 16px 0; }
+.read p { margin: 0 !important; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; border-bottom: 1px solid var(--line); padding: 6px 0; font-size: 27px; }
+.read b { font: 600 29px var(--f-mono); color: var(--accent); white-space: nowrap; }
+/* ---------- confronti ---------- */
+.vs-col.a h3 { color: var(--accent); }
+.vs-col.b h3 { color: var(--hp); }
+.pm li.neu::before { content: '\2192'; color: var(--ink-2); }
+.vs-col.plus h3 { color: var(--ok); }
+.vs-col.minus h3 { color: var(--bad); }
+
+
+:root { --sky: #3b86d1; --gnd: #8a5a2b; --needle: #1b2a33; --dialf: #1a2933; --amb: #e0a020; }
+[data-theme="cockpit"] { --sky: #2f74b8; --gnd: #7a4f26; --needle: #e6eef3; --dialf: #0c161d; --amb: #ffb224; }
+
+/* ---------- copertina ---------- */
+.cv-case { fill: #1b2329; }
+.cv-sky { fill: var(--sky); }
+.cv-gnd { fill: var(--gnd); }
+.cv-line { stroke: #fff; stroke-width: 5; }
+.cv-lad { stroke: #fff; stroke-width: 4; opacity: .85; }
+.cv-ring { fill: none; stroke: #2c363d; stroke-width: 14; }
+.cv-tick { stroke: #fff; stroke-width: 6; }
+.cv-plane { fill: none; stroke: #ffb224; stroke-width: 12; stroke-linejoin: round; stroke-linecap: round; }
+.cv-dot { fill: #ffb224; }
+.cv-hor { transform-box: view-box; transform-origin: 320px 340px; }
+.cover.active .cv-hor { animation: bank 7s ease-in-out infinite; }
+@keyframes bank { 0%, 100% { transform: rotate(0deg) translateY(0); } 30% { transform: rotate(-22deg) translateY(18px); } 70% { transform: rotate(16deg) translateY(-12px); } }
+.cv-msg { font: 700 40px var(--f-head); fill: var(--ink); opacity: 0; }
+.cv-msg.s { font: 500 30px var(--f-body); fill: var(--ink-2); }
+.cover.active .cv-msg { animation: fade-in .6s 1.2s forwards; }
+
+/* ---------- controlli ---------- */
+.w-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; margin-top: 12px; }
+.w-ctl.three { grid-template-columns: repeat(3, 1fr); gap: 0 26px; }
+.w-ctl.three .rng > span { font-size: 21px; }
+.vs-ctl, .gy-ctl { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 14px 0 6px; }
+.vs-ctl .dbtn, .vs-ctl .dseg button, .gy-ctl .dseg button, .tc-display .dseg button { font-size: 21px; padding: 11px 15px; }
+.tc-display .dseg { margin-top: 12px; }
+.vi-btn { margin-top: 4px; font-size: 21px; padding: 11px 15px; }
+.tc-svg, .pr-svg, .al-svg, .vs-svg, .an-svg, .ve-svg, .gy-svg, .oz-svg, .er-svg, .vi-svg, .gb-svg { width: 100%; height: auto; display: block; }
+.tc-g { transition: opacity .6s ease; }
+
+/* ---------- bussola e capsula ---------- */
+.bu-svg, .cp-svg { width: 100%; height: auto; max-height: 720px; }
+.bu-case { fill: #1b2329; }
+.bu-card { fill: #f1ede4; stroke: #7d7466; stroke-width: 3; }
+.bu-tk { stroke: #1b2329; stroke-width: 5; }
+.bu-l { font: 700 48px var(--f-head); fill: #1b2329; }
+.bu-l.n { fill: #c4410f; }
+.bu-fede { stroke: #ffb224; stroke-width: 8; stroke-linecap: round; }
+.bu-s { font: 500 25px var(--f-body); fill: var(--ink-2); }
+.slide.active .bu-rose { transform-box: view-box; transform-origin: 260px 260px; animation: swing 6s ease-in-out infinite; }
+@keyframes swing { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(14deg); } 45% { transform: rotate(-9deg); } 70% { transform: rotate(5deg); } 85% { transform: rotate(-2deg); } }
+.cp-case { fill: var(--surface); stroke: var(--ink-2); stroke-width: 4; }
+.cp-c { fill: var(--chip, #c9d3da); stroke: var(--ink); stroke-width: 3; }
+[data-theme="cockpit"] .cp-c { fill: #5d7180; }
+.cp-lev { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; }
+.cp-piv { fill: var(--ink); }
+.cp-in { stroke: var(--accent); stroke-width: 10; }
+.cp-out { stroke: var(--amb); stroke-width: 10; }
+.cp-l { font: 600 26px var(--f-body); fill: var(--ink); }
+.cp-l.s { font-weight: 400; fill: var(--ink-2); font-size: 24px; }
+.slide.active .cp-caps { transform-box: fill-box; transform-origin: 50% 50%; animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scaleY(1.35); } }
+.cp-tbl td, .cp-tbl th { font-size: 26px; }
+.cp-tbl tbody th { width: 26%; }
+.qn-tbl tbody th { width: 12%; font: 700 34px var(--f-head); color: var(--accent); }
+.qn-tbl td { font-size: 29px; }
+
+/* ---------- schede ---------- */
+.cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 30px; }
+.card { background: var(--surface); border-top: 6px solid var(--accent); padding: 22px 28px; border-radius: 4px; }
+.card h3 { font-size: 42px !important; }
+.card p { font-size: 28px; line-height: 1.38; }
+.points.big.six li { font-size: 34px; margin-bottom: 22px; }

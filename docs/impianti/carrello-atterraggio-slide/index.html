@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il carrello d'atterraggio — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM sul carrello d'atterraggio: configurazioni, retrazione, ammortizzatore oleopneumatico, freni, antiskid, pneumatici e ruote.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/carrello.css">
+</head>
+<body>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hp" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-lp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-lp" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 32</p>
+      <h1>Il carrello d'atterraggio</h1>
+      <p class="cover-sub">Gambe, ammortizzatori, freni e ruote: il sistema che porta a terra il velivolo e lo ferma</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Una gamba di carrello si estrae dalla fusoliera, tocca terra e l'ammortizzatore si comprime">
+      <path class="cv-ground" d="M0,652 H640"/>
+      <g class="cv-air">
+        <g class="cv-gear">
+          <rect class="cv-outer" x="408" y="150" width="44" height="290" rx="6"/>
+          <path class="cv-link" d="M452,420 L486,470 L444,512"/>
+          <g class="cv-lower">
+            <rect class="cv-inner" x="417" y="420" width="26" height="140" rx="4"/>
+            <circle class="cv-tyre" cx="430" cy="560" r="90"/>
+            <circle class="cv-rim" cx="430" cy="560" r="44"/>
+            <circle class="cv-hub" cx="430" cy="560" r="10"/>
+          </g>
+        </g>
+        <path class="cv-fus" d="M0,0 H640 V150 Q640,205 590,205 H0 Z"/>
+        <path class="cv-well" d="M90,205 H540"/>
+        <g class="cv-win"><circle cx="60" cy="60" r="14"/><circle cx="130" cy="60" r="14"/><circle cx="200" cy="60" r="14"/><circle cx="270" cy="60" r="14"/><circle cx="340" cy="60" r="14"/><circle cx="410" cy="60" r="14"/><circle cx="480" cy="60" r="14"/><circle cx="550" cy="60" r="14"/></g>
+        <circle class="cv-pivot" cx="430" cy="150" r="12"/>
+      </g>
+      <text class="cv-msg" x="320" y="715" text-anchor="middle">Contatto</text>
+      <text class="cv-msg s" x="320" y="756" text-anchor="middle">e l'ammortizzatore lavora</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-compiti"><span class="mg-n">1</span><span class="mg-t">Compiti e configurazioni</span><span class="mg-d">Perché tre gambe, perché il ruotino davanti</span></button></li>
+      <li><button type="button" data-goto="s-retrazione"><span class="mg-n">2</span><span class="mg-t">Retrazione ed estrazione</span><span class="mg-d">Il cinematismo, l'attuazione, le sicurezze</span></button></li>
+      <li><button type="button" data-goto="s-oleo"><span class="mg-n">3</span><span class="mg-t">L'ammortizzatore</span><span class="mg-d">Legge di reazione, rendimento, corsa</span></button></li>
+      <li><button type="button" data-goto="s-freni"><span class="mg-n">4</span><span class="mg-t">I freni</span><span class="mg-d">Dischi multipli, coppia, calore</span></button></li>
+      <li><button type="button" data-goto="s-antiskid"><span class="mg-n">5</span><span class="mg-t">Antiskid, pneumatici e ruote</span><span class="mg-d">Aderenza, spazio d'arresto, deriva</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">6</span><span class="mg-t">Sintesi</span><span class="mg-d">Sei idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. COMPITI -->
+<section class="slide" id="s-compiti" data-title="I quattro compiti del carrello" data-section="Compiti e configurazioni">
+  <h2 class="s-title">I quattro compiti del carrello</h2>
+  <div class="s-body">
+    <table class="tbl ca-tbl">
+      <thead><tr><th scope="col">Compito</th><th scope="col">Conseguenza progettuale</th></tr></thead>
+      <tbody>
+        <tr class="step"><th scope="row">Stazionamento a terra</th><td>almeno <b>tre punti</b> di contatto; ruote, alcune orientabili</td></tr>
+        <tr class="step"><th scope="row">Spostamenti a terra</th><td>ruote, <b>sterzo</b> e <b>freni</b>; appoggio stabile; assorbire le asperità senza trasmettere forze troppo grandi</td></tr>
+        <tr class="step"><th scope="row">Corsa di decollo</th><td>controllo fino alla velocità di decollo; poter <b>ruotare</b> fino all'incidenza necessaria senza toccare il terreno</td></tr>
+        <tr class="step"><th scope="row">Atterraggio</th><td>assorbire e dissipare l'<b>energia cinetica verticale</b></td></tr>
+      </tbody>
+    </table>
+    <p class="plate step">Il carrello pesa il 3–5&nbsp;% del velivolo e il 15–20&nbsp;% del peso a vuoto, e tocca struttura, aerodinamica, impianti e meccanica del volo: ritroveremo martinetti, azoto in pressione e rilevatori di temperatura.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 4. CONFIGURAZIONI -->
+<section class="slide" id="s-config" data-title="Quante ruote, quante gambe" data-section="Compiti e configurazioni">
+  <h2 class="s-title">Quante ruote, quante gambe</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <svg class="ft-svg" viewBox="0 0 760 520" role="img" aria-label="Disposizioni delle ruote viste da sotto: singola, doppia, tandem, doppia in tandem, doppia tripla">
+        <g class="ft" transform="translate(60,90)"><rect x="-14" y="-34" width="28" height="68" rx="6"/></g>
+        <g class="ft" transform="translate(195,90)"><rect x="-44" y="-34" width="28" height="68" rx="6"/><rect x="16" y="-34" width="28" height="68" rx="6"/><path d="M-16,0 H16"/></g>
+        <g class="ft" transform="translate(340,90)"><rect x="-14" y="-80" width="28" height="68" rx="6"/><rect x="-14" y="12" width="28" height="68" rx="6"/><path d="M0,-12 V12"/></g>
+        <g class="ft" transform="translate(580,90)"><rect x="-44" y="-80" width="28" height="68" rx="6"/><rect x="16" y="-80" width="28" height="68" rx="6"/><rect x="-44" y="12" width="28" height="68" rx="6"/><rect x="16" y="12" width="28" height="68" rx="6"/><path d="M-16,-46 H16 M-16,46 H16 M0,-46 V46"/></g>
+        <g class="ft" transform="translate(380,355)"><rect x="-44" y="-126" width="28" height="68" rx="6"/><rect x="16" y="-126" width="28" height="68" rx="6"/><rect x="-44" y="-34" width="28" height="68" rx="6"/><rect x="16" y="-34" width="28" height="68" rx="6"/><rect x="-44" y="58" width="28" height="68" rx="6"/><rect x="16" y="58" width="28" height="68" rx="6"/><path d="M-16,-92 H16 M-16,0 H16 M-16,92 H16 M0,-92 V92"/></g>
+        <text class="ft-l" x="60" y="210" text-anchor="middle">singola</text>
+        <text class="ft-l" x="195" y="210" text-anchor="middle">doppia</text>
+        <text class="ft-l" x="340" y="210" text-anchor="middle">tandem</text>
+        <text class="ft-l" x="580" y="210" text-anchor="middle">doppia in tandem</text>
+        <text class="ft-l" x="470" y="365">doppia tripla</text>
+        <text class="ft-s" x="20" y="300">più carico sulla gamba,</text>
+        <text class="ft-s" x="20" y="334">più ruote: la pista</text>
+        <text class="ft-s" x="20" y="368">sopporta solo una certa</text>
+        <text class="ft-s" x="20" y="402">pressione di contatto</text>
+      </svg>
+    </div>
+    <div>
+      <h3 class="d-title">Perché tre gambe</h3>
+      <ul class="points tight">
+        <li class="step">Tre punti sono il minimo per un appoggio dato solo dal carrello.</li>
+        <li class="step">Meno combinazioni d'impatto col terreno, meno peso del carrello.</li>
+        <li class="step">Più di tre gambe per ripartire carichi molto grandi (Boeing 747).</li>
+      </ul>
+      <p class="plate step">Le due gambe <b>principali</b>, vicine al baricentro, portano circa il <b>90&nbsp;%</b> del peso; il <b>ruotino</b>, lontano, circa il <b>10&nbsp;%</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. BARICENTRO -->
+<section class="slide" id="s-baricentro" data-title="Dove sta il baricentro" data-section="Compiti e configurazioni">
+  <h2 class="s-title sm">Dove sta il baricentro</h2>
+  <div class="s-body grid-7-5 widget" data-widget="baricentro">
+    <div class="display bc-display">
+      <svg class="bc-svg" viewBox="0 0 1000 370" aria-label="Velivolo di fianco, baricentro e reazioni del carrello"></svg>
+      <div class="w-ctl">
+        <label class="rng"><span>Passo \(p\)</span><output data-o="p">12&nbsp;m</output><input type="range" data-i="p" min="8" max="16" step="0.5" value="12" aria-label="Passo del carrello"></label>
+        <label class="rng"><span>Quota sul principale</span><output data-o="s">90&nbsp;%</output><input type="range" data-i="s" min="80" max="95" step="1" value="90" aria-label="Quota di peso sul carrello principale"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ 0{,}9\,W\,a = 0{,}1\,W\,b \qquad a + b = p \]<p class="note">Equilibrio dei momenti rispetto al baricentro; velivolo da 78&nbsp;000&nbsp;kg.</p></div>
+      <div class="read">
+        <p><span>Baricentro davanti al principale, \(a\)</span><b data-o="a"></b></p>
+        <p><span>Baricentro dietro il ruotino, \(b\)</span><b data-o="b"></b></p>
+        <p><span>Carico sul principale</span><b data-o="Rm"></b></p>
+        <p><span>Carico sul ruotino</span><b data-o="Rn"></b></p>
+      </div>
+      <p class="note">Il baricentro sta quasi sopra il principale. Il ruotino non serve a sostenere: serve a stabilizzare.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. GROUND LOOP -->
+<section class="slide" id="s-groundloop" data-title="Ruotino davanti o dietro" data-section="Compiti e configurazioni">
+  <h2 class="s-title sm">Ruotino davanti o dietro</h2>
+  <div class="s-body grid-7-5 widget" data-widget="groundloop">
+    <div class="display gl-display">
+      <svg class="gl-svg" viewBox="0 0 1000 380" aria-label="Velivolo visto dall'alto in corsa sulla pista dopo un disturbo laterale"></svg>
+      <div class="gl-ctl">
+        <div class="dseg" role="group" aria-label="Configurazione">
+          <button type="button" data-c="tri" aria-pressed="true">Ruotino anteriore</button>
+          <button type="button" data-c="tail" aria-pressed="false">Ruotino posteriore</button>
+        </div>
+        <button type="button" class="dbtn primary" data-act="go">Disturbo laterale</button>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>In curva la forza d'inerzia agisce nel <b>baricentro</b>; le ruote principali, che fanno presa, sono il perno.</li>
+        <li><b>Ruotino anteriore</b>: le principali sono dietro il baricentro e la coppia raddrizza, come le penne di una freccia.</li>
+        <li><b>Ruotino posteriore</b>: le principali sono davanti e la coppia accentua la curva, fino al <i>ground loop</i>.</li>
+      </ul>
+      <p class="note">Il ruotino anteriore dà anche assetto orizzontale, buona visibilità e niente ribaltamento in frenata.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 7. RETRAZIONE -->
+<section class="slide" id="s-retrazione" data-title="Il cinematismo di retrazione" data-section="Retrazione ed estrazione">
+  <h2 class="s-title sm">Il cinematismo di retrazione</h2>
+  <div class="s-body grid-7-5 widget" data-widget="cinematismo">
+    <div class="display rt-display">
+      <svg class="rt-svg" viewBox="0 0 1000 380" aria-label="Gamba del carrello con controvento ripiegabile e martinetto"></svg>
+      <div class="rt-ctl">
+        <div class="dseg" role="group" aria-label="Sensore di schiacciamento">
+          <button type="button" data-w="gnd" aria-pressed="true">A terra</button>
+          <button type="button" data-w="air" aria-pressed="false">In volo</button>
+        </div>
+        <button type="button" class="dbtn" data-act="up">Retrai</button>
+        <button type="button" class="dbtn" data-act="down">Estrai</button>
+        <button type="button" class="dbtn" data-act="emer">Emergenza: per gravità</button>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Il <b>controvento</b> è fatto di due aste: a carrello giù si allineano e formano un arco a tre cerniere, che porta il carico senza flettersi.</li>
+        <li>Un <b>blocco</b> impedisce al ginocchio di piegarsi, giù e su.</li>
+        <li>Estraendo, la gamba va <b>all'indietro</b>: peso e vento relativo aiutano il martinetto, e in emergenza bastano da soli.</li>
+      </ul>
+      <p class="note">Prova a retrarre con il velivolo a terra.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8. ATTUAZIONE E SICUREZZE -->
+<section class="slide" id="s-sicurezze" data-title="Attuazione e sicurezze" data-section="Retrazione ed estrazione">
+  <h2 class="s-title">Attuazione e sicurezze</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <p class="lead step" data-step="1">Si muove quasi sempre con <b>martinetti idraulici</b>; sui piccoli velivoli senza impianto idraulico, con martinetti elettrici.</p>
+      <p class="step" data-step="1">Dove si può, un solo martinetto muove portello e gamba insieme: meno peso, più affidabilità. Anche i blocchi, giù e su, sono martinetti.</p>
+    </div>
+    <div>
+      <p class="d-title step" data-step="2">Due sicurezze obbligatorie</p>
+      <ol class="src-list">
+        <li class="step" data-step="2"><b>Estrazione di emergenza</b> indipendente da quella principale, per un guasto all'impianto idraulico o elettrico.</li>
+        <li class="step" data-step="3">La retrazione riceve il consenso dal <b>sensore di schiacciamento</b> sulla gamba (<i>weight-on-wheels</i>): a terra il carrello non si chiude.</li>
+      </ol>
+      <p class="plate step" data-step="4">Il carrello chiede quindi un impianto idraulico e un impianto elettrico di una certa importanza.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. OLEOPNEUMATICO -->
+<section class="slide" id="s-oleo" data-title="L'ammortizzatore oleopneumatico" data-section="L'ammortizzatore">
+  <h2 class="s-title sm">L'ammortizzatore oleopneumatico</h2>
+  <div class="s-body grid-5-7">
+    <svg class="ol-svg" viewBox="0 0 520 700" role="img" aria-label="Sezione dell'ammortizzatore: camera del gas, olio, strozzatura, pistone e ruota">
+      <rect class="ol-cyl" x="140" y="20" width="240" height="470" rx="12"/>
+      <rect class="ol-oil" x="152" y="32" width="216" height="446" rx="6"/>
+      <rect class="ol-gas" x="152" y="32" width="216" height="170" rx="6"/>
+      <rect class="ol-plate" x="152" y="292" width="216" height="16"/>
+      <rect class="ol-hole" x="248" y="292" width="24" height="16"/>
+      <g class="ol-move">
+        <rect class="ol-rod" x="196" y="380" width="128" height="250" rx="6"/>
+        <circle class="ol-wheel" cx="260" cy="640" r="44"/>
+      </g>
+      <text class="ol-l step" data-step="1" x="390" y="110">gas (azoto)</text>
+      <text class="ol-l s step" data-step="1" x="390" y="140">la molla</text>
+      <text class="ol-l step" data-step="2" x="390" y="295">strozzatura</text>
+      <text class="ol-l s step" data-step="2" x="390" y="325">il freno</text>
+      <text class="ol-l step" data-step="2" x="390" y="420">olio</text>
+      <text class="ol-l step" data-step="3" x="10" y="560">pistone</text>
+      <text class="ol-l s step" data-step="3" x="10" y="590">area A</text>
+    </svg>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">Il <b>gas</b> accumula energia e ne restituisce gran parte: forza legata allo <b>schiacciamento</b>.</li>
+        <li class="step" data-step="2">L'<b>olio</b> trafila nella strozzatura e dissipa: forza legata alla <b>velocità</b> di schiacciamento.</li>
+      </ul>
+      <div class="plate step" data-step="3">\[ R = A\,p_0\left(\frac{V_0}{V_0 - A\,\delta}\right)^{\gamma} + K A^3\,\dot\delta^{\,2} \]<p class="note">Componente statica (un accumulatore a gas) più componente viscosa, da \(\Delta p = K Q^2\) con \(Q = A\,\dot\delta\).</p></div>
+      <p class="note step" data-step="4">Molle metalliche, tamponi di gomma, gambe flessibili esistono; ma a parità di peso l'oleopneumatico ha il rendimento migliore.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 10. REAZIONE -->
+<section class="slide" id="s-reazione" data-title="Le due componenti della reazione" data-section="L'ammortizzatore">
+  <h2 class="s-title sm">Le due componenti della reazione</h2>
+  <div class="s-body grid-7-5 widget" data-widget="reazione">
+    <div class="display re-display">
+      <svg class="re-svg" viewBox="0 0 1000 380" aria-label="Reazione della gamba in funzione dello schiacciamento"></svg>
+      <div class="w-ctl">
+        <label class="rng"><span>Schiacciamento \(\delta\)</span><output data-o="d">20 cm</output><input type="range" data-i="d" min="0" max="30" step="0.5" value="20" aria-label="Schiacciamento"></label>
+        <label class="rng"><span>Velocità \(\dot\delta\)</span><output data-o="v">3,0&nbsp;m/s</output><input type="range" data-i="v" min="0" max="4" step="0.1" value="3" aria-label="Velocità di schiacciamento"></label>
+      </div>
+    </div>
+    <div>
+      <p class="note">Cilindro da 100&nbsp;mm (\(A = 78{,}5\ \mathrm{cm^2}\)), \(p_0 = 2{,}0\) MPa, \(V_0 = 2{,}5\) L, \(\gamma = 1{,}4\), \(KA^3 = 8721\ \mathrm{N/(m/s)^2}\).</p>
+      <div class="read">
+        <p><span>Componente statica, gas</span><b data-o="Rs"></b></p>
+        <p><span>Componente viscosa, olio</span><b data-o="Rv"></b></p>
+        <p><span>Reazione totale</span><b data-o="R"></b></p>
+        <p><span>Corsa massima teorica \(V_0/A\)</span><b data-o="dm"></b></p>
+      </div>
+      <p class="note">All'impatto l'ammortizzatore è più un freno che una molla. Vicino all'asintoto il gas fa da fine corsa e protegge la struttura.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. RENDIMENTO -->
+<section class="slide" id="s-rendimento" data-title="Riempire il rettangolo: il rendimento" data-section="L'ammortizzatore">
+  <h2 class="s-title sm">Riempire il rettangolo: il rendimento</h2>
+  <div class="s-body grid-7-5 widget" data-widget="rendimento">
+    <div class="display rn-display">
+      <svg class="rn-svg" viewBox="0 0 1000 380" aria-label="Diagramma reazione-schiacciamento durante un atterraggio, con il rettangolo circoscritto"></svg>
+      <label class="rng"><span>Strozzatura \(KA^3\), in N/(m/s)²</span><output data-o="K">8&nbsp;721</output><input type="range" data-i="K" min="0" max="40000" step="250" value="8721" aria-label="Coefficiente della strozzatura"></label>
+    </div>
+    <div>
+      <div class="plate">\[ \eta = \frac{\int_0^{\Delta} R\,\mathrm{d}\delta}{R_{\mathrm{MAX}}\,\Delta} \]<p class="note">Lavoro assorbito diviso per l'area del rettangolo. Simulazione: 4000&nbsp;kg per gamba, 3&nbsp;m/s.</p></div>
+      <div class="read">
+        <p><span>Rendimento \(\eta\)</span><b data-o="eta"></b></p>
+        <p><span>Corsa \(\Delta\)</span><b data-o="D"></b></p>
+        <p><span>Reazione massima</span><b data-o="Rm"></b></p>
+      </div>
+      <p class="note">Area celeste: lavoro assorbito. Tratteggio grigio: solo gas. Tratteggio verde: molla lineare, \(\eta = 0{,}5\). La viscosa è grande all'inizio, la statica alla fine: insieme riempiono il rettangolo. Con l'orifizio a sezione variabile si arriva a 0,90–0,95.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. CORSA -->
+<section class="slide" id="s-corsa" data-title="Quanto deve essere lunga la corsa" data-section="L'ammortizzatore">
+  <h2 class="s-title sm">Quanto deve essere lunga la corsa</h2>
+  <div class="s-body grid-7-5 widget" data-widget="corsa">
+    <div class="display co-display">
+      <svg class="cs-svg" viewBox="0 0 1000 370" aria-label="Corsa dell'ammortizzatore e reazione massima"></svg>
+      <div class="w-ctl three">
+        <label class="rng"><span>\(v_z\)</span><output data-o="vz">3,05&nbsp;m/s</output><input type="range" data-i="vz" min="1.5" max="4" step="0.05" value="3.05" aria-label="Velocità verticale"></label>
+        <label class="rng"><span>\(\eta\)</span><output data-o="eta">0,85</output><input type="range" data-i="eta" min="0.3" max="1" step="0.01" value="0.85" aria-label="Rendimento"></label>
+        <label class="rng"><span>\(n\)</span><output data-o="n">2,5</output><input type="range" data-i="n" min="1.5" max="6" step="0.1" value="2.5" aria-label="Fattore di contingenza"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ \Delta = \frac{v_z^2}{2g\left[\eta\,(n-1) - \frac13\right]} \qquad R_{\mathrm{MAX}} = (n-1)\,m g \]<p class="note">Bilancio energetico con la portanza che cala a un terzo; 78&nbsp;000&nbsp;kg, 3,05&nbsp;m/s = 10 ft/s.</p></div>
+      <div class="read">
+        <p><span>\(\eta(n-1) - 1/3\)</span><b data-o="den"></b></p>
+        <p><span>Corsa \(\Delta\)</span><b data-o="D"></b></p>
+        <p><span>Reazione massima</span><b data-o="R"></b></p>
+      </div>
+      <p class="note">Deve essere \(\eta(n-1) > 1/3\): senza un fattore di carico adeguato il carrello non assorbe l'atterraggio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 13. FRENI -->
+<section class="slide" id="s-freni" data-title="Il freno a dischi multipli" data-section="I freni">
+  <h2 class="s-title sm">Il freno a dischi multipli</h2>
+  <div class="s-body grid-6-6">
+    <svg class="fr-svg" viewBox="0 0 760 560" role="img" aria-label="Sezione del pacco freno: dischi del rotore, dischi dello statore, piastra di pressione, pistoncini e contropiastra">
+      <rect class="fr-axle" x="40" y="250" width="680" height="60" rx="8"/>
+      <text class="fr-l s" x="640" y="290">asse</text>
+      <g class="fr-pack">
+        <rect class="fr-back" x="560" y="80" width="40" height="160"/>
+        <rect class="fr-rot" x="190" y="70" width="26" height="150"/><rect class="fr-sta" x="226" y="100" width="26" height="140"/>
+        <rect class="fr-rot" x="262" y="70" width="26" height="150"/><rect class="fr-sta" x="298" y="100" width="26" height="140"/>
+        <rect class="fr-rot" x="334" y="70" width="26" height="150"/><rect class="fr-sta" x="370" y="100" width="26" height="140"/>
+        <rect class="fr-rot" x="406" y="70" width="26" height="150"/><rect class="fr-sta" x="442" y="100" width="26" height="140"/>
+        <rect class="fr-rot" x="478" y="70" width="26" height="150"/><rect class="fr-sta" x="514" y="100" width="26" height="140"/>
+        <rect class="fr-press" x="140" y="90" width="40" height="150"/>
+        <rect class="fr-pist" x="80" y="130" width="60" height="50" rx="4"/>
+        <path class="fr-rim" d="M170,40 H620 V58 H170 Z"/>
+      </g>
+      <text class="fr-l step" data-step="1" x="190" y="30">dischi del rotore: girano con la ruota</text>
+      <text class="fr-l step" data-step="1" x="230" y="380">statore con i ferodi: fermo sull'asse</text>
+      <path class="fr-lead step" data-step="1" d="M380,360 V240"/>
+      <text class="fr-l step" data-step="2" x="40" y="440">pistoncini idraulici</text>
+      <path class="fr-lead step" data-step="2" d="M110,418 V182"/>
+      <text class="fr-l step" data-step="2" x="160" y="480">piastra di pressione</text>
+      <path class="fr-lead step" data-step="2" d="M160,458 V242"/>
+      <text class="fr-l step" data-step="2" x="470" y="520">contropiastra</text>
+      <path class="fr-lead step" data-step="2" d="M580,496 V242"/>
+    </svg>
+    <div>
+      <ul class="points tight">
+        <li class="step" data-step="1">Rotore e statore si alternano; tutto scorre lungo l'asse tranne la <b>contropiastra</b>.</li>
+        <li class="step" data-step="2">I pistoncini serrano il pacco contro la contropiastra: l'attrito trasforma l'energia in <b>calore</b>.</li>
+        <li class="step" data-step="3">Comandi indipendenti per gamba destra e sinistra, dai pedali: la <b>frenata differenziale</b> sterza a terra.</li>
+        <li class="step" data-step="4">Dischi in acciaio fino al 1963, poi berillio, oggi <b>carbonio</b>: 500&nbsp;°C in una frenata normale, oltre 1000&nbsp;°C in un decollo abortito.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. FRENATA E ADERENZA -->
+<section class="slide" id="s-frenata" data-title="Coppia frenante e aderenza" data-section="I freni">
+  <h2 class="s-title sm">Coppia frenante e aderenza</h2>
+  <div class="s-body grid-7-5 widget" data-widget="frenata">
+    <div class="display fa-display">
+      <svg class="fa-svg" viewBox="0 0 1000 370" aria-label="Ruota frenata: forza frenante a confronto con l'aderenza disponibile"></svg>
+      <div class="fa-ctl">
+        <label class="rng"><span>Pressione sulle pastiglie \(p\)</span><output data-o="p">5,0&nbsp;MPa</output><input type="range" data-i="p" min="1" max="8" step="0.1" value="5" aria-label="Pressione sulle pastiglie"></label>
+        <div class="dseg" role="group" aria-label="Condizione della pista">
+          <button type="button" data-mu="0.8" aria-pressed="true">Asciutta</button>
+          <button type="button" data-mu="0.7" aria-pressed="false">Bagnata</button>
+          <button type="button" data-mu="0.15" aria-pressed="false">Ghiaccio</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ C_p = \mu A\,p\,b \qquad F_F = \frac{C_F}{R_R} \]<p class="note">\(\mu = 0{,}35\), \(A = 60\ \mathrm{cm^2}\), \(b = 17\) cm; 4 pastiglie per faccia, 10 facce; \(R_R = 0{,}55\) m; quattro ruote frenate con il 90&nbsp;% di 78&nbsp;000&nbsp;kg.</p></div>
+      <div class="read">
+        <p><span>Coppia per ruota \(C_F\)</span><b data-o="CF"></b></p>
+        <p><span>Forza frenante per ruota</span><b data-o="FF"></b></p>
+        <p><span>Aderenza disponibile \(\mu_s N\)</span><b data-o="Fa"></b></p>
+        <p><span>Decelerazione</span><b data-o="a"></b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 15. TERMICO -->
+<section class="slide" id="s-termico" data-title="Il freno come serbatoio di calore" data-section="I freni">
+  <h2 class="s-title sm">Il freno come serbatoio di calore</h2>
+  <div class="s-body grid-7-5 widget" data-widget="termico">
+    <div class="display te-display">
+      <svg class="te-svg" viewBox="0 0 1000 380" aria-label="Temperatura raggiunta dai dischi in acciaio e in carbonio"></svg>
+      <div class="w-ctl">
+        <label class="rng"><span>Velocità all'inizio della frenata</span><output data-o="v">70&nbsp;m/s</output><input type="range" data-i="v" min="40" max="90" step="1" value="70" aria-label="Velocità all'inizio della frenata"></label>
+        <label class="rng"><span>Massa di ogni pacco dischi</span><output data-o="m">90&nbsp;kg</output><input type="range" data-i="m" min="40" max="160" step="5" value="90" aria-label="Massa di ogni pacco dischi"></label>
+      </div>
+    </div>
+    <div>
+      <div class="plate">\[ E_D = m\,c\,\Delta T \]<p class="note">L'80&nbsp;% dell'energia cinetica va ai freni, il 20&nbsp;% alla resistenza aerodinamica; quattro pacchi; acciaio \(c \simeq 500\), carbonio \(c \simeq 1200\ \mathrm{J/(kg\,K)}\).</p></div>
+      <div class="read">
+        <p><span>Energia cinetica</span><b data-o="E"></b></p>
+        <p><span>Energia per pacco</span><b data-o="ED"></b></p>
+      </div>
+      <p class="note">Il carbonio non disperde meglio: immagazzina meglio, e resta resistente dove l'acciaio cede. Per questo il tempo di raffreddamento dei freni è una voce del manuale operativo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 16. ANTISKID -->
+<section class="slide" id="s-antiskid" data-title="L'antiskid" data-section="Antiskid, pneumatici e ruote">
+  <h2 class="s-title sm">L'antiskid</h2>
+  <div class="s-body grid-7-5 widget" data-widget="antiskid">
+    <div class="display as-display">
+      <svg class="as-svg" viewBox="0 0 1000 380" aria-label="Velocità del velivolo, velocità della ruota e pressione ai freni durante la frenata"></svg>
+      <div class="as-ctl">
+        <div class="dseg" role="group" aria-label="Sistema">
+          <button type="button" data-m="none" aria-pressed="true">Senza antiskid</button>
+          <button type="button" data-m="old" aria-pressed="false">Prima generazione</button>
+          <button type="button" data-m="dig" aria-pressed="false">Digitale</button>
+        </div>
+        <div class="dseg" role="group" aria-label="Pista">
+          <button type="button" data-s="1" aria-pressed="true">Asciutta</button>
+          <button type="button" data-s="0.78" aria-pressed="false">Bagnata</button>
+          <button type="button" data-s="0.17" aria-pressed="false">Ghiaccio</button>
+        </div>
+        <button type="button" class="dbtn primary" data-act="go">Frena</button>
+      </div>
+    </div>
+    <div>
+      <ul class="points tight">
+        <li>Se la ruota rotola, il contatto lavora in attrito <b>statico</b>; se si blocca, striscia, l'attrito cala e sparisce la forza laterale.</li>
+        <li><b>Prima generazione</b>: se la ruota decelera troppo, la pressione cala poco sotto il valore del segnale, poi risale.</li>
+        <li><b>Digitale</b>: confronta la ruota con la velocità del velivolo e tiene lo slittamento al valore ottimale.</li>
+      </ul>
+      <div class="read">
+        <p><span>Spazio di arresto</span><b data-o="x"></b></p>
+        <p><span>Ruota bloccata per</span><b data-o="lk"></b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. ARRESTO -->
+<section class="slide" id="s-arresto" data-title="Lo spazio di arresto e la pista" data-section="Antiskid, pneumatici e ruote">
+  <h2 class="s-title sm">Lo spazio di arresto e la pista</h2>
+  <div class="s-body grid-7-5 widget" data-widget="arresto">
+    <div class="display ar-display">
+      <svg class="ar-svg" viewBox="0 0 1000 340" aria-label="Spazio di arresto su pista asciutta, bagnata e ghiacciata"></svg>
+      <label class="rng"><span>Velocità all'inizio della frenata</span><output data-o="v">70&nbsp;m/s</output><input type="range" data-i="v" min="40" max="90" step="1" value="70" aria-label="Velocità all'inizio della frenata"></label>
+    </div>
+    <div>
+      <div class="plate">\[ a = \mu_s\,g \qquad s = \frac{v^2}{2a} \]<p class="note">Solo freni, al limite di aderenza.</p></div>
+      <p>Su ghiaccio lo spazio si moltiplica per sei. Due contromisure aerodinamiche:</p>
+      <ul class="points tight">
+        <li>gli <b>inversori di spinta</b> frenano senza passare dal contatto ruota-suolo;</li>
+        <li>gli <b>spoiler</b> distruggono la portanza e caricano le ruote: cresce \(N\), quindi cresce \(\mu_s N\).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. PNEUMATICI -->
+<section class="slide" id="s-pneumatici" data-title="Pneumatici e forza di deriva" data-section="Antiskid, pneumatici e ruote">
+  <h2 class="s-title sm">Pneumatici e forza di deriva</h2>
+  <div class="s-body grid-6-6">
+    <div>
+      <svg class="pn-svg" viewBox="0 0 700 420" role="img" aria-label="Pneumatico visto dall'alto con angolo di deriva e forza laterale">
+        <path class="pn-dir" d="M350,390 V30"/>
+        <text class="pn-l" x="362" y="44">direzione di avanzamento</text>
+        <g transform="rotate(-14 350 210)">
+          <rect class="pn-tyre" x="315" y="90" width="70" height="240" rx="26"/>
+          <path class="pn-ax" d="M350,70 V350"/>
+        </g>
+        <path class="pn-beta" d="M350,60 A150,150 0 0 0 313.7,64.5"/>
+        <text class="pn-l b" x="312" y="40">β</text>
+        <path class="pn-f" d="M350,210 L215,244"/>
+        <text class="pn-l f" x="30" y="300">forza di deriva</text>
+        <text class="pn-l f" x="30" y="336">F<tspan baseline-shift="sub" font-size="70%">D</tspan> = λ R</text>
+      </svg>
+      <p class="note">\(\lambda\) cresce con l'angolo di deriva \(\beta\), poi satura. Con ruote affiancate un po' di deriva c'è anche in rettilineo: usura in più.</p>
+    </div>
+    <div>
+      <table class="tbl mini pn-tbl">
+        <thead><tr><th scope="col">Condizione</th><th scope="col">Coefficiente</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Volvente, cemento asciutto</th><td>0,008–0,02</td></tr>
+          <tr><th scope="row">Radente statico, asciutto</th><td>0,8–1,0</td></tr>
+          <tr><th scope="row">Radente statico, bagnato</th><td>0,6–0,8</td></tr>
+          <tr><th scope="row">Radente statico, ghiaccio</th><td>0,1–0,2</td></tr>
+        </tbody>
+      </table>
+      <ul class="points tight">
+        <li class="step">Come i radiali senza camera d'aria delle auto, ma con <b>pressioni</b> molto più alte, tallone più rigido, battistrada più semplice.</li>
+        <li class="step">All'atterraggio lavorano <b>in serie</b> con l'ammortizzatore; in rullaggio spesso assorbono da soli le asperità.</li>
+        <li class="step">Si consumano allo <b>spin-up</b>: da fermi a centinaia di giri al minuto in una frazione di secondo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 19. RUOTE -->
+<section class="slide" id="s-ruote" data-title="Le ruote e la spina fusibile" data-section="Antiskid, pneumatici e ruote">
+  <h2 class="s-title sm">Le ruote e la spina fusibile</h2>
+  <div class="s-body grid-6-6">
+    <svg class="wh-svg" viewBox="0 0 820 520" role="img" aria-label="Sezione di una ruota in due metà imbullonate, con pneumatico, freno, schermo termico e spina fusibile">
+      <path class="wh-tyre" d="M150,60 Q100,60 100,150 V370 Q100,460 150,460 H550 Q600,460 600,370 V150 Q600,60 550,60 Z"/>
+      <path class="wh-rim" d="M170,120 H350 V400 H170 Z M350,120 H530 V400 H350 Z"/>
+      <path class="wh-split" d="M350,105 V415"/>
+      <circle class="wh-bolt" cx="350" cy="160" r="9"/><circle class="wh-bolt" cx="350" cy="360" r="9"/>
+      <rect class="wh-brake" x="210" y="180" width="280" height="160"/>
+      <path class="wh-shield step" data-step="1" d="M196,172 H504 M196,348 H504"/>
+      <circle class="wh-plug step" data-step="2" cx="470" cy="132" r="13"/>
+      <text class="wh-l in" x="280" y="268">pacco freno</text>
+      <text class="wh-l" x="270" y="500">due metà imbullonate</text>
+      <text class="wh-l h step" data-step="1" x="616" y="182">schermo termico</text>
+      <path class="wh-lead h step" data-step="1" d="M506,172 H610"/>
+      <text class="wh-l p step" data-step="2" x="490" y="36">spina fusibile</text>
+      <path class="wh-lead step" data-step="2" d="M520,44 L476,120"/>
+    </svg>
+    <div>
+      <p class="lead">Due metà in lega d'alluminio, imbullonate: devono contenere il freno e montare un pneumatico rigido, col minor peso possibile.</p>
+      <ul class="points tight">
+        <li class="step" data-step="1">Lo <b>schermo termico</b> tiene il calore dei freni lontano dal pneumatico.</li>
+        <li class="step" data-step="2">La <b>spina fusibile</b> fonde se la temperatura sale troppo e sgonfia il pneumatico in modo ordinato.</li>
+      </ul>
+      <p class="plate warn step" data-step="3">Un pneumatico ad alta pressione scaldato dai freni è una bomba. Si progetta il punto in cui il sistema deve cedere, invece di sperare che non ceda.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 20. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Sei idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Sei idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big six">
+      <li class="step">Triciclo con ruotino <b>anteriore</b>: il principale porta circa il 90&nbsp;% del peso, il ruotino stabilizza.</li>
+      <li class="step">Il controvento allineato è un <b>arco a tre cerniere</b>; l'estrazione all'indietro permette l'emergenza per gravità.</li>
+      <li class="step">L'oleopneumatico somma una <b>molla a gas</b> e un <b>freno a olio</b>, e riempie il rettangolo.</li>
+      <li class="step">La corsa esiste solo se \(\eta(n-1) > 1/3\).</li>
+      <li class="step">Il freno è dimensionato al <b>limite di aderenza</b>, e il carbonio immagazzina il calore.</li>
+      <li class="step">L'antiskid tiene la ruota appena sotto il bloccaggio: <b>frenare</b> e <b>sterzare</b> insieme.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 21. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>

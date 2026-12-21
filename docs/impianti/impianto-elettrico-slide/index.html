@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="aula">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'impianto elettrico dell'aeromobile — Biagio Raucci, ITIS «E. Majorana» di Somma Vesuviana</title>
+<meta name="description" content="Slide interattive per la LIM sull'impianto elettrico dell'aeromobile: generazione, conversione, distribuzione, protezione ed emergenza.">
+<meta name="author" content="Biagio Raucci — ITIS «E. Majorana» di Somma Vesuviana">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/slides.css">
+</head>
+<body>
+
+<!-- Marcatori SVG condivisi -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-ink" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-ac" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path class="mk-ac" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-dc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path class="mk-dc" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-hl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-hl" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<div class="viewport">
+<div class="stage" id="stage">
+
+<main class="deck" aria-live="polite">
+
+<!-- ===================================================== 1. COPERTINA -->
+<section class="slide cover" id="s-cover" data-cover data-title="Copertina">
+  <div class="cover-grid">
+    <div class="cover-text">
+      <p class="cover-ata">Impianti di bordo, capitolo ATA 24</p>
+      <h1>L'impianto elettrico dell'aeromobile</h1>
+      <p class="cover-sub">Generare, convertire, distribuire e proteggere l'energia a bordo</p>
+      <div class="cover-author">
+        <p class="who">Biagio Raucci</p>
+        <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+      </div>
+      <p class="cover-hint">Tocca <b>Avanti</b> in basso a destra, oppure usa le frecce della tastiera</p>
+    </div>
+    <svg class="cover-sch" viewBox="0 0 640 780" role="img" aria-label="Schema: un generatore alimenta una barra da cui partono luci, motori e avionica">
+      <!-- generatore -->
+      <circle class="c-base" cx="320" cy="110" r="72"/>
+      <circle class="c-live c1" cx="320" cy="110" r="72" pathLength="1"/>
+      <text class="c-g" x="320" y="104" text-anchor="middle">G</text>
+      <path class="c-sine" d="M282,138 q9.5,-18 19,0 t19,0 t19,0 t19,0"/>
+      <text class="c-lab" x="412" y="96">GEN</text>
+      <text class="c-val" x="412" y="128">115 V 400 Hz</text>
+      <!-- linea al bus con interruttore -->
+      <path class="c-base" d="M320,182 V236 M320,280 V330"/>
+      <path class="c-live c2" d="M320,182 V236 M320,280 V330" pathLength="1"/>
+      <circle class="c-dot" cx="320" cy="236" r="6"/><circle class="c-dot" cx="320" cy="280" r="6"/>
+      <path class="c-blade" d="M320,280 L320,236"/>
+      <!-- barra -->
+      <rect class="c-bus" x="70" y="330" width="500" height="22" rx="3"/>
+      <rect class="c-bus-live c3" x="70" y="330" width="500" height="22" rx="3"/>
+      <text class="c-lab" x="590" y="349">BUS</text>
+      <!-- tre derivazioni -->
+      <path class="c-base" d="M160,352 V520 M320,352 V520 M480,352 V520"/>
+      <path class="c-live c4" d="M160,352 V520" pathLength="1"/>
+      <path class="c-live c5" d="M320,352 V520" pathLength="1"/>
+      <path class="c-live c6" d="M480,352 V520" pathLength="1"/>
+      <rect class="c-cb" x="146" y="414" width="28" height="36" rx="4"/>
+      <rect class="c-cb" x="306" y="414" width="28" height="36" rx="4"/>
+      <rect class="c-cb" x="466" y="414" width="28" height="36" rx="4"/>
+      <!-- utenze -->
+      <g class="c-load c-lamp">
+        <circle class="c-glow" cx="160" cy="568" r="64"/>
+        <circle class="c-ring" cx="160" cy="568" r="48"/>
+        <path class="c-ring" d="M126,534 L194,602 M194,534 L126,602"/>
+      </g>
+      <g class="c-load c-motor">
+        <circle class="c-ring" cx="320" cy="568" r="48"/>
+        <text class="c-g sm" x="320" y="584" text-anchor="middle">M</text>
+        <path class="c-spin" d="M320,508 a60,60 0 0 1 52,30" />
+      </g>
+      <g class="c-load c-screen">
+        <rect class="c-ring" x="432" y="530" width="96" height="76" rx="6"/>
+        <path class="c-scan" d="M446,552 H514 M446,568 H500 M446,584 H508"/>
+      </g>
+      <text class="c-cap" x="160" y="664" text-anchor="middle">Luci</text>
+      <text class="c-cap" x="320" y="664" text-anchor="middle">Motori</text>
+      <text class="c-cap" x="480" y="664" text-anchor="middle">Avionica</text>
+      <!-- masse -->
+      <path class="c-gnd" d="M160,690 V712 M140,712 H180 M147,722 H173 M154,732 H166 M320,690 V712 M300,712 H340 M307,722 H333 M314,732 H326 M480,690 V712 M460,712 H500 M467,722 H493 M474,732 H486"/>
+      <text class="c-cap sm" x="320" y="770" text-anchor="middle">ritorno attraverso la struttura (massa)</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================================================== 2. MAPPA -->
+<section class="slide" id="s-mappa" data-title="Mappa della lezione" data-section="Apertura">
+  <h2 class="s-title">Il percorso della lezione</h2>
+  <div class="s-body">
+    <ol class="map-grid">
+      <li><button type="button" data-goto="s-utenze"><span class="mg-n">1</span><span class="mg-t">Perché l'elettrico</span><span class="mg-d">Utenze di bordo e ripartizione dei carichi</span></button></li>
+      <li><button type="button" data-goto="s-architettura"><span class="mg-n">2</span><span class="mg-t">Architettura e tensioni</span><span class="mg-d">Corrente continua, alternata e tensioni standard</span></button></li>
+      <li><button type="button" data-goto="s-perche-tensione"><span class="mg-n">3</span><span class="mg-t">Le scelte di progetto</span><span class="mg-d">Perché tensioni alte, 400 Hz e trifase</span></button></li>
+      <li><button type="button" data-goto="s-sorgenti"><span class="mg-n">4</span><span class="mg-t">Generazione</span><span class="mg-d">Sorgenti, CSD e IDG, generatore senza spazzole</span></button></li>
+      <li><button type="button" data-goto="s-tru"><span class="mg-n">5</span><span class="mg-t">Conversione e accumulo</span><span class="mg-d">TRU, inverter statico, batterie e autonomia</span></button></li>
+      <li><button type="button" data-goto="s-barre"><span class="mg-n">6</span><span class="mg-t">Distribuzione e protezione</span><span class="mg-d">Barre, simulatore delle avarie, interruttori, cavi</span></button></li>
+      <li><button type="button" data-goto="s-rat"><span class="mg-n">7</span><span class="mg-t">Emergenza e futuro</span><span class="mg-d">La RAT e il velivolo più elettrico</span></button></li>
+      <li><button type="button" data-goto="s-sintesi"><span class="mg-n">8</span><span class="mg-t">Sintesi</span><span class="mg-d">Cinque idee da portare a casa</span></button></li>
+    </ol>
+    <p class="note map-note">Tocca una sezione per raggiungerla. Il pulsante con i quadratini, in basso, riapre l'indice completo in qualsiasi momento.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 3. UTENZE -->
+<section class="slide" id="s-utenze" data-title="Che cosa alimenta l'energia elettrica" data-section="Perché l'elettrico">
+  <h2 class="s-title">Che cosa alimenta l'energia elettrica</h2>
+  <div class="s-body grid-7-5 widget" data-widget="hotspot">
+    <svg class="plane-top" viewBox="0 0 800 760" role="group" aria-label="Velivolo visto dall'alto con i punti delle utenze">
+      <g class="pl-body">
+        <path d="M368,318 L32,468 L28,498 L368,452 Z"/>
+        <path d="M432,318 L768,468 L772,498 L432,452 Z"/>
+        <path d="M384,628 L232,688 L230,708 L384,682 Z"/>
+        <path d="M416,628 L568,688 L570,708 L416,682 Z"/>
+        <path d="M400,40 C426,40 434,92 434,142 L434,600 C434,650 422,700 400,724 C378,700 366,650 366,600 L366,142 C366,92 374,40 400,40 Z"/>
+        <rect x="224" y="336" width="34" height="86" rx="15"/>
+        <rect x="542" y="336" width="34" height="86" rx="15"/>
+      </g>
+      <path class="pl-win" d="M384,70 Q400,60 416,70"/>
+      <g class="hs-dots">
+        <g class="hs" data-id="1" tabindex="0" role="button" aria-label="Avionica e strumenti"><circle class="hs-pulse" cx="400" cy="160" r="22"/><circle cx="400" cy="160" r="22"/><text x="400" y="169">1</text></g>
+        <g class="hs" data-id="2" tabindex="0" role="button" aria-label="Sonde e parabrezza riscaldati"><circle class="hs-pulse" cx="460" cy="86" r="22"/><circle cx="460" cy="86" r="22"/><text x="460" y="95">2</text></g>
+        <g class="hs" data-id="3" tabindex="0" role="button" aria-label="Luci esterne"><circle class="hs-pulse" cx="740" cy="482" r="22"/><circle cx="740" cy="482" r="22"/><text x="740" y="491">3</text></g>
+        <g class="hs" data-id="4" tabindex="0" role="button" aria-label="Pompe del combustibile"><circle class="hs-pulse" cx="300" cy="404" r="22"/><circle cx="300" cy="404" r="22"/><text x="300" y="413">4</text></g>
+        <g class="hs" data-id="5" tabindex="0" role="button" aria-label="Cabina e galley"><circle class="hs-pulse" cx="400" cy="520" r="22"/><circle cx="400" cy="520" r="22"/><text x="400" y="529">5</text></g>
+        <g class="hs" data-id="6" tabindex="0" role="button" aria-label="Attuatori"><circle class="hs-pulse" cx="624" cy="458" r="22"/><circle cx="624" cy="458" r="22"/><text x="624" y="467">6</text></g>
+        <g class="hs" data-id="7" tabindex="0" role="button" aria-label="Avviamento e APU"><circle class="hs-pulse" cx="400" cy="680" r="22"/><circle cx="400" cy="680" r="22"/><text x="400" y="689">7</text></g>
+        <g class="hs" data-id="8" tabindex="0" role="button" aria-label="Antighiaccio dell'ala"><circle class="hs-pulse" cx="150" cy="430" r="22"/><circle cx="150" cy="430" r="22"/><text x="150" y="439">8</text></g>
+      </g>
+    </svg>
+    <div class="hs-panel">
+      <div class="hs-card" data-id="0">
+        <p class="lead">Tocca un numero sul velivolo: scopri quale utenza si trova in quel punto e come viene alimentata.</p>
+        <p class="note">Illuminazione e avionica non hanno alternative all'energia elettrica. Per molte altre funzioni l'elettrico compete con l'idraulico e il pneumatico.</p>
+      </div>
+      <div class="hs-card" data-id="1" hidden><h3>Avionica e strumenti</h3><p>Calcolatori di volo, display, radio e radionavigazione, raccolti nel vano avionico sotto la cabina di pilotaggio. Per queste utenze non esiste alternativa all'energia elettrica.</p><p class="chips"><span class="chip ac">CA 115 V 400 Hz</span><span class="chip dc">CC 28 V</span></p></div>
+      <div class="hs-card" data-id="2" hidden><h3>Sonde e parabrezza riscaldati</h3><p>Tubi di Pitot, prese statiche e parabrezza sono riscaldati da resistenze. Su superfici piccole l'antighiaccio elettrico è insostituibile.</p><p class="chips"><span class="chip ac">CA</span></p></div>
+      <div class="hs-card" data-id="3" hidden><h3>Luci esterne</h3><p>Luci di navigazione, anticollisione e fari di atterraggio: carichi resistivi, spesso alimentati in corrente continua.</p><p class="chips"><span class="chip dc">CC 28 V</span><span class="chip ac">CA</span></p></div>
+      <div class="hs-card" data-id="4" hidden><h3>Pompe del combustibile</h3><p>Motori elettrici immersi nei serbatoi alari spingono il combustibile verso i motori e tra i serbatoi.</p><p class="chips"><span class="chip ac">CA trifase</span></p></div>
+      <div class="hs-card" data-id="5" hidden><h3>Cabina e galley</h3><p>Illuminazione, intrattenimento, forni e scaldavivande: carichi elevati ma non essenziali, i primi a essere distaccati in caso di avaria.</p><p class="chips"><span class="chip ac">CA</span></p></div>
+      <div class="hs-card" data-id="6" hidden><h3>Attuatori</h3><p>Flap, slat e trim usano spesso elettromartinetti: un motore elettrico muove una vite con madrevite. Per i comandi di volo primari prevale ancora l'attuazione idraulica.</p><p class="chips"><span class="chip ac">CA</span><span class="chip dc">CC</span></p></div>
+      <div class="hs-card" data-id="7" hidden><h3>Avviamento e APU</h3><p>Il motorino d'avviamento dell'APU, oppure lo starter-generatore: la stessa macchina avvia il motore e poi funziona da generatore.</p><p class="chips"><span class="chip dc">CC</span></p></div>
+      <div class="hs-card" data-id="8" hidden><h3>Antighiaccio dell'ala</h3><p>Nei velivoli tradizionali usa aria calda spillata dai motori. Nel Boeing 787 è elettrotermico: resistenze nel bordo d'attacco.</p><p class="chips"><span class="chip ac">CA (B787)</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 4. CARICHI -->
+<section class="slide" id="s-carichi" data-title="Chi consuma l'energia di bordo" data-section="Perché l'elettrico">
+  <h2 class="s-title">Chi consuma l'energia di bordo</h2>
+  <div class="s-body grid-8-4">
+    <div class="ranges" role="table" aria-label="Ripartizione indicativa del carico elettrico">
+      <div class="rg-row" style="--a:50;--b:70">
+        <p class="rg-name">Resistenze<span>illuminazione e riscaldamento</span></p>
+        <div class="rg-track"><i></i><b>50–70 %</b></div>
+        <p class="rg-supply">CC / CA</p>
+      </div>
+      <div class="rg-row" style="--a:10;--b:40">
+        <p class="rg-name">Motori elettrici<span>pompe, ventilatori, attuatori</span></p>
+        <div class="rg-track"><i></i><b>10–40 %</b></div>
+        <p class="rg-supply">CC / CA</p>
+      </div>
+      <div class="rg-row" style="--a:5;--b:10">
+        <p class="rg-name">Comandi e controlli<span>relè, spie, indicatori</span></p>
+        <div class="rg-track"><i></i><b>5–10 %</b></div>
+        <p class="rg-supply">di solito CC</p>
+      </div>
+      <div class="rg-row" style="--a:5;--b:20">
+        <p class="rg-name">Avionica<span>calcolatori, radio, display</span></p>
+        <div class="rg-track"><i></i><b>5–20 %</b></div>
+        <p class="rg-supply">CA 400 Hz, talvolta CC</p>
+      </div>
+      <div class="rg-axis"><span style="--x:0">0</span><span style="--x:20">20</span><span style="--x:40">40</span><span style="--x:60">60</span><span style="--x:80">80</span><span style="--x:100">100 %</span></div>
+    </div>
+    <div>
+      <p class="lead">Le resistenze dominano: <strong>luce e calore</strong> assorbono da sole più di metà dell'energia.</p>
+      <p>Gli intervalli sono ampi perché il carico cambia molto con il tipo di velivolo e la fase di volo.</p>
+      <p class="note">Percentuali indicative del carico elettrico complessivo. Fonte: <i>Manuale di aerotecnica, strutture ed impianti</i>, ITIS «A. Volta» di Alessandria.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 5. ARCHITETTURA -->
+<section class="slide" id="s-architettura" data-title="Com'è fatto un impianto elettrico" data-section="Architettura e tensioni">
+  <h2 class="s-title">Com'è fatto un impianto elettrico</h2>
+  <div class="s-body grid-8-4 widget" data-widget="architettura">
+    <div class="arch-left">
+      <div class="seg" role="group" aria-label="Tipo di generazione primaria">
+        <button type="button" class="seg-b" data-mode="ac" aria-pressed="true">Generazione primaria in CA</button>
+        <button type="button" class="seg-b" data-mode="dc" aria-pressed="false">Generazione primaria in CC</button>
+      </div>
+      <svg class="arch-svg" viewBox="0 0 1100 470" role="img" aria-label="Schema a blocchi dell'impianto">
+        <!-- ===== modo CA ===== -->
+        <g class="arch-mode" data-mode="ac">
+          <path class="aw ac" d="M270,80 H360"/><path class="aw ac flow" d="M270,80 H360"/>
+          <path class="aw ac" d="M660,80 H760"/><path class="aw ac flow" d="M660,80 H760"/>
+          <path class="aw ac" d="M510,94 V200"/><path class="aw ac flow" d="M510,94 V200"/>
+          <path class="aw dc" d="M510,290 V366"/><path class="aw dc flow" d="M510,290 V366"/>
+          <path class="aw dc" d="M660,380 H760"/><path class="aw dc flow" d="M660,380 H760"/>
+          <path class="aw dc" d="M270,380 H360" marker-start="url(#arr-dc)" marker-end="url(#arr-dc)"/>
+          <g class="blk"><rect x="40" y="30" width="230" height="100" rx="6"/><text x="155" y="74" class="bt">Generatore CA</text><text x="155" y="106" class="bs">115/200 V 400 Hz</text></g>
+          <g class="bus ac"><rect x="360" y="66" width="300" height="28" rx="3"/><text x="510" y="52" class="bl">Barra CA</text></g>
+          <g class="blk"><rect x="760" y="30" width="300" height="100" rx="6"/><text x="910" y="74" class="bt">Utenze CA</text><text x="910" y="106" class="bs">pompe, galley, avionica</text></g>
+          <g class="blk conv"><rect x="400" y="200" width="220" height="90" rx="6"/><text x="510" y="240" class="bt">TRU</text><text x="510" y="272" class="bs">CA → CC 28 V</text></g>
+          <g class="bus dc"><rect x="360" y="366" width="300" height="28" rx="3"/><text x="510" y="430" class="bl">Barra CC</text></g>
+          <g class="blk"><rect x="760" y="330" width="300" height="100" rx="6"/><text x="910" y="374" class="bt">Utenze CC</text><text x="910" y="406" class="bs">comandi, luci, emergenza</text></g>
+          <g class="blk bat"><rect x="40" y="330" width="230" height="100" rx="6"/><text x="155" y="374" class="bt">Batteria</text><text x="155" y="406" class="bs">carica e scarica</text></g>
+        </g>
+        <!-- ===== modo CC ===== -->
+        <g class="arch-mode" data-mode="dc">
+          <path class="aw dc" d="M270,80 H360"/><path class="aw dc flow" d="M270,80 H360"/>
+          <path class="aw dc" d="M660,80 H760"/><path class="aw dc flow" d="M660,80 H760"/>
+          <path class="aw dc" d="M270,250 H420 V94" marker-start="url(#arr-dc)"/>
+          <path class="aw dc" d="M580,94 V200"/><path class="aw dc flow" d="M580,94 V200"/>
+          <path class="aw ac" d="M580,290 V366"/><path class="aw ac flow" d="M580,290 V366"/>
+          <path class="aw ac" d="M660,380 H760"/><path class="aw ac flow" d="M660,380 H760"/>
+          <g class="blk"><rect x="40" y="30" width="230" height="100" rx="6"/><text x="155" y="74" class="bt">Generatore CC</text><text x="155" y="106" class="bs">alternatore raddrizzato 28 V</text></g>
+          <g class="bus dc"><rect x="360" y="66" width="300" height="28" rx="3"/><text x="510" y="52" class="bl">Barra CC</text></g>
+          <g class="blk"><rect x="760" y="30" width="300" height="100" rx="6"/><text x="910" y="74" class="bt">Utenze CC</text><text x="910" y="106" class="bs">luci, pompe, strumenti</text></g>
+          <g class="blk bat"><rect x="40" y="200" width="230" height="100" rx="6"/><text x="155" y="244" class="bt">Batteria</text><text x="155" y="276" class="bs">sempre in linea, tampone</text></g>
+          <g class="blk conv"><rect x="470" y="200" width="220" height="90" rx="6"/><text x="580" y="240" class="bt">Inverter</text><text x="580" y="272" class="bs">CC → CA 115 V</text></g>
+          <g class="bus ac"><rect x="360" y="366" width="300" height="28" rx="3"/><text x="510" y="430" class="bl">Barra CA</text></g>
+          <g class="blk"><rect x="760" y="330" width="300" height="100" rx="6"/><text x="910" y="374" class="bt">Utenze CA</text><text x="910" y="406" class="bs">avionica che richiede CA</text></g>
+        </g>
+      </svg>
+      <p class="legend"><span class="lg ac">corrente alternata</span><span class="lg dc">corrente continua</span></p>
+    </div>
+    <div class="arch-right">
+      <p class="lead">Si genera l'energia nella forma che serve di più e si converte <strong>solo la quota necessaria</strong> nell'altra forma.</p>
+      <p class="arch-cap" data-mode="ac">Velivoli di linea e militari di grandi dimensioni: si genera in CA, con cavi più leggeri, e il TRU fornisce la CC per comandi ed emergenza.</p>
+      <p class="arch-cap" data-mode="dc" hidden>Aviazione generale, executive e trasporto regionale: si genera in CC, la batteria resta in linea e l'inverter fornisce la poca CA richiesta dall'avionica.</p>
+      <p class="note">In ogni caso ci sono sempre: generazione con il suo regolatore, distribuzione su barre, protezioni, conversione e accumulo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 6. CC o CA -->
+<section class="slide" id="s-cc-ca" data-title="Corrente continua o alternata?" data-section="Architettura e tensioni">
+  <h2 class="s-title">Corrente continua o alternata?</h2>
+  <div class="s-body">
+    <div class="vs">
+      <div class="vs-col dc">
+        <h3><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M4,15 H56"/></svg>Corrente continua</h3>
+        <ul class="pm">
+          <li class="plus step" data-step="1">Più generatori si collegano in parallelo con facilità</li>
+          <li class="plus step" data-step="1">Le batterie si collegano direttamente alla rete</li>
+          <li class="plus step" data-step="1">Motori con forte coppia di spunto, facili da regolare</li>
+          <li class="minus step" data-step="2">Macchine con collettore e spazzole: pesanti, fragili, da manutenere</li>
+          <li class="minus step" data-step="2">La tensione non si trasforma: servono convertitori per le utenze in CA</li>
+        </ul>
+      </div>
+      <div class="vs-col ac">
+        <h3><svg viewBox="0 0 60 30" aria-hidden="true"><path d="M4,15 q6.5,-12 13,0 t13,0 t13,0 t13,0"/></svg>Corrente alternata</h3>
+        <ul class="pm">
+          <li class="plus step" data-step="3">La tensione si trasforma facilmente con un trasformatore</li>
+          <li class="plus step" data-step="3">Tensioni più alte: cavi più sottili e leggeri</li>
+          <li class="plus step" data-step="3">Macchine senza spazzole, più affidabili e con meno disturbi</li>
+          <li class="minus step" data-step="4">Generatori in parallelo solo se perfettamente sincronizzati</li>
+          <li class="minus step" data-step="4">Frequenza costante solo con giri costanti (CSD) o con l'elettronica</li>
+          <li class="minus step" data-step="4">Le batterie non si possono collegare direttamente</li>
+        </ul>
+      </div>
+    </div>
+    <p class="plate step" data-step="5">Nei velivoli moderni convivono entrambe: la <strong>CA</strong> trasporta la potenza, la <strong>CC</strong> garantisce comandi ed emergenza grazie alle batterie.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 7. TENSIONI -->
+<section class="slide" id="s-tensioni" data-title="Le tensioni standard di bordo" data-section="Architettura e tensioni">
+  <h2 class="s-title">Le tensioni standard di bordo</h2>
+  <div class="s-body">
+    <div class="placards">
+      <article class="placard dc">
+        <svg viewBox="0 0 120 40" aria-hidden="true"><path d="M6,20 H114"/></svg>
+        <p class="pv">28 V</p>
+        <p class="pt">Corrente continua</p>
+        <p class="pd">Campo ammesso 21–29 V</p>
+        <p class="pu">Batterie, comandi, avionica di base, velivoli leggeri</p>
+      </article>
+      <article class="placard ac">
+        <svg viewBox="0 0 120 40" aria-hidden="true"><path d="M6,20 q9,-16 18,0 t18,0 t18,0 t18,0 t18,0 t18,0"/></svg>
+        <p class="pv">115 V</p>
+        <p class="pt">CA monofase, 400 Hz</p>
+        <p class="pd">Campo ammesso 102–124 V</p>
+        <p class="pu">Avionica e strumenti</p>
+      </article>
+      <article class="placard ac">
+        <svg viewBox="0 0 120 40" aria-hidden="true"><path d="M6,20 q9,-16 18,0 t18,0 t18,0 t18,0 t18,0 t18,0"/><path class="ph2" d="M12,20 q9,-16 18,0 t18,0 t18,0 t18,0 t18,0 t12,-6"/><path class="ph3" d="M18,20 q9,-16 18,0 t18,0 t18,0 t18,0 t18,0"/></svg>
+        <p class="pv">115/200 V</p>
+        <p class="pt">CA trifase, 400 Hz</p>
+        <p class="pd">Neutro collegato a massa</p>
+        <p class="pu">Generatori, pompe, galley; 200 V è la tensione tra due fasi</p>
+      </article>
+      <article class="placard mea">
+        <svg viewBox="0 0 120 40" aria-hidden="true"><path d="M6,12 H114"/><path d="M6,28 H114"/></svg>
+        <p class="pv">235 V, ±270 V</p>
+        <p class="pt">Velivoli più elettrici</p>
+        <p class="pd">B787: CA a frequenza variabile 360–800 Hz e CC ad alta tensione</p>
+        <p class="pu">Compressori della pressurizzazione, pompe, grandi motori</p>
+      </article>
+    </div>
+    <p class="note step">Le norme fissano anche ampiezza e durata dei transitori ammessi: sovratensioni e cali di tensione brevi sono tollerati, quelli lunghi no.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 8. PERCHÉ ALZARE LA TENSIONE -->
+<section class="slide" id="s-perche-tensione" data-title="Perché conviene alzare la tensione" data-section="Le scelte di progetto">
+  <h2 class="s-title">Perché conviene alzare la tensione</h2>
+  <div class="s-body grid-7-5">
+    <div class="derive">
+      <p class="hyp">Ipotesi: carico resistivo di potenza \(P\), linea lunga \(L\), perdita ammessa pari a una frazione \(k\) della potenza trasmessa.</p>
+      <div class="dstep step"><span class="dn">1</span><p>Corrente nella linea</p><div class="dm">\[ I = \frac{P}{V} \]</div></div>
+      <div class="dstep step"><span class="dn">2</span><p>Perdita per effetto Joule</p><div class="dm">\[ P_d = R\,I^2 = k\,P \;\Rightarrow\; R = \frac{k\,V^2}{P} \]</div></div>
+      <div class="dstep step"><span class="dn">3</span><p>Sezione del conduttore</p><div class="dm">\[ R = \rho\,\frac{L}{S} \;\Rightarrow\; S = \frac{\rho\,L\,P}{k\,V^2} \]</div></div>
+      <div class="dstep step"><span class="dn">4</span><p>Massa del conduttore</p><div class="dm">\[ m = \gamma\,S\,L = \frac{\gamma\,\rho\,L^2\,P}{k\,V^2} \;\propto\; \frac{1}{V^2} \]</div></div>
+    </div>
+    <div>
+      <div class="plate ok step">
+        <p>Confronto 28 V CC e 115 V CA, a parità di potenza e di perdita:</p>
+        \[ \frac{m_{28}}{m_{115}} = \left(\frac{115}{28}\right)^2 \approx 16{,}9 \]
+        <p>I cavi a 28 V pesano quasi <strong>17 volte</strong> quelli a 115 V.</p>
+      </div>
+      <div class="plate warn step">
+        <p><strong>Perché non salire all'infinito?</strong> Servono isolanti più spessi e, in quota, l'aria rarefatta si ionizza più facilmente: effetto corona e archi elettrici limitano la tensione.</p>
+      </div>
+      <p class="note">\(\rho\): resistività del rame; \(\gamma\): massa volumica del rame.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 9. CALCOLATORE MASSA CAVI -->
+<section class="slide" id="s-calc-cavi" data-title="Calcolatore: quanto pesano i cavi" data-section="Le scelte di progetto">
+  <h2 class="s-title">Calcolatore: quanto pesano i cavi</h2>
+  <div class="s-body widget" data-widget="cavimassa">
+    <div class="display cm-display">
+      <div class="cm-ctl">
+        <label class="rng"><span>Potenza trasmessa \(P\)</span><output data-o="P">10 kW</output><input type="range" data-i="P" min="1" max="60" step="1" value="10" aria-label="Potenza in kW"></label>
+        <label class="rng"><span>Lunghezza della linea \(L\)</span><output data-o="L">20 m</output><input type="range" data-i="L" min="5" max="60" step="1" value="20" aria-label="Lunghezza in metri"></label>
+        <label class="rng"><span>Perdita ammessa \(k\)</span><output data-o="k">2 %</output><input type="range" data-i="k" min="1" max="5" step="0.5" value="2" aria-label="Perdita ammessa in percentuale"></label>
+        <p class="d-note">Conduttore in rame: \(\rho = 0{,}0172\ \Omega\,\mathrm{mm^2/m}\), \(\gamma = 8960\ \mathrm{kg/m^3}\). Un solo conduttore, ritorno attraverso la struttura; carico resistivo.</p>
+      </div>
+      <div class="cm-out">
+        <div class="cm-head"><span>Tensione</span><span>Corrente</span><span>Sezione</span><span>Massa del rame</span></div>
+        <div class="cm-rows"></div>
+      </div>
+    </div>
+    <p class="note">Prova a raddoppiare la tensione: la massa si riduce a un quarto. Nella realtà la sezione va anche verificata per il riscaldamento del cavo e arrotondata alle misure commerciali.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 10. 400 Hz -->
+<section class="slide" id="s-400hz" data-title="Perché proprio 400 Hz" data-section="Le scelte di progetto">
+  <h2 class="s-title">Perché proprio 400 Hz</h2>
+  <div class="s-body grid-4-8 widget" data-widget="f400">
+    <div>
+      <div class="plate">
+        <p>Equazione del trasformatore:</p>
+        \[ E = 4{,}44\, f\, N\, \Phi_{max} = 4{,}44\, f\, N\, B_{max}\, A \]
+        <p>A parità di tensione \(E\), spire \(N\) e induzione \(B_{max}\):</p>
+        \[ A = \frac{E}{4{,}44\, f\, N\, B_{max}} \;\propto\; \frac{1}{f} \]
+      </div>
+      <p class="f4-verdict lead"></p>
+    </div>
+    <div class="display f4-display">
+      <label class="rng big"><span>Frequenza \(f\)</span><output data-o="f">400 Hz</output><input type="range" data-i="f" min="50" max="800" step="10" value="400" aria-label="Frequenza in hertz"></label>
+      <div class="f4-ticks"><button type="button" data-f="50">50 Hz rete di casa</button><button type="button" data-f="400">400 Hz aeronautica</button><button type="button" data-f="800">800 Hz</button></div>
+      <div class="f4-inst">
+        <figure>
+          <svg viewBox="0 0 300 240" class="f4-core" aria-label="Nucleo del trasformatore"><g class="core"></g></svg>
+          <figcaption>Sezione del nucleo<output data-o="A"></output></figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 300 240" class="f4-skin" aria-label="Effetto pelle nel conduttore"><g class="skin"></g></svg>
+          <figcaption>Spessore di penetrazione \(\delta\)<output data-o="d"></output></figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 300 240" class="f4-rpm" aria-label="Giri del generatore"><g class="rpm"></g></svg>
+          <figcaption>Giri del generatore (2 paia di poli)<output data-o="n"></output></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 11. TRIFASE -->
+<section class="slide" id="s-trifase" data-title="Il sistema trifase 115/200 V" data-section="Le scelte di progetto">
+  <h2 class="s-title">Il sistema trifase 115/200 V</h2>
+  <div class="s-body grid-8-4 widget" data-widget="trifase">
+    <div class="display tf-display">
+      <svg class="tf-svg" viewBox="0 0 1080 520" aria-label="Fasori e forme d'onda delle tre fasi"></svg>
+      <div class="tf-ctl">
+        <button type="button" class="dbtn" data-act="play" aria-pressed="true">Pausa</button>
+        <button type="button" class="dbtn" data-act="conc" aria-pressed="false">Tensione concatenata</button>
+        <button type="button" class="dbtn" data-act="pow" aria-pressed="false">Potenza istantanea</button>
+        <span class="d-note">Animazione rallentata: a 400 Hz un giro dura 2,5 ms</span>
+      </div>
+    </div>
+    <div>
+      <p>Tre tensioni sinusoidali di uguale ampiezza, <strong>sfasate di 120°</strong>, con il neutro a massa.</p>
+      <div class="plate">
+        \[ V_{c} = \sqrt{3}\,V_{f} = \sqrt{3}\cdot 115 \approx 199{,}2\ \mathrm{V} \approx 200\ \mathrm{V} \]
+      </div>
+      <p>Con carico equilibrato la <strong>potenza totale è costante</strong>: i motori trifase girano senza pulsazioni di coppia.</p>
+      <p class="note">\(V_f\): tensione di fase (tra fase e neutro); \(V_c\): tensione concatenata (tra due fasi).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 12. SORGENTI -->
+<section class="slide" id="s-sorgenti" data-title="Da dove arriva l'energia" data-section="Generazione">
+  <h2 class="s-title">Da dove arriva l'energia</h2>
+  <div class="s-body grid-7-5">
+    <svg class="plane-side" viewBox="0 0 1000 440" role="img" aria-label="Velivolo visto di lato con le sorgenti di energia">
+      <g class="ps-body">
+        <path d="M70,214 C70,176 118,156 176,154 L790,150 C840,148 880,118 912,62 L962,58 L948,160 C940,200 900,236 840,240 L176,252 C118,252 70,246 70,214 Z"/>
+        <path d="M930,62 L962,58 L980,20 L948,22 Z"/>
+        <path d="M380,232 L600,236 L590,248 L380,250 Z"/>
+        <rect x="400" y="252" width="130" height="44" rx="20"/>
+        <path d="M470,250 L480,240"/>
+      </g>
+      <path class="ps-win" d="M100,196 C108,182 124,176 140,176"/>
+      <!-- GPU a terra -->
+      <g class="step" data-step="4">
+        <rect class="ps-gpu" x="150" y="350" width="130" height="56" rx="6"/>
+        <path class="ps-cable" d="M270,350 C300,320 230,300 236,252"/>
+        <circle class="ps-wheel" cx="175" cy="410" r="10"/><circle class="ps-wheel" cx="255" cy="410" r="10"/>
+      </g>
+      <!-- RAT -->
+      <g class="step" data-step="3">
+        <path class="ps-rat" d="M640,240 L660,298"/>
+        <path class="ps-rat" d="M642,298 H678"/>
+      </g>
+      <!-- marcatori -->
+      <g class="pm-mark step" data-step="1"><circle cx="465" cy="274" r="24"/><text x="465" y="283">1</text></g>
+      <g class="pm-mark step" data-step="2"><circle cx="925" cy="128" r="24"/><text x="925" y="137">2</text></g>
+      <g class="pm-mark step" data-step="3"><circle cx="704" cy="300" r="24"/><text x="704" y="309">3</text></g>
+      <g class="pm-mark step" data-step="4"><circle cx="215" cy="318" r="24"/><text x="215" y="327">4</text></g>
+      <g class="pm-mark step" data-step="5"><circle cx="210" cy="206" r="24"/><text x="210" y="215">5</text></g>
+      <path class="ps-ground" d="M40,420 H980"/>
+    </svg>
+    <ol class="src-list">
+      <li class="step" data-step="1"><b>Generatori dei motori</b> trascinati dalla scatola accessori: la fonte principale in volo.</li>
+      <li class="step" data-step="2"><b>APU</b>, turbina ausiliaria nel cono di coda: energia elettrica e aria compressa a terra e, se serve, in volo.</li>
+      <li class="step" data-step="3"><b>RAT</b>, turbina a vento estratta in emergenza: la fa girare il vento relativo.</li>
+      <li class="step" data-step="4"><b>Gruppo di terra (GPU)</b> collegato alla presa esterna: 115/200 V 400 Hz a motori spenti.</li>
+      <li class="step" data-step="5"><b>Batterie</b> nel vano avionico: avviamento dell'APU, emergenza, effetto tampone.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================================================== 13. CSD / IDG -->
+<section class="slide" id="s-csd" data-title="Frequenza e giri: il CSD e l'IDG" data-section="Generazione">
+  <h2 class="s-title">Frequenza e giri: il CSD e l'IDG</h2>
+  <div class="s-body grid-8-4 widget" data-widget="csd">
+    <div class="display csd-display">
+      <div class="csd-ctl">
+        <div class="dseg" role="group" aria-label="Collegamento del generatore">
+          <button type="button" data-mode="vf" aria-pressed="false">Collegamento diretto</button>
+          <button type="button" data-mode="idg" aria-pressed="true">IDG: CSD + generatore</button>
+        </div>
+        <div class="dseg" role="group" aria-label="Paia di poli">
+          <button type="button" data-p="2" aria-pressed="true">2 paia di poli</button>
+          <button type="button" data-p="3" aria-pressed="false">3 paia di poli</button>
+        </div>
+      </div>
+      <label class="rng"><span>Regime del motore</span><output data-o="N">75 %</output><input type="range" data-i="N" min="50" max="100" step="1" value="75" aria-label="Regime del motore in percentuale"></label>
+      <svg class="csd-svg" viewBox="0 0 1040 420" aria-label="Catena motore, CSD, generatore e frequenza"></svg>
+    </div>
+    <div>
+      <div class="plate">\[ f = \frac{p\,n}{60} \qquad n = \frac{60\,f}{p} \]<p class="note">\(p\): paia di poli; \(n\): giri al minuto del rotore.</p></div>
+      <p class="csd-text" data-mode="idg">Il <strong>CSD</strong> è un differenziale con un gruppo pompa–motore idraulico: aggiunge o toglie giri e mantiene costante la velocità d'uscita. L'<strong>IDG</strong> riunisce CSD e generatore in un solo involucro, con un unico circuito di lubrificazione e raffreddamento.</p>
+      <p class="csd-text" data-mode="vf" hidden>Senza CSD la frequenza segue il motore. È la scelta <strong>a frequenza variabile</strong> di A380 (370–770 Hz) e B787 (360–800 Hz): più semplice e leggera, ma le utenze devono accettare frequenze diverse.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 14. BRUSHLESS -->
+<section class="slide" id="s-brushless" data-title="Il generatore senza spazzole a tre stadi" data-section="Generazione">
+  <h2 class="s-title">Il generatore senza spazzole a tre stadi</h2>
+  <div class="s-body grid-8-4">
+    <svg class="bl-svg" viewBox="0 0 1100 520" role="img" aria-label="Schema del generatore a tre stadi">
+      <rect class="bl-shaft" x="40" y="372" width="1020" height="20" rx="4"/>
+      <!-- PMG -->
+      <rect class="bl-st" x="80" y="236" width="220" height="64" rx="6"/><text class="bl-in" x="190" y="276">statore</text>
+      <rect class="bl-ro pm" x="104" y="316" width="172" height="128" rx="6"/><text class="bl-in" x="190" y="352">magneti</text><text class="bl-in" x="190" y="380">permanenti</text>
+      <text class="bl-h" x="190" y="490">PMG</text>
+      <!-- eccitatrice -->
+      <rect class="bl-st" x="400" y="236" width="240" height="64" rx="6"/><text class="bl-in" x="520" y="276">campo (CC)</text>
+      <rect class="bl-ro" x="424" y="316" width="192" height="128" rx="6"/><text class="bl-in" x="520" y="352">indotto</text><text class="bl-in" x="520" y="420">(CA trifase)</text>
+      <text class="bl-h" x="520" y="490">Eccitatrice</text>
+      <!-- diodi rotanti -->
+      <rect class="bl-diode" x="652" y="340" width="76" height="84" rx="6"/>
+      <path class="bl-dsym" d="M672,382 H708 M690,366 V398 M680,370 L700,382 L680,394 Z"/>
+      <text class="bl-in sm" x="690" y="460">diodi rotanti</text>
+      <!-- principale -->
+      <rect class="bl-st" x="760" y="236" width="270" height="64" rx="6"/><text class="bl-in" x="895" y="276">indotto (CA trifase)</text>
+      <rect class="bl-ro" x="784" y="316" width="222" height="128" rx="6"/><text class="bl-in" x="895" y="352">campo</text><text class="bl-in" x="895" y="420">rotante (CC)</text>
+      <text class="bl-h" x="895" y="490">Generatore principale</text>
+      <text class="bl-cap" x="1060" y="516" text-anchor="end">albero trascinato dal motore</text>
+      <!-- GCU -->
+      <rect class="bl-gcu" x="420" y="40" width="260" height="96" rx="8"/><text class="bl-in b" x="550" y="82">GCU</text><text class="bl-in sm" x="550" y="114">regolazione e protezioni</text>
+      <!-- percorsi dell'energia -->
+      <path class="bl-path step" data-step="1" d="M190,236 V88 H420" marker-end="url(#arr-hl)"/>
+      <path class="bl-path step" data-step="2" d="M550,136 V236" marker-end="url(#arr-hl)"/>
+      <path class="bl-path step" data-step="3" d="M616,382 H652 M728,382 H784" marker-end="url(#arr-hl)"/>
+      <path class="bl-path step" data-step="4" d="M1030,268 H1086" marker-end="url(#arr-hl)"/>
+      <path class="bl-path fb step" data-step="4" d="M1062,268 V100 H680" marker-end="url(#arr-hl)"/>
+      <text class="bl-out step" data-step="4" x="1046" y="222" text-anchor="end">115/200 V 400 Hz</text>
+    </svg>
+    <ol class="bl-list">
+      <li class="step" data-step="1">Il <b>PMG</b> a magneti permanenti alimenta la GCU, anche senza batteria.</li>
+      <li class="step" data-step="2">La <b>GCU</b> regola la corrente continua nel campo dell'eccitatrice.</li>
+      <li class="step" data-step="3">Nel rotore dell'eccitatrice nasce CA trifase: i <b>diodi rotanti</b> la raddrizzano e alimentano il campo del generatore principale.</li>
+      <li class="step" data-step="4">Lo statore principale eroga <b>115/200 V</b>; la GCU misura la tensione e chiude l'anello di regolazione.</li>
+      <li class="step bl-plus" data-step="5">Nessun contatto strisciante: niente spazzole che si consumano, niente polvere conduttiva né scintille.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================================================== 15. AVIAZIONE GENERALE -->
+<section class="slide" id="s-ag" data-title="Aviazione generale: un impianto a 28 V" data-section="Generazione">
+  <h2 class="s-title">Aviazione generale: un impianto a 28 V</h2>
+  <div class="s-body grid-7-5">
+    <svg class="ag-svg" viewBox="0 0 1000 560" role="img" aria-label="Schema dell'impianto di un velivolo monomotore">
+      <!-- alternatore -->
+      <circle class="ag-m" cx="110" cy="120" r="56"/><text class="ag-t b" x="110" y="130">A</text>
+      <text class="ag-l" x="110" y="48">alternatore</text>
+      <rect class="ag-b" x="230" y="80" width="170" height="80" rx="6"/><text class="ag-t" x="315" y="114">regolatore</text><text class="ag-t sm" x="315" y="142">di tensione</text>
+      <path class="ag-w" d="M166,120 H230 M400,120 H470"/>
+      <path class="ag-w thin" d="M315,160 V200 H110 V176"/>
+      <text class="ag-l sm" x="210" y="226">eccitazione</text>
+      <!-- interruttore generale e amperometro -->
+      <circle class="ag-dot" cx="470" cy="120" r="6"/><circle class="ag-dot" cx="520" cy="120" r="6"/><path class="ag-w" d="M470,120 L514,96"/>
+      <text class="ag-l sm" x="495" y="76">ALT</text>
+      <circle class="ag-m" cx="600" cy="120" r="32"/><text class="ag-t" x="600" y="130">A</text>
+      <path class="ag-w" d="M520,120 H568 M632,120 H700 V250"/>
+      <!-- barra -->
+      <rect class="ag-bus" x="240" y="250" width="700" height="24" rx="3"/>
+      <text class="ag-l b" x="590" y="240">barra 28 V</text>
+      <!-- utenze con CB -->
+      <g class="ag-load"><path class="ag-w" d="M780,274 V420"/><rect class="ag-cb" x="768" y="320" width="24" height="34" rx="4"/><circle class="ag-m" cx="780" cy="452" r="32"/><path class="ag-x" d="M758,430 L802,474 M802,430 L758,474"/><text class="ag-l sm" x="780" y="514">luci</text></g>
+      <g class="ag-load"><path class="ag-w" d="M880,274 V420"/><rect class="ag-cb" x="868" y="320" width="24" height="34" rx="4"/><rect class="ag-m" x="848" y="422" width="64" height="58" rx="6"/><text class="ag-l sm" x="880" y="514">radio</text></g>
+      <g class="ag-load"><path class="ag-w" d="M680,274 V420"/><rect class="ag-cb" x="668" y="320" width="24" height="34" rx="4"/><circle class="ag-m" cx="680" cy="452" r="32"/><text class="ag-t sm" x="680" y="462">M</text><text class="ag-l sm" x="680" y="514">pompa</text></g>
+      <!-- batteria -->
+      <path class="ag-w" d="M330,274 V330"/>
+      <circle class="ag-dot" cx="330" cy="330" r="6"/><circle class="ag-dot" cx="330" cy="374" r="6"/><path class="ag-w" d="M330,374 L354,336"/>
+      <text class="ag-l sm" x="390" y="358">BAT</text>
+      <path class="ag-w" d="M330,374 V410"/>
+      <path class="ag-bat" d="M300,410 H360 M312,424 H348 M300,438 H360 M312,452 H348"/>
+      <path class="ag-w" d="M330,452 V482 M310,482 H350 M317,492 H343 M324,502 H336"/>
+      <text class="ag-l" x="216" y="436">batteria 24 V</text>
+      <!-- presa esterna e avviamento -->
+      <path class="ag-w" d="M520,274 V350"/><rect class="ag-b" x="470" y="350" width="100" height="56" rx="6"/><text class="ag-t sm" x="520" y="384">relè</text>
+      <path class="ag-w" d="M520,406 V430"/><circle class="ag-m" cx="520" cy="462" r="32"/><text class="ag-t sm" x="520" y="472">M</text>
+      <text class="ag-l sm" x="520" y="514">avviamento</text>
+      <path class="ag-w dash" d="M250,274 V320 H160"/><rect class="ag-b" x="60" y="300" width="100" height="40" rx="6"/><text class="ag-t sm" x="110" y="327">presa est.</text>
+    </svg>
+    <ul class="points">
+      <li class="step">Il <b>regolatore di tensione</b> mantiene i 28 V al variare del carico agendo sulla corrente di eccitazione (un tempo con la pila di carbone).</li>
+      <li class="step">Con la dinamo serviva il <b>congiuntore-disgiuntore</b>: a giri bassi la stacca, altrimenti la batteria la farebbe girare come motore. Nell'alternatore lo impediscono i diodi.</li>
+      <li class="step">Lo <b>starter-generatore</b> avvia il motore e poi genera (turboelica leggeri); i motori a pistoni usano un motorino dedicato, perché serve forte coppia di spunto.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 16. TRU -->
+<section class="slide" id="s-tru" data-title="Dentro un TRU: da CA trifase a 28 V CC" data-section="Conversione e accumulo">
+  <h2 class="s-title">Dentro un TRU: da CA trifase a 28 V CC</h2>
+  <div class="s-body grid-8-4 widget" data-widget="tru">
+    <div class="display tru-display">
+      <div class="tru-chain" role="group" aria-label="Stadi del TRU">
+        <button type="button" data-s="0" aria-pressed="true"><span>1</span>Ingresso CA</button>
+        <button type="button" data-s="1" aria-pressed="false"><span>2</span>Trasformatore</button>
+        <button type="button" data-s="2" aria-pressed="false"><span>3</span>Ponte a 6 diodi</button>
+        <button type="button" data-s="3" aria-pressed="false"><span>4</span>Filtro LC</button>
+      </div>
+      <svg class="tru-svg" viewBox="0 0 1060 440" aria-label="Forma d'onda nello stadio selezionato"></svg>
+      <p class="tru-cap d-note"></p>
+    </div>
+    <div>
+      <div class="plate">
+        <p>Valor medio del ponte a 6 impulsi:</p>
+        \[ V_{CC} = \frac{3\sqrt{2}}{\pi}\,V_{c} \approx 1{,}35\,V_{c} \]
+        <p>Per 28 V servono \(V_c \approx 20{,}7\ \mathrm{V}\): il trasformatore riduce di circa 9,65 volte i 200 V di linea.</p>
+      </div>
+      <p>L'<b>inverter statico</b> fa il contrario: dalla CC della batteria ricostruisce, commutando transistor di potenza, una CA monofase a 115 V 400 Hz (A320: 1 kVA).</p>
+      <p class="note">Si trascura la caduta di tensione nei diodi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 17. BATTERIE -->
+<section class="slide" id="s-batterie" data-title="Le batterie di bordo" data-section="Conversione e accumulo">
+  <h2 class="s-title">Le batterie di bordo</h2>
+  <div class="s-body">
+    <table class="tbl bat-tbl">
+      <thead><tr><th scope="col"></th><th scope="col">Piombo-acido</th><th scope="col">Nichel-cadmio</th><th scope="col">Ioni di litio</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Tensione di cella</th><td>2,0 V</td><td>1,2 V</td><td>circa 3,7 V</td></tr>
+        <tr><th scope="row">Celle per 24 V</th><td>12</td><td>20</td><td>7–8</td></tr>
+        <tr><th scope="row">Energia specifica</th><td>30–40 Wh/kg</td><td>40–60 Wh/kg</td><td>100–200 Wh/kg</td></tr>
+        <tr class="step"><th scope="row">Pregi</th><td>Economica, semplice</td><td>Correnti molto elevate, ideale per l'avviamento; lunga vita</td><td>Leggera e compatta</td></tr>
+        <tr class="step"><th scope="row">Limiti</th><td>Pesante, soffre il freddo</td><td>Manutenzione, effetto memoria, cadmio tossico</td><td>Rischio di fuga termica: serve controllo elettronico e un contenitore dedicato</td></tr>
+      </tbody>
+    </table>
+    <div class="grid-2 bat-foot">
+      <p class="plate step">Funzioni: <b>avviamento</b> dell'APU, alimentazione di <b>emergenza</b>, <b>tampone</b> contro i picchi di corrente. La capacità si misura in amperora (Ah).</p>
+      <p class="plate warn step">Nel gennaio 2013 la flotta di Boeing 787 fu fermata a terra dopo due incidenti alle batterie agli ioni di litio. Valori di energia specifica indicativi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 18. AUTONOMIA -->
+<section class="slide" id="s-autonomia" data-title="Esercizio interattivo: quanto dura la batteria" data-section="Conversione e accumulo">
+  <h2 class="s-title">Esercizio interattivo: quanto dura la batteria</h2>
+  <div class="s-body widget" data-widget="batteria">
+    <div class="display bt-display">
+      <div class="bt-loads">
+        <p class="d-h">Utenze collegate alla barra essenziale (28 V CC)</p>
+        <div class="bt-list"></div>
+        <div class="bt-act">
+          <button type="button" class="dbtn" data-act="all">Accendi tutto</button>
+          <button type="button" class="dbtn" data-act="shed">Distacco dei carichi</button>
+        </div>
+      </div>
+      <div class="bt-res">
+        <svg class="bt-svg" viewBox="0 0 260 420" aria-hidden="true"></svg>
+        <div class="bt-num">
+          <p class="d-h">Batteria Ni-Cd 24 V, \(C = 23\) Ah, quota utilizzabile \(\eta = 80\ \%\)</p>
+          <p class="bt-formula"></p>
+          <p class="bt-time"></p>
+          <p class="bt-verdict"></p>
+        </div>
+      </div>
+    </div>
+    <p class="note">Correnti delle utenze: valori didattici. Si trascura la riduzione di capacità alle correnti di scarica elevate. Obiettivo dell'esercizio: almeno 30 minuti di autonomia.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 19. BARRE -->
+<section class="slide" id="s-barre" data-title="Le barre di distribuzione" data-section="Distribuzione e protezione">
+  <h2 class="s-title">Le barre di distribuzione</h2>
+  <div class="s-body grid-6-6">
+    <svg class="bus-svg" viewBox="0 0 720 560" role="img" aria-label="Barre primaria, essenziale e secondaria">
+      <circle class="bs-g" cx="130" cy="60" r="40"/><text class="bs-t" x="130" y="70">G1</text>
+      <circle class="bs-g" cx="590" cy="60" r="40"/><text class="bs-t" x="590" y="70">G2</text>
+      <path class="bs-w" d="M130,100 V180 M590,100 V180"/>
+      <rect class="bs-k" x="118" y="124" width="24" height="30" rx="3"/><rect class="bs-k" x="578" y="124" width="24" height="30" rx="3"/>
+      <g class="step" data-step="1"><rect class="bs-bar prim" x="60" y="180" width="600" height="26" rx="3"/><text class="bs-l" x="360" y="166">barra primaria: utenze importanti</text></g>
+      <g class="step" data-step="2">
+        <path class="bs-w" d="M200,206 V330"/><rect class="bs-k" x="188" y="252" width="24" height="30" rx="3"/>
+        <rect class="bs-bar ess" x="40" y="330" width="300" height="26" rx="3"/>
+        <text class="bs-l" x="150" y="392">barra essenziale</text>
+        <text class="bs-s" x="150" y="424">strumenti, radio, comandi</text>
+        <path class="bs-w" d="M310,356 V460"/><rect class="bs-k" x="298" y="386" width="24" height="30" rx="3"/>
+        <path class="bs-batt" d="M280,460 H340 M292,474 H328 M280,488 H340 M292,502 H328"/><text class="bs-s" x="310" y="536">batteria</text>
+      </g>
+      <g class="step" data-step="3">
+        <path class="bs-w" d="M520,206 V330"/><rect class="bs-k shed" x="508" y="252" width="24" height="30" rx="3"/>
+        <rect class="bs-bar sec" x="400" y="330" width="260" height="26" rx="3"/>
+        <text class="bs-l" x="530" y="392">barra secondaria</text>
+        <text class="bs-s" x="530" y="424">galley, intrattenimento</text>
+        <text class="bs-s warn" x="544" y="274">distacco</text>
+      </g>
+    </svg>
+    <ul class="points">
+      <li>La <b>barra</b> è un conduttore in rame con i morsetti delle utenze: un unico nodo da cui parte la distribuzione.</li>
+      <li class="step" data-step="2">Le utenze sono raggruppate per <b>importanza</b>: la barra essenziale resta alimentata anche dalla sola batteria.</li>
+      <li class="step" data-step="3">Ogni barra ha i propri organi di manovra: in avaria si <b>distaccano</b> le utenze secondarie, mai quelle essenziali.</li>
+      <li class="step" data-step="4"><b>Barre separate</b>: ogni generatore alimenta la propria barra (A320). <b>In parallelo</b>: i generatori devono avere uguale tensione, frequenza e fase.</li>
+      <li class="step go-sim" data-step="4"><button type="button" class="btn primary" data-goto="s-simulatore">Prova il simulatore delle avarie</button></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 20. SIMULATORE -->
+<section class="slide sim-slide" id="s-simulatore" data-title="Simulatore: l'impianto di un bimotore di linea" data-section="Distribuzione e protezione">
+  <h2 class="s-title sm">Simulatore: l'impianto di un bimotore di linea</h2>
+  <div class="s-body widget" data-widget="simulatore">
+    <div class="display sim-display">
+      <div class="ovh" aria-label="Pannello di comando">
+        <div class="ovh-phase dseg" role="group" aria-label="Fase">
+          <button type="button" data-phase="terra" aria-pressed="false">A terra</button>
+          <button type="button" data-phase="volo" aria-pressed="true">In volo</button>
+        </div>
+        <div class="pbs">
+          <button type="button" class="pb" data-src="gen1"><span class="pb-top">FAULT</span><span class="pb-bot">ON</span><span class="pb-name">GEN 1</span></button>
+          <button type="button" class="pb" data-src="gen2"><span class="pb-top">FAULT</span><span class="pb-bot">ON</span><span class="pb-name">GEN 2</span></button>
+          <button type="button" class="pb" data-src="apu"><span class="pb-top">AVAIL</span><span class="pb-bot">OFF</span><span class="pb-name">APU GEN</span></button>
+          <button type="button" class="pb" data-src="ext"><span class="pb-top">AVAIL</span><span class="pb-bot">OFF</span><span class="pb-name">EXT PWR</span></button>
+          <button type="button" class="pb" data-src="bat"><span class="pb-top">FAULT</span><span class="pb-bot">ON</span><span class="pb-name">BAT 1+2</span></button>
+        </div>
+        <p class="d-h">Scenari</p>
+        <div class="scen">
+          <button type="button" class="dbtn" data-scen="normale">Volo normale</button>
+          <button type="button" class="dbtn" data-scen="gen1">Avaria GEN 1</button>
+          <button type="button" class="dbtn" data-scen="apu">GEN 1 guasto, APU</button>
+          <button type="button" class="dbtn" data-scen="emer">Perdita di GEN 1 e GEN 2</button>
+          <button type="button" class="dbtn" data-scen="terra">A terra con GPU</button>
+          <button type="button" class="dbtn" data-scen="bat">Solo batterie, a terra</button>
+        </div>
+      </div>
+      <div class="sim-main">
+        <svg class="sim-svg" viewBox="0 0 1180 720" aria-label="Schema unifilare dell'impianto"></svg>
+        <p class="sim-msg" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="note sim-note">Schema didattico semplificato, ispirato all'A320: generatori 90 kVA, emergenza 5 kVA, inverter 1 kVA, batterie 24 V 23 Ah. Verde: barra alimentata; ambra: non alimentata.</p>
+  </div>
+</section>
+
+<!-- ===================================================== 21. PROTEZIONI -->
+<section class="slide" id="s-protezioni" data-title="Le protezioni: fusibili e interruttori automatici" data-section="Distribuzione e protezione">
+  <h2 class="s-title">Le protezioni: fusibili e interruttori</h2>
+  <div class="s-body grid-5-7 widget" data-widget="cb">
+    <div>
+      <ul class="points tight">
+        <li><b>Fusibile</b>: il filamento fonde e interrompe il circuito; interviene una sola volta.</li>
+        <li><b>Interruttore automatico</b>: il bimetallo (termico) interviene sui sovraccarichi, la bobina (magnetica) sui cortocircuiti. Si riarma; il collare bianco segnala l'intervento.</li>
+        <li><b>SSPC</b>: interruttori elettronici a stato solido, comandabili a distanza (B787).</li>
+        <li>La <b>GCU</b> protegge il generatore: sovra e sottotensione, sovra e sottofrequenza, guasto differenziale.</li>
+      </ul>
+      <p class="plate ok">L'interruttore protegge <b>il cavo</b>: il cavo deve reggere in continuo una corrente superiore alla taratura dell'interruttore.</p>
+    </div>
+    <div class="display cb-display">
+      <svg class="cb-svg" viewBox="0 0 800 470" aria-label="Curva tempo-corrente dell'interruttore"></svg>
+      <div class="cb-ctl">
+        <label class="rng"><span>Corrente / corrente nominale</span><output data-o="x">2,0</output><input type="range" data-i="x" min="0.5" max="15" step="0.1" value="2" aria-label="Rapporto tra corrente e corrente nominale"></label>
+        <div class="cb-btn-wrap">
+          <div class="cbk" aria-hidden="true"><i class="cbk-cap"></i><i class="cbk-collar"></i><i class="cbk-base"></i></div>
+          <button type="button" class="dbtn" data-act="test">Prova</button>
+          <button type="button" class="dbtn" data-act="reset">Riarma</button>
+        </div>
+      </div>
+      <p class="cb-out"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 22. CAVI -->
+<section class="slide" id="s-cavi" data-title="Cavi, massa e caduta di tensione" data-section="Distribuzione e protezione">
+  <h2 class="s-title">Cavi, massa e caduta di tensione</h2>
+  <div class="s-body grid-5-7 widget" data-widget="caduta">
+    <div>
+      <ul class="points tight">
+        <li>Fusoliera metallica: la <b>struttura</b> fa da conduttore di ritorno, basta un cavo.</li>
+        <li>Fusoliera in composito: serve un <b>cavo di ritorno</b> dedicato, e una rete metallica contro i fulmini.</li>
+        <li><b>Collegamenti di massa</b> tra le parti e scaricatori statici sulle superfici.</li>
+        <li>Cavi schermati contro i disturbi; connettori <b>crimpati</b>, mai saldati.</li>
+      </ul>
+      <table class="tbl mini">
+        <caption>Caduta di tensione ammessa (FAA AC 43.13-1B)</caption>
+        <thead><tr><th scope="col">Rete</th><th scope="col">Servizio continuo</th><th scope="col">Intermittente</th></tr></thead>
+        <tbody><tr><td>14 V</td><td>0,5 V</td><td>1 V</td></tr><tr><td>28 V</td><td>1 V</td><td>2 V</td></tr><tr><td>115 V</td><td>4 V</td><td>8 V</td></tr><tr><td>200 V</td><td>7 V</td><td>14 V</td></tr></tbody>
+      </table>
+    </div>
+    <div class="display cv-display">
+      <div class="cv-ctl">
+        <div class="dseg" role="group" aria-label="Tensione di rete" data-g="V">
+          <button type="button" data-v="14" aria-pressed="false">14 V</button><button type="button" data-v="28" aria-pressed="true">28 V</button><button type="button" data-v="115" aria-pressed="false">115 V</button><button type="button" data-v="200" aria-pressed="false">200 V</button>
+        </div>
+        <div class="dseg" role="group" aria-label="Fusoliera" data-g="fus">
+          <button type="button" data-fus="met" aria-pressed="true">Fusoliera metallica</button><button type="button" data-fus="comp" aria-pressed="false">In composito</button>
+        </div>
+        <div class="dseg" role="group" aria-label="Servizio" data-g="srv">
+          <button type="button" data-srv="cont" aria-pressed="true">Servizio continuo</button><button type="button" data-srv="int" aria-pressed="false">Intermittente</button>
+        </div>
+        <label class="rng"><span>Corrente \(I\)</span><output data-o="I">9 A</output><input type="range" data-i="I" min="1" max="50" step="0.5" value="9" aria-label="Corrente in ampere"></label>
+        <label class="rng"><span>Distanza barra–utenza \(L\)</span><output data-o="L">12 m</output><input type="range" data-i="L" min="1" max="30" step="0.5" value="12" aria-label="Lunghezza in metri"></label>
+        <div class="dseg awg" role="group" aria-label="Sezione del cavo AWG" data-g="awg"></div>
+      </div>
+      <div class="cv-out">
+        <p class="cv-formula"></p>
+        <div class="cv-bar"><i></i><span class="cv-lim"></span></div>
+        <p class="cv-verdict"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 24. RAT -->
+<section class="slide" id="s-rat" data-title="Quando tutto si spegne: la RAT" data-section="Emergenza e futuro">
+  <h2 class="s-title">Quando tutto si spegne: la RAT</h2>
+  <div class="s-body grid-7-5 widget" data-widget="rat">
+    <div class="display rat-display">
+      <svg class="rat-svg" viewBox="0 0 1000 470" aria-label="Estrazione della turbina d'emergenza"></svg>
+      <div class="rat-ctl">
+        <button type="button" class="dbtn primary" data-act="go">Simula la perdita dei generatori</button>
+        <button type="button" class="dbtn" data-act="reset">Ricomincia</button>
+      </div>
+    </div>
+    <ol class="rat-time">
+      <li data-t="0">GEN 1 e GEN 2 fuori servizio: le <b>batterie</b> alimentano le barre essenziali, l'inverter statico fornisce la CA.</li>
+      <li data-t="1">La <b>RAT</b> si estende automaticamente nel vento relativo.</li>
+      <li data-t="2">Il <b>generatore d'emergenza</b> (A320: 5 kVA, mosso dal circuito idraulico blu) alimenta le barre essenziali.</li>
+      <li data-t="3">Restano strumenti, radio e comandi essenziali: tutto il resto è distaccato. La RAT funziona solo con velocità sufficiente e in volo non si ritrae.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================================================== 25. MEA -->
+<section class="slide" id="s-mea" data-title="Verso il velivolo più elettrico" data-section="Emergenza e futuro">
+  <h2 class="s-title">Verso il velivolo più elettrico</h2>
+  <div class="s-body grid-7-5">
+    <div class="mea-chart" role="img" aria-label="Potenza di generazione installata: A320 270 kVA, A380 840 kVA, B787 circa 1450 kVA">
+      <p class="mc-title">Potenza di generazione installata (motori e APU)</p>
+      <div class="mc-row" style="--v:270"><p class="mc-n">A320</p><div class="mc-bar"><i></i><b>270 kVA</b></div><p class="mc-d">2 × 90 kVA (IDG) + 90 kVA (APU)</p></div>
+      <div class="mc-row" style="--v:840"><p class="mc-n">A380</p><div class="mc-bar"><i></i><b>840 kVA</b></div><p class="mc-d">4 × 150 kVA a frequenza variabile + 2 × 120 kVA (APU)</p></div>
+      <div class="mc-row hl" style="--v:1450"><p class="mc-n">B787</p><div class="mc-bar"><i></i><b>circa 1,45 MW</b></div><p class="mc-d">4 starter-generatori sui motori + 2 sull'APU, a frequenza variabile</p></div>
+    </div>
+    <div>
+      <p class="lead">Nel Boeing 787 diventano elettrici:</p>
+      <ul class="points tight">
+        <li class="step">la <b>pressurizzazione</b>, con compressori elettrici: niente aria spillata dai motori;</li>
+        <li class="step">l'<b>antighiaccio</b> dell'ala e i <b>freni</b>;</li>
+        <li class="step">l'<b>avviamento</b> dei motori, con gli stessi starter-generatori.</li>
+      </ul>
+      <p class="plate step">Tensioni: 235 V CA a frequenza variabile e ±270 V CC. Secondo Boeing i motori cedono ai sistemi fino al 35 % di potenza in meno.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 27. SINTESI -->
+<section class="slide" id="s-sintesi" data-title="Cinque idee da portare a casa" data-section="Sintesi">
+  <h2 class="s-title">Cinque idee da portare a casa</h2>
+  <div class="s-body">
+    <ul class="points big">
+      <li class="step">L'elettrico alimenta ciò che non ha alternative, come avionica e luci, e sostituisce sempre più spesso idraulica e pneumatica.</li>
+      <li class="step">Tensioni alte, 400 Hz e trifase hanno uno scopo comune: <b>risparmiare peso</b>.</li>
+      <li class="step">Si genera nella forma che serve di più e si converte il resto con <b>TRU</b> e <b>inverter</b>.</li>
+      <li class="step">Le <b>barre</b> separano le utenze per importanza: in avaria si distaccano le secondarie, mai le essenziali.</li>
+      <li class="step"><b>Ridondanza</b>: generatori, APU, RAT e batterie si danno il cambio secondo priorità precise.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== 28. FINE -->
+<section class="slide closing" id="s-fine" data-title="Grazie per l'attenzione" data-section="Sintesi">
+  <div class="close-wrap">
+    <svg class="close-bus" viewBox="0 0 1680 60" aria-hidden="true"><rect x="0" y="22" width="1680" height="16" rx="3"/><rect class="live" x="0" y="22" width="1680" height="16" rx="3"/></svg>
+    <h2>Grazie per l'attenzione</h2>
+    <p class="close-q">Domande?</p>
+    <div class="cover-author">
+      <p class="who">Biagio Raucci</p>
+      <p class="where">ITIS «E. Majorana» di Somma Vesuviana</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- Penna per la LIM -->
+<canvas class="pen-layer" id="penLayer" width="1920" height="1080" aria-hidden="true"></canvas>
+<div class="pen-tools" role="toolbar" aria-label="Strumenti penna">
+  <button type="button" class="pen-color" data-color="#ff3b30" aria-pressed="true" aria-label="Penna rossa" style="--c:#ff3b30"></button>
+  <button type="button" class="pen-color" data-color="#ffb224" aria-pressed="false" aria-label="Penna ambra" style="--c:#ffb224"></button>
+  <button type="button" class="pen-color" data-color="#1e6bff" aria-pressed="false" aria-label="Penna blu" style="--c:#1e6bff"></button>
+  <button type="button" class="pen-color" data-color="#14a35c" aria-pressed="false" aria-label="Penna verde" style="--c:#14a35c"></button>
+  <button type="button" class="pen-act" id="penClear">Cancella</button>
+  <button type="button" class="pen-act" id="penClose">Chiudi penna</button>
+</div>
+
+<!-- Barra inferiore -->
+<footer class="footbar">
+  <div class="credit"><strong>Biagio Raucci</strong><span>ITIS «E. Majorana» di Somma Vesuviana</span></div>
+  <div class="busbar">
+    <span class="busbar-section" id="secLabel"></span>
+    <div class="busbar-track"><div class="busbar-fill"></div><div class="busbar-ticks"></div></div>
+  </div>
+  <div class="controls">
+    <span class="counter" id="counter">1 / 1</span>
+    <button type="button" class="cbtn" id="btnIndex" aria-label="Indice delle slide"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+    <button type="button" class="cbtn" id="btnPen" aria-label="Penna per scrivere sulla slide" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button type="button" class="cbtn" id="btnTheme" aria-label="Cambia tema"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" class="fillme"/></svg></button>
+    <button type="button" class="cbtn" id="btnFull" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button type="button" class="cbtn nav" id="btnPrev" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="cbtn nav next" id="btnNext" aria-label="Avanti"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span class="step-hint" id="stepHint" hidden></span></button>
+  </div>
+</footer>
+
+<!-- Indice -->
+<div class="overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Indice delle slide">
+  <div class="idx-head">
+    <h2>Indice</h2>
+    <button type="button" class="btn" id="indexClose">Chiudi</button>
+  </div>
+  <ol class="idx-list" id="indexList"></ol>
+  <p class="idx-keys">Tastiera: frecce o barra spaziatrice per avanzare, <kbd>F</kbd> schermo intero, <kbd>I</kbd> indice, <kbd>P</kbd> penna, <kbd>T</kbd> tema chiaro o scuro, <kbd>B</kbd> schermo nero, <kbd>Esc</kbd> chiude.</p>
+</div>
+<div class="blackout" id="blackout" title="Tocca per tornare alla slide"></div>
+
+</div>
+</div>
+
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+<script src="assets/js/interattivi.js"></script>
+<script src="assets/js/deck.js"></script>
+</body>
+</html>
