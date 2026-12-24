@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuore a contorni immersi</title>
+<meta name="claude:search" content="Simulatore bidimensionale del cuore sinistro con il metodo dei contorni immersi (immersed boundary method) nello schema formalmente del second'ordine di McQueen e Peskin, con interpolazione e distribuzione a divergenza nulla. Si avvia il battito, si regolano contrattilità, carico arterioso e parametri numerici, e si osservano vorticità, pressione, linee di corrente, curve di pressione, area e portata, ciclo pressione-area. Include casi di validazione di letteratura ed esporta video, immagini, dati e relazione PDF. Aspetto da tavola tecnica con cartiglio, in tema chiaro o scuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Progetto: tavola tecnica, sorella del «Banco dei contorni immersi». Il campo di moto è il disegno, su fondo scuro da monitor di
+   laboratorio; attorno, foglio chiaro con scritte in maiuscoletto stretto da normografo e numeri a passo fisso; in basso il cartiglio.
+   Un solo accento, l'arancio segnale, riservato al comando principale e alla selezione. */
+:root{--paper:#e9edf2;--sheet:#f7f9fb;--line:#bcc6d3;--ink:#0f1c2e;--mute:#516074;--signal:#d9430a;--onsignal:#fff;--ok:#157347;--warn:#9a5700;--bad:#bb2137;
+  --s1:#d9430a;--s2:#1d5fbf;--s3:#1f8a5f;--s4:#8a4fb8;--s5:#a87400;
+  --disp:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0b131d;--sheet:#111c29;--line:#27384d;--ink:#e2e9f2;--mute:#8d9cb3;--signal:#ff6a2b;--onsignal:#1a0b03;--ok:#5fd39a;--warn:#ffb454;--bad:#ff6b81;--s1:#ff7a3d;--s2:#6aa8ff;--s3:#5fd39a;--s4:#c79bf0;--s5:#f0c040}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0b131d;--sheet:#111c29;--line:#27384d;--ink:#e2e9f2;--mute:#8d9cb3;--signal:#ff6a2b;--onsignal:#1a0b03;--ok:#5fd39a;--warn:#ffb454;--bad:#ff6b81;--s1:#ff7a3d;--s2:#6aa8ff;--s3:#5fd39a;--s4:#c79bf0;--s5:#f0c040}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.5 var(--body)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cap{font:600 11.5px/1.2 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{display:flex;align-items:center;gap:12px;padding:9px 18px;border-bottom:1px solid var(--line);background:var(--sheet)}
+.mark{width:34px;height:34px;background:var(--signal);color:var(--onsignal);display:grid;place-items:center;font:700 17px var(--disp);letter-spacing:.04em;flex:none}
+.who{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.who b{font:600 18px/1.1 var(--disp);letter-spacing:.06em;text-transform:uppercase}.who span{color:var(--mute);font-size:12.5px}
+.wrap{max-width:1480px;margin:0 auto;padding:18px 18px 56px}
+.head{display:grid;gap:4px;margin:0 0 14px}
+h1{font:600 clamp(26px,4.2vw,38px)/1.05 var(--disp);margin:0;letter-spacing:.01em;text-wrap:balance}
+.lede{color:var(--mute);max-width:92ch;margin:0;font-size:14.5px}
+</style>
+<header class="mast">
+  <div class="mark" aria-hidden="true">BR</div>
+  <div class="who"><b>Cuore a contorni immersi</b><span>Prof. Biagio Raucci · schema di McQueen e Peskin, 2000</span></div>
+</header>
+
+<main class="wrap">
+<header class="head">
+  <p class="cap" id="caseGroup">Modello cardiaco</p>
+  <h1 id="caseName">Cuore sinistro</h1>
+  <p class="lede" id="caseDescr">Sezione bidimensionale del cuore sinistro: miocardio a strati di fibre contrattili, atrio, aorta con seni di Valsalva, valvola mitrale con corde tendinee e valvola aortica.</p>
+</header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media (min-width:1080px){.lab{grid-template-columns:minmax(0,1fr) 392px;align-items:start}}
+.bench{display:grid;gap:10px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--sheet);border-radius:3px;padding:8px 14px;min-height:42px;cursor:pointer;font:600 15px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--signal);border-color:var(--signal);color:var(--onsignal);min-width:112px}
+.btn.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#status{margin:0 0 0 4px;font-size:13.5px;color:var(--mute);flex:1 1 220px;min-width:0}
+#status.bad{color:var(--warn)}
+.tools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.tools select{min-height:36px;background:var(--sheet);border:1px solid var(--line);border-radius:3px;padding:4px 8px;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--line);background:var(--sheet);border-radius:999px;padding:4px 11px;min-height:32px;cursor:pointer;font:600 13px var(--disp);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sheetf{border:1px solid var(--ink);padding:5px;background:var(--sheet);width:min(100%,calc(78vh * var(--ar,1) + 12px));max-width:100%}
+#stage{position:relative;width:100%;aspect-ratio:var(--ar,1);overflow:hidden;background:#070b13;border:1px solid var(--line)}
+#cv{display:block;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
+#curs{margin:0;font:400 12.5px/1.5 var(--mono);color:var(--mute);min-height:1.5em;font-variant-numeric:tabular-nums;overflow-x:auto;white-space:nowrap}
+#recLine{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);background:var(--sheet);padding:8px 12px}
+#recLine[hidden]{display:none}
+#recTxt{margin:0;font-size:13.5px;flex:1 1 220px;min-width:0}
+#recLine .btn{min-height:36px;padding:5px 12px;font-size:13.5px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--line);flex:none}
+.dot.on{background:var(--bad);animation:blink 1.1s steps(2,start) infinite}
+.dot.wait{background:var(--warn)}.dot.ok{background:var(--ok)}
+@keyframes blink{to{opacity:.25}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--sheet)}
+.seg button{appearance:none;border:0;border-left:1px solid var(--line);background:transparent;padding:6px 11px;min-height:36px;cursor:pointer;font:600 13.5px var(--disp);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.seg button:first-child{border-left:0}.seg button:hover{color:var(--ink)}
+.zoom{display:inline-flex;align-items:center}
+.zoom span{font:500 12.5px var(--mono);color:var(--mute);min-width:4.6ch;text-align:right;padding-right:8px}
+#cv.pan{cursor:grab;touch-action:none}
+@media (max-width:520px){.who b{font-size:16px}.btn{padding:8px 11px}.chip{padding:4px 8px;letter-spacing:.03em}}
+@media (max-width:760px){.bar{order:1}#recLine{order:2}.sheetf{order:3}#curs{order:4}.tools{order:5}.tools select{flex:1 1 150px}}
+</style>
+<div class="lab">
+  <section class="bench" aria-label="Campo di moto">
+    <div class="bar">
+      <button class="btn go" id="run" type="button">Avvia</button>
+      <button class="btn" id="step" type="button">Un passo</button>
+      <button class="btn" id="reset" type="button">Azzera</button>
+      <button class="btn" id="rec" type="button">Registra video</button>
+      <p id="status" role="status">Pronto. Premi Avvia per far partire il calcolo.</p>
+    </div>
+    <div class="tools">
+      <label class="vh" for="qField">Campo rappresentato</label>
+      <select id="qField"><option value="speed">Modulo della velocità</option><option value="vort">Vorticità</option><option value="pres">Pressione</option><option value="none">Nessun campo</option></select>
+      <label class="vh" for="qView">Inquadratura</label><select id="qView"></select>
+      <label class="vh" for="qScale">Scala del colore</label>
+      <select id="qScale"><option value="0.25">Colore ×¼</option><option value="0.5">Colore ×½</option><option value="1" selected>Colore ×1</option><option value="2">Colore ×2</option><option value="4">Colore ×4</option></select>
+      <label class="vh" for="qStop">Arresto del calcolo</label>
+      <select id="qStop"><option value="0">Senza arresto</option><option value="b">Ferma a fine battito</option><option value="2">Ferma dopo 2 battiti</option><option value="5">Ferma dopo 5 battiti</option><option value="10">Ferma dopo 10 battiti</option></select>
+      <div class="zoom"><span id="zLab">1×</span><div class="seg" role="group" aria-label="Ingrandimento"><button type="button" id="zOut" aria-label="Riduci">−</button><button type="button" id="zFit">Tutto</button><button type="button" id="zIn" aria-label="Ingrandisci">+</button></div></div>
+      <div class="chips" id="chips" role="group" aria-label="Sovrapposizioni"></div>
+    </div>
+    <div class="sheetf" id="sheetf"><div id="stage"><canvas id="cv" width="1080" height="1080" aria-label="Campo di moto e strutture immerse"></canvas></div></div>
+    <p id="curs">Passa sul campo per leggere posizione, velocità, pressione e vorticità nel punto. Con l'ingrandimento attivo, trascina per spostare l'inquadratura.</p>
+    <div id="recLine" hidden><span class="dot" id="recDot" aria-hidden="true"></span><p id="recTxt" role="status"></p><button class="btn" id="recSaveLast" type="button" hidden>Salva il video</button></div>
+  </section>
+
+<style>
+.panel{border:1px solid var(--line);background:var(--sheet);min-width:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1 0 auto;appearance:none;border:0;border-right:1px solid var(--line);background:transparent;padding:10px 4px;min-height:44px;cursor:pointer;font:600 13.5px var(--disp);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.tabs button:last-child{border-right:0}
+.tabs button[aria-selected="true"]{color:var(--paper);background:var(--ink)}
+.tabp{padding:12px;display:grid;gap:12px}
+.tabp[hidden]{display:none}
+fieldset{border:1px solid var(--line);background:var(--paper);margin:0;padding:8px 12px 12px;min-width:0}
+legend{font:600 11.5px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:0 6px}
+.fld{display:grid;gap:2px;margin-top:8px;min-width:0}
+.fld label{font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.fld output{font:500 12.5px var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.panel input[type=text]{width:100%;background:var(--sheet);border:1px solid var(--line);border-radius:3px;padding:6px 9px;min-height:38px;min-width:0}
+.panel select{width:100%;background:var(--sheet);border:1px solid var(--line);border-radius:3px;padding:6px 9px;min-height:38px;min-width:0}
+input[type=range]{width:100%;accent-color:var(--signal);min-height:28px}
+.chk{display:flex;align-items:center;gap:9px;margin-top:9px;font-size:14px;min-height:26px}
+.chk input{width:17px;height:17px;accent-color:var(--signal);flex:none}
+.small{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.small.bad{color:var(--warn)}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btnrow .btn{flex:1 1 130px;min-height:38px;padding:6px 8px;font-size:13.5px}
+.cases{display:grid;gap:5px;margin-top:6px}
+.case{appearance:none;text-align:left;border:1px solid var(--line);border-left:3px solid var(--line);background:var(--sheet);border-radius:2px;padding:7px 10px;min-height:38px;cursor:pointer;font-size:14px}
+.case[aria-pressed="true"]{border-left-color:var(--signal);border-color:var(--ink);font-weight:600}
+.take{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.take:first-child{border-top:0}
+.take video{width:96px;max-height:120px;background:#000;display:block}
+.take p{margin:0 0 6px;font-size:12.5px;color:var(--mute)}
+.take b{display:block;color:var(--ink);font:500 12.5px var(--mono)}
+.take .btnrow{margin-top:0}.take .btn{flex:1 1 70px;min-height:34px;font-size:12.5px;padding:4px 6px}
+.case small{display:block;color:var(--mute);font:600 10.5px var(--disp);letter-spacing:.12em;text-transform:uppercase}
+</style>
+  <aside class="panel" aria-label="Impostazioni">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tb-caso" aria-controls="tp-caso" aria-selected="true">Caso</button>
+      <button type="button" role="tab" id="tb-mod" aria-controls="tp-mod" aria-selected="false">Modello</button>
+      <button type="button" role="tab" id="tb-num" aria-controls="tp-num" aria-selected="false">Numerica</button>
+      <button type="button" role="tab" id="tb-vid" aria-controls="tp-vid" aria-selected="false">Video</button>
+      <button type="button" role="tab" id="tb-exp" aria-controls="tp-exp" aria-selected="false">Esporta</button>
+    </div>
+    <div class="tabp" id="tp-caso" role="tabpanel" aria-labelledby="tb-caso">
+      <fieldset><legend>Casi di calcolo</legend><div class="cases" id="caseList"></div></fieldset>
+      <fieldset id="presetBox"><legend>Condizioni del cuore</legend><div class="cases" id="presetList"></div>
+        <p class="small">Ogni condizione ricostruisce il modello e riparte da fermo. Il primo battito è di avviamento: le grandezze si stabilizzano dal secondo.</p></fieldset>
+    </div>
+    <div class="tabp" id="tp-mod" role="tabpanel" aria-labelledby="tb-mod" hidden>
+      <div id="modBody"></div>
+    </div>
+    <div class="tabp" id="tp-num" role="tabpanel" aria-labelledby="tb-num" hidden>
+      <fieldset><legend>Discretizzazione</legend>
+        <div class="fld"><label for="nN">Griglia euleriana</label><select id="nN"><option value="64">64 × 64 (anteprima rapida)</option><option value="128">128 × 128</option><option value="256">256 × 256 (lento)</option></select></div>
+        <div class="fld" id="hsBox"><label for="nHs">Passo lagrangiano</label><select id="nHs"><option value="2">2h</option><option value="1">h</option><option value="0.5" selected>h/2</option><option value="0.25">h/4</option></select></div>
+        <div class="fld"><label for="nDt">Passo temporale</label><select id="nDt"><option value="0.5">Dimezzato</option><option value="1" selected>Predefinito</option><option value="1.5">Aumentato del 50%</option></select></div>
+      </fieldset>
+      <fieldset><legend>Accoppiamento fluido-struttura</legend>
+        <div class="fld"><label for="nK">Delta regolarizzata</label><select id="nK"><option value="p4">Peskin, 4 punti, C¹ (articolo, eq. 14)</option><option value="k6">Bao–Kaye–Peskin, 6 punti, C³</option></select></div>
+        <label class="chk"><input type="checkbox" id="nDf"> Interpolazione e distribuzione a divergenza nulla</label>
+        <label class="chk"><input type="checkbox" id="nFi"> Filtro dei modi di griglia (2h–4h)</label>
+        <p class="small" id="numNote"></p>
+      </fieldset>
+      <div class="btnrow"><button class="btn go" id="applyNum" type="button">Applica e ricostruisci</button></div>
+    </div>
+    <div class="tabp" id="tp-vid" role="tabpanel" aria-labelledby="tb-vid" hidden>
+      <fieldset><legend>Ripresa</legend>
+        <div class="fld"><label for="vLay">Contenuto</label><select id="vLay"><option value="field">Solo il campo</option><option value="plots">Campo e grafici affiancati</option></select></div>
+        <div class="fld"><label for="vRes">Definizione del campo</label><select id="vRes"><option value="720">720 punti</option><option value="1080" selected>1080 punti</option><option value="1440">1440 punti</option></select></div>
+        <div class="fld"><label for="vFps">Fotogrammi al secondo</label><select id="vFps"><option value="30" selected>30</option><option value="60">60</option></select></div>
+        <div class="fld"><label for="vSec" id="vSecLab">Durata di un battito nel video</label><select id="vSec"><option value="4">4 secondi</option><option value="8" selected>8 secondi</option><option value="16">16 secondi</option></select></div>
+        <div class="fld"><label for="vSig">Firma nel video (vuota per toglierla)</label><input type="text" id="vSig" maxlength="60" autocomplete="off" value="Prof. Biagio Raucci"></div>
+        <div class="fld"><label for="vBit">Qualità</label><select id="vBit"><option value="5000000">Leggera · 5 Mbit/s</option><option value="10000000" selected>Media · 10 Mbit/s</option><option value="20000000">Alta · 20 Mbit/s</option></select></div>
+        <p class="small" id="vInfo"></p>
+      </fieldset>
+      <fieldset><legend>Avvio e arresto</legend>
+        <div id="vBeatBox">
+          <div class="fld"><label for="vStart">Avvio</label><select id="vStart"><option value="now">Subito</option><option value="beat" selected>All'inizio del prossimo battito</option></select></div>
+          <div class="fld"><label for="vLen">Arresto</label><select id="vLen"><option value="0">Quando la fermo</option><option value="1" selected>Dopo 1 battito</option><option value="2">Dopo 2 battiti</option><option value="3">Dopo 3 battiti</option><option value="5">Dopo 5 battiti</option></select></div>
+        </div>
+        <div class="btnrow"><button class="btn" id="rec2" type="button">Registra video</button></div>
+        <p class="small" id="vState">Nessuna ripresa in corso. Se il calcolo è fermo, la registrazione lo avvia.</p>
+      </fieldset>
+      <fieldset><legend>Riprese</legend><div id="takes"></div><p class="small" id="noTakes">Le ultime tre riprese restano qui, pronte da rivedere e salvare, finché la pagina è aperta.</p></fieldset>
+    </div>
+    <div class="tabp" id="tp-exp" role="tabpanel" aria-labelledby="tb-exp" hidden>
+      <fieldset><legend>File</legend>
+        <div class="btnrow">
+          <button class="btn" id="expPng" type="button">Immagine PNG</button>
+          <button class="btn" id="expCsv" type="button">Dati CSV</button>
+          <button class="btn" id="expPdf" type="button">Relazione PDF</button>
+        </div>
+        <p class="small" id="expMsg">La relazione PDF raccoglie parametri, campo corrente, grafici e riepilogo dei battiti. Il video si prepara nella scheda Video.</p>
+      </fieldset>
+    </div>
+  </aside>
+</div>
+
+<style>
+.below{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+.below>*{min-width:0}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:12px}
+.plot{border:1px solid var(--line);background:var(--sheet);padding:8px 8px 4px;min-width:0}
+.plot canvas{display:block;width:100%;height:230px}
+.tblw{overflow-x:auto;border:1px solid var(--line);background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 11.5px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+td{font-family:var(--mono);font-size:12.5px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.block{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--ink);background:var(--sheet)}
+.block div{padding:7px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.block span{display:block;font:600 10.5px var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.block b{font:500 13.5px var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+details{border:1px solid var(--line);background:var(--sheet);padding:0 14px}
+summary{cursor:pointer;padding:11px 0;font:600 15px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+.method{max-width:86ch;padding:0 0 14px;font-size:14.5px}
+.method h3{font:600 15px var(--disp);letter-spacing:.06em;text-transform:uppercase;margin:16px 0 4px}
+.method p{margin:6px 0}.method ul{margin:6px 0;padding-left:20px}
+.eq{font-family:var(--mono);font-size:13px;background:var(--paper);border-left:3px solid var(--line);padding:7px 10px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+</style>
+<section class="below">
+  <div><p class="cap" style="margin-bottom:8px" id="plotCap">Grandezze sotto controllo</p><div class="plots" id="plots"></div></div>
+  <div id="beatBox"><p class="cap" style="margin-bottom:8px">Riepilogo per battito</p>
+    <div class="tblw"><table><thead><tr><th>Battito</th><th>Area telediast. cm²</th><th>Area telesist. cm²</th><th>Gittata cm²</th><th>Frazione di eiezione</th><th>P ventr. max mmHg</th><th>P aortica max / min mmHg</th><th>Portata aortica max cm²/s</th><th>Riflusso mitralico netto cm²</th></tr></thead><tbody id="beatRows"><tr><td colspan="9" style="text-align:left;font-family:var(--body)">Nessun battito completo: il riepilogo compare alla fine del primo ciclo.</td></tr></tbody></table></div></div>
+  <div><p class="cap" style="margin-bottom:8px">Cartiglio del calcolo</p><div class="block" id="block"></div></div>
+  <details>
+    <summary>Metodo, corrispondenza con gli articoli e limiti</summary>
+    <div class="method">
+      <h3>Equazioni</h3>
+      <p>Il fluido incomprimibile occupa l'intero dominio periodico; le fibre elastiche immerse sono generatrici di forza pure, prive di massa e di volume, e si muovono alla velocità locale del fluido (McQueen e Peskin, eq. 1–7):</p>
+      <div class="eq">ρ(∂u/∂t + u·∇u) + ∇p = μ∇²u + f ,   ∇·u = 0<br>f(x,t) = ∫ F(s,t) δ(x − X(s,t)) ds ,   ∂X/∂t = ∫ u(x,t) δ(x − X(s,t)) dx<br>F = ∂(T τ)/∂s ,   T = σ(|∂X/∂s|; s, t) ,   τ = (∂X/∂s)/|∂X/∂s|</div>
+      <p>La legge costitutiva delle fibre è T = E<sub>p</sub>(λ − 1) + A(t)·E<sub>a</sub>·max(λ − λ<sub>a</sub>, 0), con λ allungamento rispetto alla configurazione di riposo e A(t) ∈ [0, 1] attivazione: la dipendenza esplicita dal tempo è ciò che fa contrarre e rilasciare il miocardio.</p>
+      <h3>Schema numerico</h3>
+      <p>Griglia collocata N × N; differenza centrale D (eq. 10), laplaciano stretto L (eq. 11), termine convettivo in forma antisimmetrica ½(u·Du + D·(uu)), delta regolarizzata a quattro punti (eq. 14). Ogni passo è un Runge–Kutta del second'ordine in due sottopassi:</p>
+      <ul>
+        <li>preliminare (eq. 15–21): X<sup>n+½</sup> con Eulero in avanti, forze F<sup>n+½</sup>, velocità u<sup>n+½</sup> con Eulero all'indietro sul termine viscoso;</li>
+        <li>finale (eq. 22–24): X<sup>n+1</sup> con la regola del punto medio, u<sup>n+1</sup> con punto medio su convezione, pressione e forze e regola dei trapezi sul termine viscoso.</li>
+      </ul>
+      <p>I due sistemi lineari a coefficienti costanti sono risolti con trasformata di Fourier veloce; la divergenza discreta D·u risulta nulla alla precisione di macchina.</p>
+      <h3>Che cosa non viene dall'articolo</h3>
+      <ul>
+        <li>Il modello è bidimensionale: l'articolo descrive un cuore tridimensionale calcolato su un supercalcolatore. Le portate sono quindi in cm²/s e il «volume» ventricolare è un'area; a pari pressioni le velocità sono più basse di quelle reali.</li>
+        <li>La geometria è un'idealizzazione costruita per questo strumento. In due dimensioni una parete in pressione si regge solo per curvatura, perciò il ventricolo è un arco circolare appeso al piano valvolare e l'aorta poggia su una fondazione elastica che fa le veci della rigidezza circonferenziale. Le cuspidi aortiche sono sospese alle due commissure e i lembi mitralici a muscoli papillari che si accorciano in sistole. I lembi mitralici, lunghi e del tutto aperti a fine diastole, spazzano chiudendosi un'area non trascurabile: il riflusso di chiusura è più alto di quello fisiologico.</li>
+        <li>Sorgenti e pozzi: l'articolo dichiara di usarli, collegati tramite resistenze idrauliche a serbatoi a pressione costante, ma ne omette i dettagli. Qui l'accoppiamento con la pressione è risolto in modo implicito a ogni sottopasso; il carico arterioso è un Windkessel a tre elementi e un pozzo distribuito sul bordo del dominio compensa la portata netta.</li>
+        <li>Interpolazione e distribuzione a divergenza nulla: seguono Bao, Donev, Griffith, McQueen e Peskin (2017), che le formulano su griglia sfalsata. Qui sono adattate alla griglia collocata dell'articolo del 2000: la velocità dei punti lagrangiani è il rotore della funzione di corrente discreta interpolata con ∇δ<sub>h</sub>, e l'operatore di distribuzione è il suo aggiunto. Con pareti sottili e salti di pressione di 100 mmHg lo schema convenzionale lascia filtrare fluido; questa variante riduce la perdita di diversi ordini di grandezza, come si verifica nei casi di validazione.</li>
+        <li>Filtro dei modi di griglia: attenua le sole lunghezze d'onda fra 2h e 4h, che su griglia collocata e a viscosità fisiologica restano altrimenti non smorzate. Non fa parte dell'articolo e si può disattivare.</li>
+      </ul>
+      <h3>Struttura dell'applicazione</h3>
+      <p>Il calcolo gira in un processo separato dall'interfaccia: solutore, traccianti e campionamento delle grandezze vivono nel motore di simulazione, che consegna all'interfaccia un fotogramma completo a istanti equispaziati del tempo simulato. L'interfaccia disegna, traccia i grafici e registra. Il video è codificato fotogramma per fotogramma con un istante assegnato a ciascuno: scorre a cadenza costante qualunque sia stata la velocità del calcolo, e una ripresa di un numero intero di battiti si chiude esattamente sul ciclo.</p>
+      <h3>Riferimenti</h3>
+      <p>D. M. McQueen, C. S. Peskin, <i>Heart simulation by an immersed boundary method with formal second-order accuracy and reduced numerical viscosity</i>, ICTAM 2000. — Y. Bao, A. Donev, B. E. Griffith, D. M. McQueen, C. S. Peskin, <i>An Immersed Boundary method with divergence-free velocity interpolation and force spreading</i>, J. Comput. Phys. 347 (2017) 183–206. — Y. Bao, J. Kaye, C. S. Peskin, <i>A Gaussian-like immersed-boundary kernel with three continuous derivatives and improved translational invariance</i>, J. Comput. Phys. 316 (2016) 139–144.</p>
+    </div>
+  </details>
+</section>
+</main>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/mp4-muxer.js"></script>
+<script src="core.js"></script>
+<script src="cases.js"></script>
+<script src="engine.js"></script>
+<script src="recorder.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

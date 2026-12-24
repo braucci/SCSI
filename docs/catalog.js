@@ -1689,6 +1689,58 @@ window.CORSO_CATALOG = {
       "featured": true
     },
     {
+      "id": "cfd-laboratorio-contorni-immersi",
+      "section": "cfd",
+      "area": "cfd",
+      "title": "Laboratorio dei contorni immersi — casi 2D, cuore in due e in tre dimensioni",
+      "code": "CFD · CONTORNI IMMERSI",
+      "meta": "Web app interattiva a tre moduli · metodo dei contorni immersi di Peskin · fluido–struttura 2D e 3D",
+      "description": "Una web app a moduli per studiare il <em>metodo dei contorni immersi</em> di Peskin, in cui una struttura elastica scambia forze e velocità con un fluido viscoso incomprimibile descritto su una griglia cartesiana fissa. Il <strong>modulo Casi 2D</strong> raccoglie i casi di prova classici — membrana ellittica che rilassa a <em>Re</em> = 100 e a <em>Re</em> = 1, membrana in rotazione, membrana dotata di massa, fibra aperta in trazione, vortici di Taylor per la verifica dell'ordine del solutore, membrana disegnata a mano libera — e il <em>canale di Poiseuille</em> fra pareti immerse allineate o inclinate rispetto alla griglia (griglia sfalsata, passo frazionario Adams–Bashforth/Crank–Nicolson, trasformata di Fourier). Il <strong>modulo Cuore 2D</strong> simula una sezione del cuore sinistro: ventricolo a fibre contrattili, atrio, aorta, mitrale con corde tendinee, valvola aortica, ritorno venoso e carico arterioso, nello schema del second'ordine di <em>McQueen e Peskin</em> con interpolazione e distribuzione a divergenza nulla (<em>Bao et al.</em>, 2017). Il <strong>modulo Cuore 3D</strong> estende il modello alla terza dimensione in una scena <em>three.js</em> che si ruota e si seziona: il cuore a quattro camere — due ventricoli con fibre a elica, setti, atri, le quattro valvole, radice aortica e tronco polmonare, su griglia 64 × 32 × 64 — e il solo ventricolo sinistro, con i casi di validazione della membrana sferica in pressione. A schermo: pressione, vorticità, velocità, traccianti, pressioni e volumi nel tempo, aperture valvolari e cicli pressione–volume; registrazione video MP4 con grafici e parametri a fianco, figure e dati in CSV. Il calcolo gira interamente nel browser.",
+      "links": [
+        {
+          "label": "Apri la web app",
+          "url": "cfd/laboratorio-contorni-immersi/index.html"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "cfd-cuore-contorni-immersi",
+      "section": "cfd",
+      "area": "cfd",
+      "title": "Il cuore sinistro a contorni immersi — simulazione bidimensionale",
+      "code": "CFD · CUORE 2D",
+      "meta": "Web app interattiva · cuore sinistro 2D · schema di McQueen e Peskin, divergenza nulla",
+      "description": "Una web app che simula nel browser il battito del cuore sinistro in una sezione bidimensionale con il <em>metodo dei contorni immersi</em>, seguendo lo schema formalmente del second'ordine di <em>McQueen e Peskin</em> (ICTAM 2000). Il ventricolo è fatto di strati di fibre contrattili; atrio, aorta con i seni, valvola mitrale con corde tendinee e valvola aortica a lembi sono strutture elastiche immerse; ritorno venoso polmonare e carico arterioso (modello di <em>Windkessel</em>) chiudono la circolazione. Il fluido è risolto con la trasformata di Fourier; la struttura comunica con la griglia attraverso una delta regolarizzata a 4 o a 6 punti, con interpolazione e distribuzione a <em>divergenza nulla</em> (<em>Bao, Donev, Griffith, McQueen e Peskin</em>, 2017), che impedisce al sangue di filtrare attraverso pareti sottili sotto salti di pressione di cento millimetri di mercurio. Si regolano frequenza, contrattilità, carico arterioso e parametri numerici, e si osservano pressione, vorticità, linee di corrente e traccianti, con le curve di pressione ventricolare, aortica e atriale, l'area ventricolare, le portate valvolari e il ciclo pressione–area. Casi di validazione: membrana circolare in pressione, ellisse che rilassa, risonanza parametrica. Esporta video MP4 a cadenza esatta, relazione in PDF e dati in CSV.",
+      "links": [
+        {
+          "label": "Apri la web app",
+          "url": "cfd/cuore-contorni-immersi/index.html"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "cfd-contorni-immersi-articolo",
+      "section": "cfd",
+      "area": "cfd",
+      "title": "Il metodo dei contorni immersi — dalla formulazione matematica a un solutore in Python",
+      "code": "CFD · IBM · IT/EN",
+      "meta": "Articolo · 58 pp · in italiano e in inglese · solutore Python costruito passo passo",
+      "description": "Articolo divulgativo ma rigoroso, sul modello della rassegna di <em>C. S. Peskin</em> pubblicata su <em>Acta Numerica</em> (2002), che accompagna le web app sui contorni immersi. Dopo un capitolo di richiami — operatori differenziali, teoremi integrali, equazioni di <em>Navier–Stokes</em>, legge di Laplace per un filo teso, ordine di accuratezza e stabilità — ricava le equazioni del metodo dal <em>principio di minima azione</em>, mostra come la delta di Dirac trasferisca forze e velocità fra la descrizione lagrangiana della struttura e quella euleriana del fluido, e dimostra le <em>condizioni di salto</em> e la soluzione esatta della membrana circolare. Segue la costruzione dello schema numerico: discretizzazione spaziale con operatori antisimmetrici, identità di forza, momento ed energia fra le due griglie, costruzione della <em>delta a quattro punti</em> dai suoi postulati, solutore di Stokes con la trasformata di Fourier discreta, schema di Runge–Kutta del second'ordine. Ogni relazione diventa subito una funzione Python, fino a un solutore completo di meno di trecento righe, verificato su una membrana ellittica che oscilla in un fluido viscoso (bilancio di energia, ordine di convergenza nel tempo e nello spazio, conservazione dell'area). Tutti i passaggi matematici sono svolti per esteso. Disponibile in italiano e in una versione inglese di pari contenuto.",
+      "links": [
+        {
+          "label": "Apri (italiano)",
+          "url": "pdf/Il_metodo_dei_contorni_immersi.pdf"
+        },
+        {
+          "label": "Open (English)",
+          "url": "pdf/The_immersed_boundary_method.pdf"
+        }
+      ],
+      "featured": true
+    },
+    {
       "id": "doc-086",
       "section": "approfondimenti",
       "area": "approfondimenti",

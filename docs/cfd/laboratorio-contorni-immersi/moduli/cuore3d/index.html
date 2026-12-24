@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="it" data-root="../../" data-modulo="cuore3d">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuore 3D · Laboratorio dei contorni immersi</title>
+<meta name="description" content="Simulazione tridimensionale del ventricolo sinistro con il metodo dei contorni immersi: parete a strati con fibre a elica, valvole ideali, carico arterioso a parametri concentrati. Scena tridimensionale esplorabile e animazione rivedibile fotogramma per fotogramma.">
+<link rel="stylesheet" href="../../assets/css/tavola.css">
+<style>
+/* modulo 3D: la scena occupa il banco; sotto, la linea del tempo per rivedere i fotogrammi calcolati */
+.sheetf{width:min(100%,calc(76vh * 1.25 + 12px))}
+.vpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:5px 12px}
+.vpick .chk{font-size:13px}
+.vpick .chk.off{opacity:.45}
+.vpick .sep{grid-column:1/-1;height:1px;background:var(--line);margin:2px 0}
+.stage{aspect-ratio:5/4;touch-action:none}
+#gl{display:block;width:100%;height:100%;cursor:grab}
+.tabs{flex-wrap:wrap}
+.tabs [role=tab]{padding-left:11px;padding-right:11px}
+.btn.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+#recLine{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1px solid var(--line);background:var(--sheet);padding:8px 12px;margin:0 0 8px}
+#recLine[hidden]{display:none}
+#recLine p{margin:0;font-size:13.5px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--line);flex:none}
+.dot.on{background:var(--bad);animation:blink 1.1s steps(2,start) infinite}
+.dot.ok{background:var(--ok)}
+@keyframes blink{to{visibility:hidden}}
+#gl:active{cursor:grabbing}
+.hud{position:absolute;left:10px;top:8px;right:10px;display:flex;flex-wrap:wrap;gap:4px 14px;font:500 12.5px/1.4 var(--mono);color:#dfe8f5;pointer-events:none;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+.hud b{font-weight:500;color:#ff9a66}
+.legends{position:absolute;right:10px;bottom:8px;display:grid;gap:6px;justify-items:end;pointer-events:none}
+.lg{display:grid;gap:2px;font:500 11px/1.2 var(--mono);color:#dfe8f5;text-shadow:0 1px 2px #000;min-width:170px}
+.lg .bar2{height:8px;border:1px solid #ffffff55}
+.lg .ends{display:flex;justify-content:space-between;gap:10px}
+.lg .ttl{font:600 10.5px/1.2 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:#aebbd0}
+.keys{position:absolute;left:10px;bottom:8px;display:grid;gap:2px;font:500 11px/1.3 var(--mono);color:#dfe8f5;text-shadow:0 1px 2px #000;pointer-events:none}
+.keys i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.timeline{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.timeline input[type="range"]{flex:1 1 200px;accent-color:var(--signal);min-height:30px}
+.timeline .lab2{font:500 12.5px var(--mono);color:var(--mute);min-width:21ch;text-align:right;font-variant-numeric:tabular-nums}
+.warn{color:var(--warn)}
+.pv canvas{height:240px}
+.views{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:760px){.stage{aspect-ratio:1}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="head">
+  <p class="cap" id="caseGroup">Modello cardiaco</p>
+  <h1 id="caseName">Ventricolo sinistro</h1>
+  <p class="lede" id="caseDescr">Ventricolo sinistro idealizzato in tre dimensioni: parete a strati con fibre contrattili a elica, piano valvolare fisso, valvole ideali, ritorno venoso e carico arterioso a parametri concentrati.</p>
+</header>
+
+<div class="lab">
+  <section class="bench" aria-label="Scena tridimensionale">
+    <div class="bar">
+      <button class="btn go" id="run" type="button">Avvia</button>
+      <button class="btn" id="step" type="button" title="Avanza il calcolo di un fotogramma">Un fotogramma</button>
+      <button class="btn" id="replay" type="button" title="Rivede i fotogrammi già calcolati, senza ricalcolare">Rivedi</button>
+      <button class="btn" id="reset" type="button">Azzera</button>
+      <button class="btn" id="rec" type="button" title="Registra il video della scena, con la vista che ruota lentamente attorno al cuore">Registra video</button>
+      <p class="status" id="status" role="status">Preparazione del modello…</p>
+    </div>
+    <div id="recLine" hidden><span class="dot" id="recDot" aria-hidden="true"></span><p id="recTxt" role="status"></p></div>
+    <div class="tools">
+      <label class="vh" for="qWall">Colore della parete</label>
+      <select id="qWall"><option value="lam">Parete: allungamento delle fibre</option><option value="act">Parete: attivazione</option><option value="flat">Parete: tinta unica</option></select>
+      <label class="vh" for="qLayers">Strati mostrati</label>
+      <select id="qLayers"><option value="all">Strati: tutti</option><option value="endo">Strati: solo endocardio</option><option value="epi">Strati: solo epicardio</option><option value="none">Strati: nessuno</option></select>
+      <label class="vh" for="qFib">Fibre mostrate</label>
+      <select id="qFib"><option value="none">Fibre: nascoste</option><option value="endo">Fibre: endocardio</option><option value="mid">Fibre: strato medio</option><option value="epi">Fibre: epicardio</option><option value="all">Fibre: tutte</option></select>
+      <label class="vh" for="qField">Campo sulle sezioni</label>
+      <select id="qField"><option value="speed">Sezioni: modulo della velocità</option><option value="pres">Sezioni: pressione</option><option value="w">Sezioni: velocità assiale</option></select>
+      <label class="vh" for="qStop">Arresto</label>
+      <select id="qStop"><option value="0">Senza arresto</option><option value="1" selected>Ferma a fine battito</option><option value="2">Ferma dopo 2 battiti</option><option value="4">Ferma dopo 4 battiti</option></select>
+      <div class="chips" id="chips" role="group" aria-label="Elementi della scena"></div>
+    </div>
+    <div class="sheetf"><div class="stage" id="stage">
+      <canvas id="gl" aria-label="Scena tridimensionale: struttura immersa, sezioni del campo di moto, traccianti"></canvas>
+      <div class="hud" id="hud"></div>
+      <div class="keys" id="keys"></div>
+      <div class="legends" id="legends"></div>
+    </div></div>
+    <div class="timeline">
+      <div class="seg" role="group" aria-label="Fotogrammi">
+        <button type="button" id="fFirst" aria-label="Primo fotogramma" title="Primo fotogramma">⏮</button>
+        <button type="button" id="fPrev" aria-label="Fotogramma precedente" title="Fotogramma precedente">◀</button>
+        <button type="button" id="fNext" aria-label="Fotogramma successivo" title="Fotogramma successivo">▶</button>
+        <button type="button" id="fLast" aria-label="Ultimo fotogramma" title="Ultimo fotogramma (dal vivo)">⏭</button>
+      </div>
+      <label class="vh" for="fSlider">Fotogramma</label>
+      <input type="range" id="fSlider" min="0" max="0" value="0" step="1">
+      <span class="lab2" id="fLab">fotogramma 0 di 0</span>
+    </div>
+    <p class="small" id="hint">Trascina per ruotare la scena, rotella o due dita per ingrandire, tasto destro (o due dita) per spostare. Il calcolo procede a passi; ogni fotogramma resta in memoria e si rivede con la linea del tempo, un fotogramma alla volta o in sequenza con «Rivedi».</p>
+  </section>
+
+  <aside class="panel" aria-label="Impostazioni">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tb-caso" aria-controls="tp-caso" aria-selected="true">Caso</button>
+      <button type="button" role="tab" id="tb-mod" aria-controls="tp-mod" aria-selected="false">Modello</button>
+      <button type="button" role="tab" id="tb-num" aria-controls="tp-num" aria-selected="false">Numerica</button>
+      <button type="button" role="tab" id="tb-vis" aria-controls="tp-vis" aria-selected="false">Vista</button>
+      <button type="button" role="tab" id="tb-vid" aria-controls="tp-vid" aria-selected="false">Video</button>
+      <button type="button" role="tab" id="tb-exp" aria-controls="tp-exp" aria-selected="false">Esporta</button>
+    </div>
+    <div class="tabp" id="tp-caso" role="tabpanel" aria-labelledby="tb-caso">
+      <fieldset><legend>Casi di calcolo</legend><div class="cases" id="caseList"></div></fieldset>
+      <fieldset id="presetBox"><legend>Condizioni</legend><div class="cases" id="presetList"></div>
+        <p class="small">Scegliere una condizione ricostruisce il modello e azzera il calcolo.</p></fieldset>
+    </div>
+    <div class="tabp" id="tp-mod" role="tabpanel" aria-labelledby="tb-mod" hidden>
+      <div id="modBody"></div>
+    </div>
+    <div class="tabp" id="tp-num" role="tabpanel" aria-labelledby="tb-num" hidden>
+      <fieldset><legend>Discretizzazione</legend>
+        <div class="fld"><label for="nN">Griglia euleriana</label><select id="nN"><option value="32" selected>32 × 32 × 32 (interattiva)</option><option value="64">64 × 64 × 64 (lenta: ore per battito)</option></select></div>
+        <div class="fld"><label for="nHs">Passo lagrangiano</label><select id="nHs"><option value="1.3">1,3 h</option><option value="1" selected>h</option><option value="0.75">0,75 h</option></select></div>
+        <div class="fld"><label for="nDt">Passo temporale</label><select id="nDt"><option value="0.5">Dimezzato</option><option value="1" selected>Predefinito</option><option value="1.5">Aumentato del 50%</option></select></div>
+      </fieldset>
+      <fieldset><legend>Interazione fluido–struttura</legend>
+        <div class="fld"><label for="nK">Delta regolarizzata</label><select id="nK"><option value="p4" selected>Peskin, 4 punti, C¹</option><option value="k6">Bao–Kaye–Peskin, 6 punti, C³</option></select></div>
+        <label class="chk"><input type="checkbox" id="nDf" checked> Interpolazione e distribuzione a divergenza nulla</label>
+        <label class="chk"><input type="checkbox" id="nFi" checked> Filtro dei modi di griglia</label>
+        <p class="small" id="numNote"></p>
+      </fieldset>
+      <div class="btnrow"><button class="btn go" id="applyNum" type="button">Applica e ricostruisci</button></div>
+    </div>
+    <div class="tabp" id="tp-vis" role="tabpanel" aria-labelledby="tb-vis" hidden>
+      <fieldset><legend>Punto di vista</legend>
+        <div class="views"><button class="btn sm" type="button" data-view="fronte">Fronte</button><button class="btn sm" type="button" data-view="lato">Lato</button><button class="btn sm" type="button" data-view="base">Dalla base</button><button class="btn sm" type="button" data-view="apice">Dall'apice</button></div>
+        <label class="chk"><input type="checkbox" id="vAuto"> Rotazione lenta attorno all'asse</label>
+      </fieldset>
+      <fieldset><legend>Sezioni del campo</legend>
+        <div class="fld"><label for="vS0">Piano longitudinale, y <output id="vS0o"></output></label><input type="range" id="vS0" min="0" max="1" step="0.01" value="0.5"></div>
+        <div class="fld"><label for="vS1">Piano trasversale, z <output id="vS1o"></output></label><input type="range" id="vS1" min="0" max="1" step="0.01" value="0.5"></div>
+        <div class="fld"><label for="vVm">Fondo scala della velocità</label><select id="vVm"><option value="0">Automatico (massimo sulla sezione)</option><option value="1" selected>Fisso (valore tipico del caso)</option><option value="2">Fisso, doppio</option><option value="0.5">Fisso, metà</option></select></div>
+        <div class="fld"><label for="vAr">Vettori</label><select id="vAr"><option value="0" selected>Densità automatica</option><option value="1">Uno per nodo</option><option value="2">Uno ogni due nodi</option><option value="3">Uno ogni tre nodi</option></select></div>
+      </fieldset>
+      <fieldset><legend>Parete</legend>
+        <div class="fld"><label for="vOp">Opacità <output id="vOpo">100%</output></label><input type="range" id="vOp" min="0.15" max="1" step="0.05" value="1"></div>
+      </fieldset>
+    </div>
+    <div class="tabp" id="tp-vid" role="tabpanel" aria-labelledby="tb-vid" hidden>
+      <fieldset><legend>Contenuto del video</legend>
+        <div class="fld"><label for="vLay">Impaginazione</label><select id="vLay"><option value="plots" selected>Scena con grafici e parametri affiancati</option><option value="scene">Solo la scena</option></select></div>
+        <div id="vPanBox"><p class="small" style="margin:0 0 6px">Riquadri nella colonna accanto alla scena: fino a quattro grafici nel tempo, con il cursore sull'istante del fotogramma e i valori correnti.</p><div class="vpick" id="vPick"></div></div>
+      </fieldset>
+      <fieldset><legend>Rotazione della vista</legend>
+        <div class="fld"><label for="vMot">Movimento</label><select id="vMot"><option value="spin" selected>Rotazione continua attorno all'asse del cuore</option><option value="swing">Oscillazione avanti e indietro</option><option value="fixed">Vista ferma</option></select></div>
+        <div class="fld" id="vSpdBox"><label for="vSpd">Velocità angolare <output id="vSpdO"></output></label><input type="range" id="vSpd" min="1" max="30" step="1" value="6"></div>
+        <div class="fld" id="vAmpBox" hidden><label for="vAmp">Ampiezza dell'oscillazione</label><select id="vAmp"><option value="20">±20°</option><option value="30">±30°</option><option value="45" selected>±45°</option><option value="60">±60°</option><option value="90">±90°</option></select></div>
+        <label class="chk" id="vRevBox"><input type="checkbox" id="vRev"> Verso opposto</label>
+        <label class="chk" id="vFolBox"><input type="checkbox" id="vFol" checked> Durante la ripresa lo spaccato segue la vista, così il taglio resta rivolto verso chi guarda</label>
+        <label class="chk" id="vPrevBox"><input type="checkbox" id="vPrev"> Anteprima sullo schermo (velocità indicativa)</label>
+        <p class="small">La velocità è misurata sul video finito: 6°/s fanno un giro completo ogni minuto di video. La ripresa parte dalla vista impostata sullo schermo, che alla fine viene ripristinata. Le sezioni del campo sono piani fissi: viste di taglio diventano una linea.</p>
+      </fieldset>
+      <fieldset><legend>Tempo</legend>
+        <div class="fld"><label for="vSlow" id="vSlowLab">Durata di un battito nel video</label><select id="vSlow"><option value="2" selected>—</option></select></div>
+        <div class="fld"><label for="vSrc">Che cosa riprendere</label><select id="vSrc"><option value="auto" selected>Automatico</option><option value="mem">I fotogrammi già in memoria</option><option value="live">Il calcolo mentre avanza</option></select></div>
+        <div class="fld"><label for="vRep">Ripetizioni dei fotogrammi in memoria</label><select id="vRep"><option value="1" selected>Una volta</option><option value="2">Due volte di seguito</option><option value="3">Tre volte di seguito</option></select></div>
+        <p class="small" id="vInfo"></p>
+      </fieldset>
+      <fieldset><legend>Formato</legend>
+        <div class="fld"><label for="vRes">Definizione</label><select id="vRes"><option value="1920x1080" selected>1920 × 1080</option></select></div>
+        <div class="fld"><label for="vFps">Fotogrammi al secondo</label><select id="vFps"><option value="30" selected>30</option><option value="60">60</option></select></div>
+        <div class="fld"><label for="vBit">Qualità</label><select id="vBit"><option value="6000000">Leggera · 6 Mbit/s</option><option value="12000000" selected>Media · 12 Mbit/s</option><option value="24000000">Alta · 24 Mbit/s</option></select></div>
+        <div class="fld"><label for="vSig">Firma nel video (vuota per toglierla)</label><input type="text" id="vSig" maxlength="60" autocomplete="off" value="Prof. Biagio Raucci"></div>
+        <div class="btnrow"><button class="btn" id="rec2" type="button">Registra video</button></div>
+        <p class="small" id="vState"></p>
+        <p class="small">La ripresa usa la scena così come è impostata (parete trasparente o spaccata, sezioni, traccianti): conviene scegliere prima la vista. «Automatico» riprende i fotogrammi in memoria se il calcolo è fermo, altrimenti il calcolo mentre avanza; in quel caso il file si chiude quando il calcolo si ferma (per esempio a fine battito).</p>
+      </fieldset>
+    </div>
+    <div class="tabp" id="tp-exp" role="tabpanel" aria-labelledby="tb-exp" hidden>
+      <fieldset><legend>Esporta</legend>
+        <div class="btnrow">
+          <button class="btn" id="expPng" type="button">Immagine PNG</button>
+          <button class="btn" id="expCsv" type="button">Dati CSV</button>
+        </div>
+        <p class="small" id="expMsg">L'immagine riproduce la scena così come è inquadrata. Il file CSV contiene tutte le grandezze campionate. Per il video: pulsante «Registra video» sopra la scena, impostazioni nella scheda Video.</p>
+      </fieldset>
+    </div>
+  </aside>
+</div>
+
+<section class="below">
+  <div><p class="cap" style="margin-bottom:8px" id="plotCap">Grandezze sotto controllo</p><div class="plots" id="plots"></div></div>
+  <div id="beatBox"><p class="cap" style="margin-bottom:8px" id="beatCap">Riepilogo per battito</p>
+    <div class="tblw"><table><thead><tr><th>Battito</th><th>Volume telediast. mL</th><th>Volume telesist. mL</th><th>Gittata mL</th><th>Frazione di eiezione</th><th>P ventr. max mmHg</th><th>P aortica mmHg</th><th>Portata media L/min</th><th>Torsione max °</th><th>Difetto di volume mL</th></tr></thead><tbody id="beats"><tr><td colspan="10" style="text-align:left;font-family:var(--body);color:var(--mute)">Il riepilogo compare al termine del primo battito.</td></tr></tbody></table></div></div>
+  <div><p class="cap" style="margin-bottom:8px">Cartiglio del calcolo</p><div class="block" id="block"></div></div>
+  <div class="note" id="noteModel"><b>Che cosa calcola questo modulo.</b> Il fluido occupa tutto il dominio periodico ed è risolto su una griglia cartesiana di N³ nodi con lo stesso schema del modulo 2D; la parete è un insieme di punti lagrangiani che si muovono con il fluido e gli restituiscono le forze delle fibre. <b>Che cosa è semplificato.</b> Le valvole non sono lembi immersi ma due porte ideali dentro la cavità, che lasciano passare il sangue in un solo verso; atrio e circolazione arteriosa sono modelli a parametri concentrati; la geometria è un ellissoide troncato. Alla risoluzione interattiva (32³, passo di 3 mm) la cavità è descritta da una quindicina di nodi per diametro: le grandezze globali (pressioni, volumi, portate) sono significative, i dettagli fini del moto no.</div>
+</section>
+</main>
+
+<script src="../../assets/js/moduli.js"></script>
+<script src="../../assets/js/barra.js"></script>
+<script src="../../assets/vendor/three.bundle.min.js"></script>
+<script src="../../assets/vendor/mp4-muxer.js"></script>
+<script src="../../assets/js/recorder.js"></script>
+<script src="js/core3d.js"></script>
+<script src="js/cases3d.js"></script>
+<script src="js/engine3d.js"></script>
+<script src="js/scena3d.js"></script>
+<script src="js/ui3d.js"></script>
+</body>
+</html>

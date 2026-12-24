@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="it" data-root="../../" data-modulo="casi2d">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casi 2D · Laboratorio dei contorni immersi</title>
+<meta name="claude:search" content="Laboratorio numerico per il metodo dei contorni immersi di Peskin in due dimensioni: una membrana elastica immersa in un fluido incomprimibile su dominio biperiodico. Si sceglie un caso di prova (ellisse che rilassa, membrana in rotazione, membrana con massa, molla rettilinea, vortici di Taylor) oppure si disegna la membrana, si regolano i parametri e si osservano pressione, vorticità, linee di corrente e grafici nel tempo. Strumento tecnico in italiano, chiaro o scuro, con accento verde acqua; simulatore CFD immersed boundary.">
+<link rel="stylesheet" href="../../assets/css/caratteri.css">
+<link rel="stylesheet" href="../../assets/css/barra.css">
+<style>
+/* Piano: strumento da banco. Colonna sinistra = dominio di calcolo (quadrato), colonna destra = schede; su telefono una colonna. */
+:root{--bg:#e9edf2;--surface:#f7f9fb;--ink:#0f1c2e;--ink2:#516074;--line:#bcc6d3;--accent:#d9430a;--accent-ink:#ad3505;--on-accent:#ffffff;
+  --warn:#b45309;--crit:#b91c1c;--s1:#257de0;--s2:#f47230;--s3:#00b894;--mid:#efefef;--memb:#0f1c2e;--halo:#ffffff;
+  --sans:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b131d;--surface:#111c29;--ink:#e2e9f2;--ink2:#8d9cb3;--line:#27384d;--accent:#ff6a2b;--accent-ink:#ffa27a;--on-accent:#1a0b03;
+  --warn:#f0a24a;--crit:#f87171;--s1:#338ced;--s2:#e76624;--s3:#00a888;--mid:#383838;--memb:#eef3f9;--halo:#0b131d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b131d;--surface:#111c29;--ink:#e2e9f2;--ink2:#8d9cb3;--line:#27384d;--accent:#ff6a2b;--accent-ink:#ffa27a;--on-accent:#1a0b03;
+  --warn:#f0a24a;--crit:#f87171;--s1:#338ced;--s2:#e76624;--s3:#00a888;--mid:#383838;--memb:#eef3f9;--halo:#0b131d}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:18px 20px 10px;max-width:1280px;margin:0 auto}
+.top h1{font:700 22px/1.15 var(--sans);letter-spacing:-0.01em;margin:0;text-wrap:balance}
+.top h1 span{color:var(--accent)}
+.top p{margin:0;color:var(--ink2);font-size:13.5px;max-width:64ch}
+.cases{display:flex;gap:8px;overflow-x:auto;padding:6px 20px 12px;max-width:1280px;margin:0 auto;scrollbar-width:thin}
+.cases button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:500;font-size:13.5px;min-height:40px}
+.cases button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+</style>
+<header class="top">
+  <h1>Contorni <span>immersi</span></h1>
+  <p>Membrana elastica in un fluido incomprimibile, dominio biperiodico. Passo frazionario AB2/CN su griglia sfalsata, accoppiamento con la δ<sub>h</sub> di Peskin.</p>
+</header>
+<nav class="cases" id="cases" aria-label="Casi di prova"></nav>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:0 20px 28px;max-width:1280px;margin:0 auto;align-items:start}
+@media (max-width:900px){.lab{grid-template-columns:minmax(0,1fr);padding:0 16px 24px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.stage{padding:12px}
+.caseinfo{margin:0 2px 10px;font-size:13.5px;color:var(--ink2)}
+.caseinfo b{color:var(--ink);font-weight:600}
+.canvaswrap{position:relative;width:100%;aspect-ratio:1/1;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--mid);touch-action:pan-y}
+.canvaswrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.drawhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--surface);border:1px dashed var(--accent);color:var(--ink);padding:10px 14px;border-radius:8px;font-size:13.5px;text-align:center;pointer-events:none;max-width:80%}
+.colorbar{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--ink2)}
+.colorbar canvas{flex:1;height:10px;border-radius:3px;border:1px solid var(--line);min-width:0}
+.probe{min-height:18px;margin-top:4px;font-size:12px;color:var(--ink2)}
+.transport{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:14px;min-height:42px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);min-width:104px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.on{border-color:var(--crit);color:var(--crit)}
+.btn.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--crit);margin-right:7px;animation:recblink 1.2s steps(2) infinite}
+@keyframes recblink{50%{opacity:.25}}
+.recline{margin:8px 2px 0;font-size:13px;color:var(--ink2)}
+.recline.bad{color:var(--crit)} .recline.ok{color:var(--ink)}
+.transport label{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px;margin-left:auto}
+.transport select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 8px;min-height:42px}
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+@media (max-width:520px){.status{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.stat small{display:block;color:var(--ink2);font-size:11.5px;line-height:1.2}
+.stat b{font:500 14px/1.3 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.warn b{color:var(--warn)} .stat.crit b{color:var(--crit)}
+.alert{display:none;margin-top:10px;border:1px solid var(--crit);border-left-width:4px;border-radius:8px;padding:9px 12px;font-size:13.5px}
+.alert.on{display:block}
+.views{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;align-items:center}
+.views label{display:flex;align-items:center;gap:6px;min-height:32px}
+.views select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 8px;min-height:36px}
+.views input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+</style>
+<main class="lab">
+<section class="card stage" aria-label="Dominio di calcolo">
+  <p class="caseinfo" id="caseinfo"></p>
+  <div class="canvaswrap" id="wrap">
+    <canvas id="field"></canvas>
+    <div class="drawhint" id="drawhint" hidden>Trascina sul dominio per tracciare la membrana</div>
+  </div>
+  <div class="colorbar" id="cbar"><span class="num" id="cmin">0</span><canvas id="cbarc" width="256" height="10"></canvas><span class="num" id="cmax">0</span><span id="cname"></span></div>
+  <div class="probe num" id="probe"></div>
+  <div class="transport">
+    <button class="btn primary" id="run" type="button">Avvia</button>
+    <button class="btn" id="step" type="button">Un passo</button>
+    <button class="btn" id="reset" type="button">Azzera</button>
+    <button class="btn" id="rec" type="button" title="Registra il video del dominio mentre il calcolo avanza">Registra video</button>
+    <button class="btn" id="openpar" type="button" title="Apre la scheda con i parametri del fluido e della membrana">Parametri</button>
+    <label for="speed">Velocità <select id="speed"><option value="1">lenta</option><option value="8" selected>normale</option><option value="14">massima</option></select></label>
+  </div>
+  <p class="recline" id="recline" role="status" hidden></p>
+  <div class="status" id="status">
+    <div class="stat"><small>tempo</small><b id="st-t">0</b></div>
+    <div class="stat"><small>passi</small><b id="st-n">0</b></div>
+    <div class="stat" id="st-cflbox"><small>Courant</small><b id="st-cfl">0</b></div>
+    <div class="stat"><small>max |div u|</small><b id="st-div">0</b></div>
+    <div class="stat"><small>energia cinetica</small><b id="st-E">0</b></div>
+    <div class="stat" id="st-abox"><small>variazione area</small><b id="st-a">–</b></div>
+    <div class="stat"><small id="st-g1l">r_x</small><b id="st-g1">–</b></div>
+    <div class="stat"><small id="st-g2l">r_y</small><b id="st-g2">–</b></div>
+  </div>
+  <div class="alert" id="alert" role="alert"></div>
+  <div class="views">
+    <label for="v-field">Campo <select id="v-field">
+      <option value="p">pressione</option><option value="w" selected>vorticità</option><option value="s">|u|</option>
+      <option value="u">u</option><option value="v">v</option><option value="none">nessuno</option></select></label>
+    <label><input type="checkbox" id="v-vec"> vettori</label>
+    <label><input type="checkbox" id="v-str" checked> linee di corrente</label>
+    <label><input type="checkbox" id="v-grid"> griglia</label>
+    <label><input type="checkbox" id="v-mark"> marcatori</label>
+    <label><input type="checkbox" id="v-ref" checked> riferimento</label>
+  </div>
+</section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding:8px 8px 0;overflow-x:auto}
+.tabs button{border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--bg);padding:10px 14px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink2);margin-bottom:-1px;white-space:nowrap;min-height:42px}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);background:var(--surface);box-shadow:inset 0 3px 0 var(--accent);border-bottom:1px solid var(--surface)}
+.panel{padding:14px}
+.panel[hidden]{display:none}
+.panel h2{font:600 13px/1.2 var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin:14px 0 8px}
+.panel h2:first-child{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:12.5px;color:var(--ink2)}
+.fld input,.fld select{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:8px 9px;min-height:40px;width:100%;font-family:var(--mono);font-size:14px}
+.note{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.apply{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chartbox{position:relative;margin-bottom:12px}
+.chartbox h3{font:600 13.5px/1.3 var(--sans);margin:0 0 2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink2);margin-bottom:2px}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.legend i.dash{border-top-style:dashed}
+.chartbox canvas{width:100%;height:170px;display:block;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 7px;font:12px/1.35 var(--mono);box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:2}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th,table.t td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.t th{font-weight:600;color:var(--ink2);font-size:12px}
+table.t td{font-family:var(--mono);font-variant-numeric:tabular-nums}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.exports{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.msg{font-size:13px;color:var(--ink2);min-height:20px;margin-top:10px}
+</style>
+<section class="side">
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Schede">
+      <button role="tab" id="tab-graf" aria-selected="true" aria-controls="pan-graf" type="button">Grafici</button>
+      <button role="tab" id="tab-par" aria-selected="false" aria-controls="pan-par" type="button">Parametri</button>
+      <button role="tab" id="tab-val" aria-selected="false" aria-controls="pan-val" type="button">Validazione</button>
+      <button role="tab" id="tab-exp" aria-selected="false" aria-controls="pan-exp" type="button">Video e dati</button>
+    </div>
+    <div class="panel" id="pan-graf" role="tabpanel" aria-labelledby="tab-graf">
+      <div id="charts"></div>
+      <label style="display:flex;gap:6px;align-items:center;font-size:13.5px"><input type="checkbox" id="v-cut" style="width:18px;height:18px;accent-color:var(--accent)"> profili lungo la retta y = L/2</label>
+      <div id="cutcharts" hidden style="margin-top:10px"></div>
+    </div>
+    <div class="panel" id="pan-par" role="tabpanel" aria-labelledby="tab-par" hidden>
+      <h2>Griglia e fluido</h2>
+      <div class="fields" id="f-fluid"></div>
+      <h2 id="h-memb">Membrana</h2>
+      <div class="fields" id="f-memb"></div>
+      <p class="note" id="parnote"></p>
+      <div class="apply"><button class="btn primary" id="apply" type="button">Applica e azzera</button><button class="btn" id="defaults" type="button">Valori del caso</button></div>
+    </div>
+    <div class="panel" id="pan-val" role="tabpanel" aria-labelledby="tab-val" hidden>
+      <h2>Vortici di Taylor: convergenza a t = 1</h2>
+      <p class="note" style="margin-top:0">Si confronta la soluzione numerica con quella esatta, raffinando insieme griglia e passo temporale (ν = 0,1, Δt/h costante). L'ordine atteso è 2 per velocità e pressione.</p>
+      <div class="apply"><button class="btn primary" id="conv" type="button">Esegui lo studio</button></div>
+      <div class="scroll" style="margin-top:10px"><table class="t" id="convtab"><thead><tr><th>N</th><th>Δt</th><th>‖e_u‖∞</th><th>ordine</th><th>‖e_p‖∞</th><th>ordine</th></tr></thead><tbody><tr><td colspan="6" style="text-align:left;font-family:var(--sans);color:var(--ink2)">Nessun risultato: avvia lo studio.</td></tr></tbody></table></div>
+      <h2>Verifiche sul caso corrente</h2>
+      <div class="scroll"><table class="t" id="checktab"><tbody></tbody></table></div>
+    </div>
+    <div class="panel" id="pan-exp" role="tabpanel" aria-labelledby="tab-exp" hidden>
+      <h2>Video</h2>
+      <div class="fields">
+        <div class="fld"><label for="v-res">Definizione</label><select id="v-res"><option value="720">720 × 720</option><option value="1080" selected>1080 × 1080</option><option value="1440">1440 × 1440</option></select></div>
+        <div class="fld"><label for="v-fps">Fotogrammi al secondo</label><select id="v-fps"><option value="30" selected>30</option><option value="60">60</option></select></div>
+        <div class="fld"><label for="v-rate">Tempo simulato per secondo di video</label><select id="v-rate"><option value="0" selected>Automatico (tutto il caso in 20 s)</option><option value="0.1">0,1</option><option value="0.25">0,25</option><option value="0.5">0,5</option><option value="1">1</option><option value="2">2</option><option value="5">5</option></select></div>
+        <div class="fld"><label for="v-sig">Firma nel video (vuota per toglierla)</label><input type="text" id="v-sig" maxlength="60" autocomplete="off" value="Prof. Biagio Raucci" style="font-family:var(--sans)"></div>
+      </div>
+      <div class="apply"><button class="btn" id="x-rec" type="button">Registra video</button></div>
+      <p class="note" id="vnote"></p>
+      <h2>Dati e immagini</h2>
+      <div class="exports">
+        <button class="btn" id="x-series" type="button">Serie temporali (CSV)</button>
+        <button class="btn" id="x-memb" type="button">Membrana (CSV)</button>
+        <button class="btn" id="x-png" type="button">Immagine (PNG)</button>
+      </div>
+      <p class="msg" id="xmsg"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ============================================================================
+ *  ibm-core.js — Nucleo numerico per il metodo dei contorni immersi (2D)
+ *
+ *  Navier–Stokes incomprimibile su dominio biperiodico [0,L]x[0,L]:
+ *    - griglia sfalsata (MAC), volumi finiti del second'ordine;
+ *    - passo frazionario "pressure-free" (Kim & Moin): Adams–Bashforth 2 per
+ *      la convezione, Crank–Nicolson per la diffusione;
+ *    - problemi di Helmholtz e di Poisson risolti in modo diretto con la FFT
+ *      (autovalori esatti degli operatori discreti);
+ *  Contorni immersi (Peskin): marcatori lagrangiani, forze elastiche,
+ *  distribuzione/interpolazione con delta discreta, membrana con massa
+ *  trattata con marcatori gemelli massivi (metodo di penalizzazione).
+ *
+ *  Lo stesso file e' usato da Node (generazione dei dati della tesi) e dal
+ *  browser (webapp).  B. Raucci — riscrittura 2026 del codice VB/Fortran 2005.
+ * ========================================================================== */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.IBM = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ------------------------------ FFT radix-2 ----------------------------- */
+  function FFT(n) {
+    if (n < 2 || (n & (n - 1)) !== 0) throw new Error('FFT: n deve essere una potenza di 2');
+    this.n = n;
+    this.rev = new Uint32Array(n);
+    var bits = Math.round(Math.log2(n));
+    for (var i = 0; i < n; i++) {
+      var r = 0;
+      for (var b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b);
+      this.rev[i] = r;
+    }
+    this.cos = new Float64Array(n / 2);
+    this.sin = new Float64Array(n / 2);
+    for (var k = 0; k < n / 2; k++) {
+      this.cos[k] = Math.cos((2 * Math.PI * k) / n);
+      this.sin[k] = Math.sin((2 * Math.PI * k) / n);
+    }
+    this.tr = new Float64Array(n);
+    this.ti = new Float64Array(n);
+  }
+  // trasformata in posto di n campioni presi con passo "stride" da "off"
+  FFT.prototype.run = function (re, im, off, stride, inverse) {
+    var n = this.n, tr = this.tr, ti = this.ti, rev = this.rev, i, j;
+    for (i = 0; i < n; i++) { j = off + rev[i] * stride; tr[i] = re[j]; ti[i] = im[j]; }
+    var sgn = inverse ? 1 : -1;
+    for (var size = 2; size <= n; size <<= 1) {
+      var half = size >> 1, step = n / size;
+      for (i = 0; i < n; i += size) {
+        for (var k = 0, t = 0; k < half; k++, t += step) {
+          var wr = this.cos[t], wi = sgn * this.sin[t];
+          var a = i + k, b = a + half;
+          var xr = tr[b] * wr - ti[b] * wi, xi = tr[b] * wi + ti[b] * wr;
+          tr[b] = tr[a] - xr; ti[b] = ti[a] - xi;
+          tr[a] += xr; ti[a] += xi;
+        }
+      }
+    }
+    for (i = 0; i < n; i++) { j = off + i * stride; re[j] = tr[i]; im[j] = ti[i]; }
+  };
+  FFT.prototype.fft2 = function (re, im, inverse) {
+    var n = this.n, i;
+    for (i = 0; i < n; i++) this.run(re, im, i * n, 1, inverse);
+    for (i = 0; i < n; i++) this.run(re, im, i, n, inverse);
+    if (inverse) { var s = 1 / (n * n); for (i = 0; i < n * n; i++) { re[i] *= s; im[i] *= s; } }
+  };
+
+  /* --------------------------- nuclei delta_h ----------------------------- */
+  // phi(r): funzione di una variabile da cui delta_h(x) = phi(x/h) phi(y/h) / h^2
+  var KERNELS = {
+    peskin4: {
+      label: 'Peskin a 4 punti', support: 2,
+      phi: function (r) {
+        r = Math.abs(r);
+        if (r >= 2) return 0;
+        if (r <= 1) return (3 - 2 * r + Math.sqrt(1 + 4 * r - 4 * r * r)) / 8;
+        return (5 - 2 * r - Math.sqrt(-7 + 12 * r - 4 * r * r)) / 8;
+      }
+    },
+    cos4: {
+      label: 'coseno a 4 punti', support: 2,
+      phi: function (r) { r = Math.abs(r); return r >= 2 ? 0 : (1 + Math.cos(Math.PI * r / 2)) / 4; }
+    },
+    roma3: {
+      label: 'Roma a 3 punti', support: 1.5,
+      phi: function (r) {
+        r = Math.abs(r);
+        if (r >= 1.5) return 0;
+        if (r <= 0.5) return (1 + Math.sqrt(1 - 3 * r * r)) / 3;
+        return (5 - 3 * r - Math.sqrt(1 - 3 * (1 - r) * (1 - r))) / 6;
+      }
+    },
+    hat2: {
+      label: 'lineare a 2 punti', support: 1,
+      phi: function (r) { r = Math.abs(r); return r >= 1 ? 0 : 1 - r; }
+    }
+  };
+
+  /* ------------------------------ membrane -------------------------------- */
+  /* Una membrana e' una curva X(s,t), s in [0,1]. Parametri (per unita' di s):
+   *   Kel   : coefficiente del termine riferito alla configurazione X0,
+   *           f = Kel ( d2X/ds2 - d2X0/ds2 )
+   *   Ktens : coefficiente di trazione/compressione, T = Ktens (|dX/ds| - R)
+   *   R     : allungamento a riposo |dX/ds|_riposo (R = 0: lunghezza a riposo nulla)
+   *   m     : densita' di massa in eccesso (massa totale = m, essendo s in [0,1])
+   *   Kp    : rigidezza della molla di penalizzazione tra marcatori X e gemelli Y
+   *   Ktar  : rigidezza del vincolo ai punti bersaglio (corpo quasi rigido)
+   */
+  function Body(o) {
+    var n = o.x.length;
+    this.n = n;
+    this.closed = o.closed !== false;
+    this.ds = this.closed ? 1 / n : 1 / (n - 1);
+    this.X = Float64Array.from(o.x);
+    this.Y = Float64Array.from(o.y);
+    this.X0 = Float64Array.from(o.x0 || o.x);
+    this.Y0 = Float64Array.from(o.y0 || o.y);
+    this.Kel = o.Kel || 0;
+    this.Ktens = o.Ktens || 0;
+    this.Ktar = o.Ktar || 0;
+    this.fixed = !!o.fixed;                          // corpo rigido fermo: forze e velocita' scambiate nei punti bersaglio (vedi spread)
+    this.tau = o.tau || 0;                           // tempo di memoria del vincolo ai punti bersaglio (0: integrale puro)
+    this.m = o.m || 0;
+    this.Kp = o.Kp || 0;
+    this.gx = o.gx || 0; this.gy = o.gy || 0;      // gravita' sulla massa in eccesso
+    var nl = this.closed ? n : n - 1;
+    this.nl = nl;
+    this.R = new Float64Array(nl);
+    if (typeof o.R === 'number') this.R.fill(o.R);
+    else if (o.R === 'ref') {
+      for (var l = 0; l < nl; l++) {
+        var l1 = (l + 1) % n;
+        this.R[l] = Math.hypot(this.X0[l1] - this.X0[l], this.Y0[l1] - this.Y0[l]) / this.ds;
+      }
+    }
+    this.Xt = Float64Array.from(o.xt || o.x);
+    this.Yt = Float64Array.from(o.yt || o.y);
+    this.Fx = new Float64Array(n); this.Fy = new Float64Array(n);
+    this.Ux = new Float64Array(n); this.Uy = new Float64Array(n);
+    // marcatori massivi gemelli
+    this.Yx = Float64Array.from(o.x); this.Yy = Float64Array.from(o.y);
+    this.Vx = new Float64Array(n); this.Vy = new Float64Array(n);
+    this.color = o.color || null;
+    this.name = o.name || 'membrana';
+  }
+  // forza esercitata sul fluido da ciascun marcatore (gia' moltiplicata per ds)
+  Body.prototype.computeForces = function () {
+    var n = this.n, ds = this.ds, X = this.X, Y = this.Y, Fx = this.Fx, Fy = this.Fy, l;
+    Fx.fill(0); Fy.fill(0);
+    if (this.Kel) {
+      var c = this.Kel / ds, X0 = this.X0, Y0 = this.Y0;
+      var a = this.closed ? 0 : 1, b = this.closed ? n : n - 1;
+      for (l = a; l < b; l++) {
+        var lm = (l - 1 + n) % n, lp = (l + 1) % n;
+        Fx[l] += c * ((X[lp] - 2 * X[l] + X[lm]) - (X0[lp] - 2 * X0[l] + X0[lm]));
+        Fy[l] += c * ((Y[lp] - 2 * Y[l] + Y[lm]) - (Y0[lp] - 2 * Y0[l] + Y0[lm]));
+      }
+    }
+    if (this.Ktens) {
+      for (l = 0; l < this.nl; l++) {
+        var l1 = (l + 1) % n;
+        var dx = X[l1] - X[l], dy = Y[l1] - Y[l], len = Math.hypot(dx, dy);
+        if (len < 1e-300) continue;
+        var T = this.Ktens * (len / ds - this.R[l]);
+        var tx = T * dx / len, ty = T * dy / len;
+        Fx[l] += tx; Fy[l] += ty; Fx[l1] -= tx; Fy[l1] -= ty;
+      }
+    }
+    if (this.Ktar) {
+      var kt = this.Ktar * ds;
+      for (l = 0; l < n; l++) { Fx[l] -= kt * (X[l] - this.Xt[l]); Fy[l] -= kt * (Y[l] - this.Yt[l]); }
+    }
+    if (this.m > 0 && this.Kp > 0) {
+      var kp = this.Kp * ds;
+      for (l = 0; l < n; l++) { Fx[l] += kp * (this.Yx[l] - X[l]); Fy[l] += kp * (this.Yy[l] - Y[l]); }
+    }
+  };
+  Body.prototype.length = function () {
+    var s = 0, n = this.n;
+    for (var l = 0; l < this.nl; l++) { var l1 = (l + 1) % n; s += Math.hypot(this.X[l1] - this.X[l], this.Y[l1] - this.Y[l]); }
+    return s;
+  };
+  Body.prototype.area = function () {
+    if (!this.closed) return 0;
+    var s = 0, n = this.n;
+    for (var l = 0; l < n; l++) { var l1 = (l + 1) % n; s += this.X[l] * this.Y[l1] - this.X[l1] * this.Y[l]; }
+    return 0.5 * s;
+  };
+  Body.prototype.centroid = function () {
+    var n = this.n, cx = 0, cy = 0, l;
+    if (!this.closed) { for (l = 0; l < n; l++) { cx += this.X[l]; cy += this.Y[l]; } return [cx / n, cy / n]; }
+    var A = 0;
+    for (l = 0; l < n; l++) {
+      var l1 = (l + 1) % n, w = this.X[l] * this.Y[l1] - this.X[l1] * this.Y[l];
+      A += w; cx += (this.X[l] + this.X[l1]) * w; cy += (this.Y[l] + this.Y[l1]) * w;
+    }
+    return [cx / (3 * A), cy / (3 * A)];
+  };
+  // semiassi "geometrici": semi-estensioni lungo x e y; semiassi principali
+  // dell'ellisse equivalente (momenti del second'ordine dell'area racchiusa)
+  Body.prototype.shape = function () {
+    var n = this.n, l, xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+    for (l = 0; l < n; l++) {
+      if (this.X[l] < xmin) xmin = this.X[l]; if (this.X[l] > xmax) xmax = this.X[l];
+      if (this.Y[l] < ymin) ymin = this.Y[l]; if (this.Y[l] > ymax) ymax = this.Y[l];
+    }
+    var out = { rx: 0.5 * (xmax - xmin), ry: 0.5 * (ymax - ymin), length: this.length(), area: this.area(), a: 0, b: 0, theta: 0 };
+    if (this.closed) {
+      var c = this.centroid(), A = 0, Ixx = 0, Iyy = 0, Ixy = 0;
+      for (l = 0; l < n; l++) {
+        var l1 = (l + 1) % n;
+        var x0 = this.X[l] - c[0], y0 = this.Y[l] - c[1], x1 = this.X[l1] - c[0], y1 = this.Y[l1] - c[1];
+        var w = x0 * y1 - x1 * y0;
+        A += w;
+        Ixx += w * (x0 * x0 + x0 * x1 + x1 * x1);   // int x^2 dA * 12
+        Iyy += w * (y0 * y0 + y0 * y1 + y1 * y1);
+        Ixy += w * (x0 * y1 + 2 * x0 * y0 + 2 * x1 * y1 + x1 * y0); // int xy dA * 24
+      }
+      A *= 0.5; Ixx /= 12; Iyy /= 12; Ixy /= 24;
+      var tr = Ixx + Iyy, df = Math.sqrt((Ixx - Iyy) * (Ixx - Iyy) + 4 * Ixy * Ixy);
+      var l1e = 0.5 * (tr + df), l2e = 0.5 * (tr - df);
+      out.a = 2 * Math.sqrt(Math.abs(l1e / A)); out.b = 2 * Math.sqrt(Math.abs(l2e / A));
+      out.theta = 0.5 * Math.atan2(2 * Ixy, Ixx - Iyy);
+    }
+    return out;
+  };
+
+  /* ------------------------------ solutore -------------------------------- */
+  function Solver(o) {
+    o = o || {};
+    this.N = o.N || 64;
+    this.L = o.L || 1;
+    this.h = this.L / this.N;
+    this.rho = o.rho || 1;
+    this.mu = o.mu !== undefined ? o.mu : 0.01;
+    this.dt = o.dt || 1e-3;
+    this.kernel = o.kernel || 'peskin4';
+    this.gx = o.gx || 0; this.gy = o.gy || 0;       // forza di volume uniforme (per unita' di volume)
+    this.convection = o.convection !== false;
+    this.bfu = null; this.bfv = null; this.bfAmp = 0;   // campo di forza di volume non uniforme: bfAmp * (bfu, bfv)
+    var M = this.N * this.N;
+    this.u = new Float64Array(M); this.v = new Float64Array(M);
+    this.Nu = new Float64Array(M); this.Nv = new Float64Array(M);
+    this.Nu0 = new Float64Array(M); this.Nv0 = new Float64Array(M);
+    this.fu = new Float64Array(M); this.fv = new Float64Array(M);
+    this.ar = new Float64Array(M); this.ai = new Float64Array(M);
+    this.br = new Float64Array(M); this.bi = new Float64Array(M);
+    this.pr = new Float64Array(M); this.pi = new Float64Array(M);   // phi nello spazio di Fourier
+    this.p = new Float64Array(M); this.pDirty = true;
+    this.fft = new FFT(this.N);
+    this.bodies = [];
+    this.time = 0; this.nstep = 0; this.hasOld = false;
+    // simboli degli operatori discreti
+    var N = this.N, h = this.h;
+    this.dr = new Float64Array(N); this.di = new Float64Array(N);   // (e^{i th}-1)/h
+    this.k2 = new Float64Array(N);                                   // (4/h^2) sin^2(th/2)
+    for (var k = 0; k < N; k++) {
+      var th = (2 * Math.PI * k) / N;
+      this.dr[k] = (Math.cos(th) - 1) / h; this.di[k] = Math.sin(th) / h;
+      var s = Math.sin(th / 2); this.k2[k] = (4 * s * s) / (h * h);
+    }
+  }
+  Solver.KERNELS = KERNELS;
+  Solver.prototype.addBody = function (o) { var b = o instanceof Body ? o : new Body(o); this.bodies.push(b); return b; };
+
+  // forza di volume non uniforme (per unita' di volume), assegnata nei nodi di u e di v; l'ampiezza bfAmp si puo' cambiare a ogni passo
+  Solver.prototype.setBodyForce = function (fx, fy, amp) {
+    var N = this.N, h = this.h, M = N * N;
+    this.bfu = new Float64Array(M); this.bfv = new Float64Array(M);
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      this.bfu[i + N * j] = fx(i * h, (j + 0.5) * h); this.bfv[i + N * j] = fy((i + 0.5) * h, j * h);
+    }
+    this.bfAmp = amp === undefined ? 1 : amp;
+  };
+  // u in (i h,(j+1/2)h), v in ((i+1/2)h, j h), p in ((i+1/2)h,(j+1/2)h); indice = i + N j
+  Solver.prototype.setVelocity = function (fu, fv, t) {
+    var N = this.N, h = this.h;
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      this.u[i + N * j] = fu(i * h, (j + 0.5) * h, t || 0);
+      this.v[i + N * j] = fv((i + 0.5) * h, j * h, t || 0);
+    }
+    this.project();
+    this.pDirty = true;
+  };
+  // rende il campo corrente esattamente solenoidale (in senso discreto)
+  Solver.prototype.project = function () {
+    var N = this.N, M = N * N, i, j, q;
+    var ar = this.ar, ai = this.ai, br = this.br, bi = this.bi;
+    ar.set(this.u); ai.fill(0); br.set(this.v); bi.fill(0);
+    this.fft.fft2(ar, ai, false); this.fft.fft2(br, bi, false);
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      q = i + N * j; var K = this.k2[i] + this.k2[j]; if (K === 0) continue;
+      var dxr = this.dr[i], dxi = this.di[i], dyr = this.dr[j], dyi = this.di[j];
+      var Dr = dxr * ar[q] - dxi * ai[q] + dyr * br[q] - dyi * bi[q];
+      var Di = dxr * ai[q] + dxi * ar[q] + dyr * bi[q] + dyi * br[q];
+      Dr /= K; Di /= K;
+      // G = (1 - e^{-i th})/h = -conj(D)
+      ar[q] += -dxr * Dr - dxi * Di; ai[q] += -dxr * Di + dxi * Dr;
+      br[q] += -dyr * Dr - dyi * Di; bi[q] += -dyr * Di + dyi * Dr;
+    }
+    this.fft.fft2(ar, ai, true); this.fft.fft2(br, bi, true);
+    this.u.set(ar); this.v.set(br);
+  };
+
+  // termine convettivo in forma di divergenza: Nu = d(uu)/dx + d(uv)/dy, ecc.
+  Solver.prototype.convective = function (u, v, Nu, Nv) {
+    var N = this.N, ih = 1 / this.h, i, j;
+    for (j = 0; j < N; j++) {
+      var jm = (j - 1 + N) % N, jp = (j + 1) % N;
+      for (i = 0; i < N; i++) {
+        var im = (i - 1 + N) % N, ip = (i + 1) % N;
+        var q = i + N * j;
+        // --- quantita' di moto x, nodo di u (i, j+1/2)
+        var ucE = 0.5 * (u[q] + u[ip + N * j]);           // centro cella (i, j)
+        var ucW = 0.5 * (u[im + N * j] + u[q]);           // centro cella (i-1, j)
+        var unN = 0.5 * (u[q] + u[i + N * jp]);           // vertice (i, j+1)
+        var vnN = 0.5 * (v[im + N * jp] + v[i + N * jp]);
+        var unS = 0.5 * (u[i + N * jm] + u[q]);           // vertice (i, j)
+        var vnS = 0.5 * (v[im + N * j] + v[q]);
+        Nu[q] = (ucE * ucE - ucW * ucW) * ih + (unN * vnN - unS * vnS) * ih;
+        // --- quantita' di moto y, nodo di v (i+1/2, j)
+        var vcN = 0.5 * (v[q] + v[i + N * jp]);           // centro cella (i, j)
+        var vcS = 0.5 * (v[i + N * jm] + v[q]);           // centro cella (i, j-1)
+        var unE = 0.5 * (u[ip + N * jm] + u[ip + N * j]); // vertice (i+1, j)
+        var vnE = 0.5 * (v[q] + v[ip + N * j]);
+        // vertice (i, j): unS, vnS gia' calcolati
+        Nv[q] = (unE * vnE - unS * vnS) * ih + (vcN * vcN - vcS * vcS) * ih;
+      }
+    }
+  };
+
+  // distribuzione delle forze lagrangiane sui nodi di u e di v
+  Solver.prototype.spread = function () {
+    var N = this.N, h = this.h, ih2 = 1 / (h * h), ker = KERNELS[this.kernel], phi = ker.phi, S = ker.support;
+    var fu = this.fu, fv = this.fv;
+    fu.fill(0); fv.fill(0);
+    var wx = new Float64Array(6), wy = new Float64Array(6);
+    for (var b = 0; b < this.bodies.length; b++) {
+      var B = this.bodies[b];
+      /* corpo rigido fermo (fixed): la forza e' distribuita dai punti bersaglio, che non si muovono; X - Xt resta la
+         variabile del vincolo (integrale nel tempo della velocita' interpolata), cosi' i marcatori non possono scorrere
+         lungo la parete e addensarsi (forzante a retroazione nei punti fissi) */
+      var PX = B.fixed ? B.Xt : B.X, PY = B.fixed ? B.Yt : B.Y;
+      for (var l = 0; l < B.n; l++) {
+        var gx = PX[l] / h, gy = PY[l] / h, i, j, i0, j0, ni, nj;
+        // nodi di u: (i, j+1/2)
+        i0 = Math.ceil(gx - S); ni = Math.floor(gx + S) - i0 + 1;
+        j0 = Math.ceil(gy - 0.5 - S); nj = Math.floor(gy - 0.5 + S) - j0 + 1;
+        for (i = 0; i < ni; i++) wx[i] = phi(gx - (i0 + i));
+        for (j = 0; j < nj; j++) wy[j] = phi(gy - 0.5 - (j0 + j));
+        var F = B.Fx[l] * ih2;
+        for (j = 0; j < nj; j++) { var jj = (((j0 + j) % N) + N) % N;
+          for (i = 0; i < ni; i++) { var ii = (((i0 + i) % N) + N) % N; fu[ii + N * jj] += F * wx[i] * wy[j]; } }
+        // nodi di v: (i+1/2, j)
+        i0 = Math.ceil(gx - 0.5 - S); ni = Math.floor(gx - 0.5 + S) - i0 + 1;
+        j0 = Math.ceil(gy - S); nj = Math.floor(gy + S) - j0 + 1;
+        for (i = 0; i < ni; i++) wx[i] = phi(gx - 0.5 - (i0 + i));
+        for (j = 0; j < nj; j++) wy[j] = phi(gy - (j0 + j));
+        F = B.Fy[l] * ih2;
+        for (j = 0; j < nj; j++) { jj = (((j0 + j) % N) + N) % N;
+          for (i = 0; i < ni; i++) { ii = (((i0 + i) % N) + N) % N; fv[ii + N * jj] += F * wx[i] * wy[j]; } }
+      }
+    }
+  };
+  // interpolazione della velocita' del fluido in un punto qualsiasi
+  Solver.prototype.interpAt = function (x, y, out) {
+    var N = this.N, h = this.h, ker = KERNELS[this.kernel], phi = ker.phi, S = ker.support;
+    var gx = x / h, gy = y / h, i, j, i0, j0, ni, nj, wxv, s = 0, t = 0, jj, ii;
+    i0 = Math.ceil(gx - S); ni = Math.floor(gx + S) - i0 + 1;
+    j0 = Math.ceil(gy - 0.5 - S); nj = Math.floor(gy - 0.5 + S) - j0 + 1;
+    for (j = 0; j < nj; j++) { jj = (((j0 + j) % N) + N) % N; var wyv = phi(gy - 0.5 - (j0 + j));
+      for (i = 0; i < ni; i++) { ii = (((i0 + i) % N) + N) % N; wxv = phi(gx - (i0 + i)); s += this.u[ii + N * jj] * wxv * wyv; } }
+    i0 = Math.ceil(gx - 0.5 - S); ni = Math.floor(gx - 0.5 + S) - i0 + 1;
+    j0 = Math.ceil(gy - S); nj = Math.floor(gy + S) - j0 + 1;
+    for (j = 0; j < nj; j++) { jj = (((j0 + j) % N) + N) % N; wyv = phi(gy - (j0 + j));
+      for (i = 0; i < ni; i++) { ii = (((i0 + i) % N) + N) % N; wxv = phi(gx - 0.5 - (i0 + i)); t += this.v[ii + N * jj] * wxv * wyv; } }
+    out[0] = s; out[1] = t;
+  };
+  Solver.prototype.interpolate = function () {
+    var o = [0, 0];
+    for (var b = 0; b < this.bodies.length; b++) {
+      var B = this.bodies[b];
+      var PX = B.fixed ? B.Xt : B.X, PY = B.fixed ? B.Yt : B.Y;
+      for (var l = 0; l < B.n; l++) { this.interpAt(PX[l], PY[l], o); B.Ux[l] = o[0]; B.Uy[l] = o[1]; }
+    }
+  };
+
+  // un passo temporale completo
+  Solver.prototype.step = function () {
+    var N = this.N, M = N * N, h = this.h, dt = this.dt, rho = this.rho, mu = this.mu, i, j, q, b, l, B;
+    var u = this.u, v = this.v, ar = this.ar, ai = this.ai, br = this.br, bi = this.bi;
+    // 1-2) forze elastiche e loro distribuzione sulla griglia euleriana
+    for (b = 0; b < this.bodies.length; b++) this.bodies[b].computeForces();
+    this.spread();
+    // 3a) termine convettivo (AB2; Eulero esplicito al primo passo)
+    var c1 = 1.5, c0 = -0.5;
+    if (this.convection) {
+      this.convective(u, v, this.Nu, this.Nv);
+      if (!this.hasOld) { c1 = 1; c0 = 0; }
+    } else { this.Nu.fill(0); this.Nv.fill(0); c1 = 0; c0 = 0; }
+    // 3b) secondo membro dell'equazione di Helmholtz per la velocita' intermedia
+    var a0 = rho / dt, nuh = 0.5 * mu / (h * h), bfu = this.bfu, bfv = this.bfv, ba = this.bfAmp;
+    for (j = 0; j < N; j++) {
+      var jm = (j - 1 + N) % N, jp = (j + 1) % N;
+      for (i = 0; i < N; i++) {
+        var im = (i - 1 + N) % N, ip = (i + 1) % N; q = i + N * j;
+        var lu = u[ip + N * j] + u[im + N * j] + u[i + N * jp] + u[i + N * jm] - 4 * u[q];
+        var lv = v[ip + N * j] + v[im + N * j] + v[i + N * jp] + v[i + N * jm] - 4 * v[q];
+        ar[q] = a0 * u[q] + nuh * lu - rho * (c1 * this.Nu[q] + c0 * this.Nu0[q]) + this.fu[q] + this.gx + (bfu ? ba * bfu[q] : 0);
+        br[q] = a0 * v[q] + nuh * lv - rho * (c1 * this.Nv[q] + c0 * this.Nv0[q]) + this.fv[q] + this.gy + (bfv ? ba * bfv[q] : 0);
+      }
+    }
+    ai.fill(0); bi.fill(0);
+    this.fft.fft2(ar, ai, false); this.fft.fft2(br, bi, false);
+    // 3c) Helmholtz + proiezione nello spazio di Fourier
+    var pr = this.pr, pi = this.pi;
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      q = i + N * j; var K = this.k2[i] + this.k2[j];
+      var den = 1 / (a0 + 0.5 * mu * K);
+      ar[q] *= den; ai[q] *= den; br[q] *= den; bi[q] *= den;      // velocita' intermedia v*
+      if (K === 0) { pr[q] = 0; pi[q] = 0; continue; }
+      var dxr = this.dr[i], dxi = this.di[i], dyr = this.dr[j], dyi = this.di[j];
+      var Dr = (dxr * ar[q] - dxi * ai[q] + dyr * br[q] - dyi * bi[q]) / K;
+      var Di = (dxr * ai[q] + dxi * ar[q] + dyr * bi[q] + dyi * br[q]) / K;
+      // lap(phi) = (rho/dt) div v*   ->   phi^ = -(rho/dt) D^/K
+      pr[q] = -a0 * Dr; pi[q] = -a0 * Di;
+      ar[q] += -dxr * Dr - dxi * Di; ai[q] += -dxr * Di + dxi * Dr;
+      br[q] += -dyr * Dr - dyi * Di; bi[q] += -dyr * Di + dyi * Dr;
+    }
+    this.fft.fft2(ar, ai, true); this.fft.fft2(br, bi, true);
+    u.set(ar); v.set(br);
+    var t = this.Nu0; this.Nu0 = this.Nu; this.Nu = t; t = this.Nv0; this.Nv0 = this.Nv; this.Nv = t;
+    this.hasOld = this.convection;
+    this.pDirty = true;
+    // 4) condizione di aderenza: i marcatori seguono il fluido
+    this.interpolate();
+    for (b = 0; b < this.bodies.length; b++) {
+      B = this.bodies[b];
+      if (B.m > 0 && B.Kp > 0) {            // marcatori massivi (Eulero simplettico)
+        var w = B.Kp / B.m;
+        for (l = 0; l < B.n; l++) {
+          B.Vx[l] += dt * (-w * (B.Yx[l] - B.X[l]) + B.gx);
+          B.Vy[l] += dt * (-w * (B.Yy[l] - B.Y[l]) + B.gy);
+          B.Yx[l] += dt * B.Vx[l]; B.Yy[l] += dt * B.Vy[l];
+        }
+      }
+      for (l = 0; l < B.n; l++) { B.X[l] += dt * B.Ux[l]; B.Y[l] += dt * B.Uy[l]; }
+      /* vincolo con memoria finita: lo scostamento X - Xt decade con tempo tau. A regime la forza vale -Ktar tau U, cioe' il
+         vincolo diventa uno smorzatore molto rigido, e i modi mal condizionati (marcatori piu' fitti della griglia) non crescono senza limite */
+      if (B.tau > 0 && B.Ktar > 0) { var kd = Math.exp(-dt / B.tau); for (l = 0; l < B.n; l++) { B.X[l] = B.Xt[l] + kd * (B.X[l] - B.Xt[l]); B.Y[l] = B.Yt[l] + kd * (B.Y[l] - B.Yt[l]); } }
+    }
+    this.time += dt; this.nstep++;
+    if (this.afterStep) this.afterStep(this);        // aggancio per i casi che regolano qualcosa a ogni passo (per esempio la portata)
+  };
+
+  // pressione ai centri cella: p = phi - (mu dt / 2 rho) lap(phi)
+  Solver.prototype.pressure = function () {
+    if (!this.pDirty) return this.p;
+    var N = this.N, c = 0.5 * this.mu * this.dt / this.rho, ar = this.ar, ai = this.ai;
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      var q = i + N * j, f = 1 + c * (this.k2[i] + this.k2[j]);
+      ar[q] = this.pr[q] * f; ai[q] = this.pi[q] * f;
+    }
+    this.fft.fft2(ar, ai, true);
+    this.p.set(ar); this.pDirty = false;
+    return this.p;
+  };
+  // vorticita' ai vertici (i h, j h)
+  Solver.prototype.vorticity = function (out) {
+    var N = this.N, ih = 1 / this.h, u = this.u, v = this.v;
+    out = out || new Float64Array(N * N);
+    for (var j = 0; j < N; j++) { var jm = (j - 1 + N) % N;
+      for (var i = 0; i < N; i++) { var im = (i - 1 + N) % N;
+        out[i + N * j] = (v[i + N * j] - v[im + N * j]) * ih - (u[i + N * j] - u[i + N * jm]) * ih; } }
+    return out;
+  };
+  // funzione di corrente (parte periodica) ai vertici: lap(psi) = -omega
+  Solver.prototype.streamfunction = function (out) {
+    var N = this.N, ar = this.ar, ai = this.ai;
+    this.vorticity(ar); ai.fill(0);
+    this.fft.fft2(ar, ai, false);
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      var q = i + N * j, K = this.k2[i] + this.k2[j];
+      if (K === 0) { ar[q] = 0; ai[q] = 0; } else { ar[q] /= K; ai[q] /= K; }
+    }
+    this.fft.fft2(ar, ai, true);
+    out = out || new Float64Array(N * N); out.set(ar);
+    return out;
+  };
+  // velocita' ai centri cella
+  Solver.prototype.centerVelocity = function (uc, vc) {
+    var N = this.N;
+    for (var j = 0; j < N; j++) { var jp = (j + 1) % N;
+      for (var i = 0; i < N; i++) { var ip = (i + 1) % N, q = i + N * j;
+        uc[q] = 0.5 * (this.u[q] + this.u[ip + N * j]); vc[q] = 0.5 * (this.v[q] + this.v[i + N * jp]); } }
+  };
+  Solver.prototype.diagnostics = function () {
+    var N = this.N, h = this.h, u = this.u, v = this.v, E = 0, dmax = 0, umax = 0, su = 0, sv = 0;
+    for (var j = 0; j < N; j++) { var jp = (j + 1) % N;
+      for (var i = 0; i < N; i++) { var ip = (i + 1) % N, q = i + N * j;
+        E += u[q] * u[q] + v[q] * v[q]; su += u[q]; sv += v[q];
+        var d = Math.abs((u[ip + N * j] - u[q] + v[i + N * jp] - v[q]) / h); if (d > dmax) dmax = d;
+        var a = Math.abs(u[q]), c = Math.abs(v[q]); if (a > umax) umax = a; if (c > umax) umax = c; } }
+    return { energy: 0.5 * this.rho * E * h * h, divmax: dmax, umax: umax, cfl: umax * this.dt / h,
+             umean: su / (N * N), vmean: sv / (N * N) };
+  };
+
+  /* --------------------------- geometrie di base -------------------------- */
+  var Shapes = {
+    ellipse: function (cx, cy, a, b, n, phase) {
+      var x = [], y = [];
+      for (var l = 0; l < n; l++) { var th = (2 * Math.PI * l) / n + (phase || 0); x.push(cx + a * Math.cos(th)); y.push(cy + b * Math.sin(th)); }
+      return { x: x, y: y };
+    },
+    star: function (cx, cy, r, eps, k, n) {
+      var x = [], y = [];
+      for (var l = 0; l < n; l++) { var th = (2 * Math.PI * l) / n, rr = r * (1 + eps * Math.cos(k * th)); x.push(cx + rr * Math.cos(th)); y.push(cy + rr * Math.sin(th)); }
+      return { x: x, y: y };
+    },
+    segment: function (x0, y0, x1, y1, n) {
+      var x = [], y = [];
+      for (var l = 0; l < n; l++) { var s = l / (n - 1); x.push(x0 + s * (x1 - x0)); y.push(y0 + s * (y1 - y0)); }
+      return { x: x, y: y };
+    },
+    // ricampionamento di una poligonale con n punti equispaziati in lunghezza d'arco
+    resample: function (px, py, n, closed) {
+      var m = px.length, cum = [0], i;
+      var last = closed ? m : m - 1;
+      for (i = 0; i < last; i++) { var i1 = (i + 1) % m; cum.push(cum[i] + Math.hypot(px[i1] - px[i], py[i1] - py[i])); }
+      var tot = cum[last], x = [], y = [], k = 0;
+      for (var l = 0; l < n; l++) {
+        var s = closed ? (tot * l) / n : (tot * l) / (n - 1);
+        while (k < last - 1 && cum[k + 1] < s) k++;
+        var k1 = (k + 1) % m, seg = cum[k + 1] - cum[k], t = seg > 0 ? (s - cum[k]) / seg : 0;
+        x.push(px[k] + t * (px[k1] - px[k])); y.push(py[k] + t * (py[k1] - py[k]));
+      }
+      return { x: x, y: y, length: tot };
+    }
+  };
+
+  return { FFT: FFT, Solver: Solver, Body: Body, Shapes: Shapes, KERNELS: KERNELS, version: '2026.2' };
+});
+
+</script>
+<script>
+// Definizione dei casi di prova (condivisa tra Node e webapp)
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./ibm-core.js'));
+  else root.IBMCases = factory(root.IBM);
+})(typeof self !== 'undefined' ? self : this, function (IBM) {
+  'use strict';
+  var Sh = IBM.Shapes;
+  function nbFor(len, h) { var n = Math.round(len / (0.5 * h)); return Math.max(16, 2 * Math.round(n / 2)); }
+  function ellipsePerimeter(a, b) { var hh = Math.pow((a - b) / (a + b), 2); return Math.PI * (a + b) * (1 + 3 * hh / (10 + Math.sqrt(4 - 3 * hh))); }
+  var C = {};
+  // Test 1-2: ellisse che rilassa verso il cerchio di pari area (riferita alla configurazione X0)
+  C.relax = function (p) {
+    p = Object.assign({ N: 64, L: 2, rho: 1, mu: 0.01, dt: 2e-3, a: 0.75, b: 0.5, Kel: 0.1, m: 0, Kp: 0, kernel: 'peskin4' }, p || {});
+    var S = new IBM.Solver(p), r0 = Math.sqrt(p.a * p.b), nb = p.Nb || nbFor(ellipsePerimeter(p.a, p.b), S.h);
+    var e = Sh.ellipse(p.L / 2, p.L / 2, p.a, p.b, nb), c = Sh.ellipse(p.L / 2, p.L / 2, r0, r0, nb);
+    S.addBody({ x: e.x, y: e.y, x0: c.x, y0: c.y, Kel: p.Kel, m: p.m, Kp: p.Kp, closed: true });
+    S.info = { r0: r0, Nb: nb }; return S;
+  };
+  // Test 3: ellisse in un campo iniziale di rotazione rigida; f = K d2X/ds2 (lunghezza a riposo nulla)
+  C.rotation = function (p) {
+    p = Object.assign({ N: 64, L: 2, rho: 1, mu: 0.01, dt: 1e-3, a: 0.75, b: 0.5, Ktens: 0.05, omega: 1, Rvort: 0.9, kernel: 'peskin4' }, p || {});
+    var S = new IBM.Solver(p), nb = p.Nb || nbFor(ellipsePerimeter(p.a, p.b), S.h), c = p.L / 2;
+    var e = Sh.ellipse(c, c, p.a, p.b, nb);
+    S.addBody({ x: e.x, y: e.y, Ktens: p.Ktens, R: 0, closed: true });
+    // rotazione rigida entro il raggio Rvort, raccordata a zero (campo periodico)
+    var w = function (r) { var s = r / p.Rvort; return s < 1 ? p.omega * (1 - Math.pow(s, 8)) : 0; };
+    S.setVelocity(function (x, y) { var r = Math.hypot(x - c, y - c); return -w(r) * (y - c); },
+                  function (x, y) { var r = Math.hypot(x - c, y - c); return w(r) * (x - c); });
+    S.info = { r0: Math.sqrt(p.a * p.b), Nb: nb }; return S;
+  };
+  // Test 5: membrana rettilinea aperta, inizialmente in trazione
+  C.spring = function (p) {
+    p = Object.assign({ N: 64, L: 1, rho: 1, mu: 0.01, dt: 2e-4, len0: 0.4, rest: 0.22, Ktens: 100, m: 0, Kp: 0, kernel: 'peskin4' }, p || {});
+    var S = new IBM.Solver(p), nb = p.Nb || (nbFor(p.len0, S.h) + 1), c = p.L / 2;
+    var yoff = c;
+    var e = Sh.segment(c - p.len0 / 2, yoff, c + p.len0 / 2, yoff, nb);
+    S.addBody({ x: e.x, y: e.y, Ktens: p.Ktens, R: p.rest, m: p.m, Kp: p.Kp, closed: false });
+    S.info = { Nb: nb }; return S;
+  };
+  // Vortici di Taylor (validazione del solutore fluidodinamico)
+  C.taylor = function (p) {
+    p = Object.assign({ N: 64, L: 2 * Math.PI, rho: 1, mu: 0.1, dt: 0.02 }, p || {});
+    var S = new IBM.Solver(p), k = 2 * Math.PI / p.L;
+    S.setVelocity(function (x, y) { return -Math.cos(k * x) * Math.sin(k * y); }, function (x, y) { return Math.sin(k * x) * Math.cos(k * y); });
+    S.info = { k: k }; return S;
+  };
+  /* ---- Canale piano periodico fra pareti immerse, comunque orientato rispetto alla griglia ----
+     Direzione dell'asse: t = (q, p)/r, con p, q interi (tan theta = p/q); normale n = (-p, q)/r.
+     In un dominio quadrato periodico di lato L le rette parallele a t si ripetono con passo P = L/r lungo n. */
+  function channel(o) {
+    var p = Object.assign({ N: 64, L: 1.6, p: 0, q: 1, H: 0.5, nu0: null, shift: 0, rho: 1000, mu: 10, U: 1, kernel: 'peskin4', ms: 0.5, eps: 0.02,
+      off: 0, fill: true, fs: 4, fms: 1, fixed: true, leak: 2, mask: true, control: true, wc: 10, cfl: 0.4, init: true, dt: 0 }, o || {});
+    var N = p.N, L = p.L, h = L / N, r = Math.hypot(p.p, p.q), tx = p.q / r, ty = p.p / r, nx = -ty, ny = tx, P = L / r, H = p.H;
+    // centro del canale lungo n: per difetto a meta' periodo, allineato alla griglia, piu' la traslazione richiesta (in passi di griglia, misurata lungo y come nel riferimento)
+    /* per difetto: a meta' periodo; il canale allineato ha le pareti sulle facce delle celle per ogni passo multiplo di 0,1 */
+    var nu0 = p.nu0 != null ? p.nu0 : (p.p === 0 ? 0.1 * Math.floor((0.5 * P - 0.5 * H) / 0.1 + 1e-9) + 0.5 * H : 0.5 * P), sh = p.shift * h * ny;      // traslazione verticale di 'shift' celle -> lungo n vale shift*h*ny
+    nu0 += sh;
+    var Ga = 12 * p.mu * p.U / (H * H), tauw = 6 * p.mu * p.U / H;
+    // rigidezza dei punti bersaglio per unita' di lunghezza: spostamento tangenziale a regime = eps * h
+    var Klen = tauw / (p.eps * h), wt = Math.sqrt(Klen / (p.rho * h));
+    var dt = Math.min(p.dt || Infinity, p.cfl * h / (1.5 * p.U * (Math.abs(tx) + Math.abs(ty))), 0.5 / wt);
+    var S = new IBM.Solver({ N: N, L: L, rho: p.rho, mu: p.mu, dt: dt, kernel: p.kernel });
+    function delta(x, y) { var nu = x * nx + y * ny - nu0; nu -= P * Math.floor(nu / P + 0.5); return nu; }       // distanza con segno dall'asse, in [-P/2, P/2)
+    function chi(x, y) { var d = H / 2 - Math.abs(delta(x, y)); return Math.max(0, Math.min(1, d / h + 0.5)); }      // frazione di cella nel condotto
+    function prof(x, y) { var d = delta(x, y), a = 2 * d / H; return Math.abs(a) < 1 ? 1.5 * p.U * (1 - a * a) : 0; }
+    // pareti: due rette di lunghezza r L; i marcatori stanno a distanza off*h oltre la parete nominale (verso il solido)
+    var len = r * L, nw = Math.max(8, Math.round(len / (p.ms * h))), bodies = [];
+    /* ogni parete e' una fila di marcatori vincolati (passo ms*h), arretrata di off*h rispetto alla parete nominale.
+       Il solido retrostante e' tenuto fermo da file parallele di marcatori vincolati, distanti fs*h l'una dall'altra (fill). */
+    function line(nuw, sp, phase, name) {
+      var n = Math.max(8, Math.round(len / (sp * h))), x = [], y = [];
+      for (var l = 0; l < n; l++) { var s = (l + phase) * len / n; x.push(nuw * nx + s * tx); y.push(nuw * ny + s * ty); }
+      return S.addBody({ x: x, y: y, Ktar: Klen * len, closed: true, fixed: p.fixed, tau: p.leak, name: name });
+    }
+    var g = P - H - 2 * p.off * h, nf = 0;
+    [1, -1].forEach(function (sg) { bodies.push(line(nu0 + sg * (H / 2 + p.off * h), p.ms, 0.25 * (sg + 1), sg > 0 ? 'parete superiore' : 'parete inferiore')); });
+    if (p.fill) {
+      /* file a distanza fs*h, 2 fs*h, ... da ciascuna parete (cosi' la prima fila sta sempre alla stessa distanza, in passi di griglia);
+         le due famiglie si fermano quando fra le ultime file restano almeno fs*h. Solido sottile (meno di 3 fs*h): una sola fila, a meta' */
+      var d1 = p.fs * h, K = Math.floor((g - d1) / (2 * d1) + 1e-9), dist = [], k;
+      if (K < 1) { if (g >= 4 * h) dist.push(g / 2); }
+      else { for (k = 1; k <= K; k++) dist.push(k * d1); for (k = K; k >= 1; k--) dist.push(g - k * d1); }
+      dist.forEach(function (d, i) { line(nu0 + H / 2 + p.off * h + d, p.fms, 0.5 * (i % 2), 'solido'); nf++; });
+    }
+    /* forza di volume nel solo condotto: G t chi. Sulla griglia sfalsata si assegna la media di chi sulla faccia della cella,
+       ricavata dal potenziale Psi(delta) = clamp(delta, -H/2, H/2): cosi' il campo discreto ha divergenza nulla esatta
+       e il bordo della forza cade esattamente sulla parete nominale (mask: 'ramp' usa invece il valore nodale raccordato) */
+    function Psi(d) { return Math.max(-H / 2, Math.min(H / 2, d)); }
+    function fu(x, y) { var d = delta(x, y), e = 0.5 * h * ny; return (Psi(d + e) - Psi(d - e)) / h; }
+    function fv(x, y) { var d = delta(x, y), e = 0.5 * h * nx; return -(Psi(d + e) - Psi(d - e)) / h; }
+    if (p.mask === 'ramp') S.setBodyForce(function (x, y) { return tx * chi(x, y); }, function (x, y) { return ty * chi(x, y); }, Ga);
+    else if (p.mask) S.setBodyForce(fu, fv, Ga);
+    else { S.gx = Ga * tx; S.gy = Ga * ty; }
+    if (p.init) S.setVelocity(function (x, y) { return tx * prof(x, y); }, function (x, y) { return ty * prof(x, y); });
+    // regolatore della portata (PI): tiene la velocita' media nel condotto al valore nominale agendo sul gradiente di pressione
+    var ctl = { G: Ga, I: 0, Kp: 2 * p.wc * p.rho - 12 * p.mu / (H * H), Ki: p.rho * p.wc * p.wc, on: p.control };
+    function meanUt() { var u = S.u, v = S.v, a = 0, b = 0, M = N * N; for (var q = 0; q < M; q++) { a += u[q]; b += v[q]; } return (a * tx + b * ty) / M; }
+    /* portata per unita' di profondita' attraverso il condotto nominale: media lungo l'asse dell'integrale di u.t sulla sezione, pesato con la frazione di cella */
+    function Qch() { var u = S.u, v = S.v, a = 0, M = N * N, bu = S.bfu, bv = S.bfv; if (!bu) return P * meanUt(); for (var q = 0; q < M; q++) a += bu[q] * u[q] + bv[q] * v[q]; return a * h * h / len; }
+    S.info = { p: p, h: h, r: r, tx: tx, ty: ty, nx: nx, ny: ny, P: P, H: H, nu0: nu0, Ga: Ga, tauw: tauw, Klen: Klen, dt: dt, nw: nw, len: len, ctl: ctl,
+      delta: delta, chi: chi, prof: prof, Um: function () { return Qch() / H; }, Qtot: function () { return P * meanUt(); }, Qch: Qch };
+    /* a ogni passo: misura della portata e correzione del gradiente di pressione */
+    S.afterStep = function () {
+      var Um = Qch() / H; S.info.UmLast = Um;
+      if (ctl.on) { var e = p.U - Um; ctl.I += e * S.dt; ctl.G = Ga + ctl.Kp * e + ctl.Ki * ctl.I; if (p.mask) S.bfAmp = ctl.G; else { S.gx = ctl.G * tx; S.gy = ctl.G * ty; } }
+    };
+    S.advance = function () { S.step(); return S.info.UmLast; };
+    return S;
+  }
+  /* misure a regime */
+  function measure(S) {
+    var I = S.info, N = S.N, h = S.h, u = S.u, v = S.v, i, j, q, eu = 0, ev = 0, et = 0, en = 0, eIn = 0, eOut = 0, l1 = 0, l2 = 0, cnt = 0, eFl = 0, eSol = 0, fl1 = 0, fl2 = 0, nfl = 0;
+    // errore sui nodi di u e di v rispetto a Poiseuille (zero nel solido); errore sulla componente assiale ai centri cella
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      q = i + N * j;
+      var a = Math.abs(u[q] - I.tx * I.prof(i * h, (j + 0.5) * h)), b = Math.abs(v[q] - I.ty * I.prof((i + 0.5) * h, j * h));
+      if (a > eu) eu = a; if (b > ev) ev = b;
+      var ip = (i + 1) % N, jp = (j + 1) % N, uc = 0.5 * (u[q] + u[ip + N * j]), vc = 0.5 * (v[q] + v[i + N * jp]), x = (i + 0.5) * h, y = (j + 0.5) * h;
+      var ut = uc * I.tx + vc * I.ty, un = uc * I.nx + vc * I.ny, e = Math.abs(ut - I.prof(x, y)), d = Math.abs(I.delta(x, y));
+      if (e > et) et = e; if (Math.abs(un) > en) en = Math.abs(un);
+      if (d < I.H / 2 - 2.5 * h) { if (e > eIn) eIn = e; } else if (d > I.H / 2 + 2.5 * h) { if (e > eOut) eOut = e; }
+      if (d <= I.H / 2) { if (e > eFl) eFl = e; fl1 += e; fl2 += e * e; nfl++; } else if (Math.hypot(uc, vc) > eSol) eSol = Math.hypot(uc, vc);
+      l1 += e; l2 += e * e; cnt++;
+    }
+    /* parabola dei minimi quadrati nel nucleo del condotto (|delta| < H/2 - 3h): le sue radici danno la posizione efficace delle pareti */
+    var s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, b0 = 0, b1 = 0, b2 = 0;
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      q = i + N * j; ip = (i + 1) % N; jp = (j + 1) % N; x = (i + 0.5) * h; y = (j + 0.5) * h; d = I.delta(x, y); if (Math.abs(d) > I.H / 2 - 3 * h) continue;
+      ut = 0.5 * (u[q] + u[ip + N * j]) * I.tx + 0.5 * (v[q] + v[i + N * jp]) * I.ty; var z = d / I.H, z2 = z * z;
+      s0++; s1 += z; s2 += z2; s3 += z2 * z; s4 += z2 * z2; b0 += ut; b1 += ut * z; b2 += ut * z2;
+    }
+    var fit = null;
+    if (s0 > 6) {   // sistema normale 3x3
+      var A = [[s0, s1, s2, b0], [s1, s2, s3, b1], [s2, s3, s4, b2]], r, c2, k2;
+      for (c2 = 0; c2 < 3; c2++) { var pv = c2; for (r = c2 + 1; r < 3; r++) if (Math.abs(A[r][c2]) > Math.abs(A[pv][c2])) pv = r; var tmp = A[c2]; A[c2] = A[pv]; A[pv] = tmp;
+        for (r = c2 + 1; r < 3; r++) { var f = A[r][c2] / A[c2][c2]; for (k2 = c2; k2 < 4; k2++) A[r][k2] -= f * A[c2][k2]; } }
+      var a2 = A[2][3] / A[2][2], a1 = (A[1][3] - A[1][2] * a2) / A[1][1], a0 = (A[0][3] - A[0][1] * a1 - A[0][2] * a2) / A[0][0];
+      var disc = Math.sqrt(a1 * a1 - 4 * a2 * a0), z1 = (-a1 + disc) / (2 * a2), z2r = (-a1 - disc) / (2 * a2), lo = Math.min(z1, z2r) * I.H, hi = Math.max(z1, z2r) * I.H;
+      fit = { a0: a0, a1: a1, a2: a2, lo: lo, hi: hi, Heff: hi - lo, alo: (lo + I.H / 2) / h, ahi: (I.H / 2 - hi) / h, curv: -2 * a2 / (I.H * I.H) };
+    }
+    return { eu: eu, ev: ev, et: et, en: en, eIn: eIn, eOut: eOut, l1: l1 / cnt, l2: Math.sqrt(l2 / cnt), G: I.ctl.G, Um: I.Um(), Qch: I.Qch(), Qtot: I.Qtot(), fit: fit, eFl: eFl, eSol: eSol, fl1: fl1 / nfl, fl2: Math.sqrt(fl2 / nfl) };
+  }
+  /* profilo della componente assiale lungo la normale: media lungo l'asse dei valori ai centri cella, per classi di distanza */
+  function profile(S, nb) {
+    var I = S.info, N = S.N, h = S.h, u = S.u, v = S.v, P = I.P, out = [], i, j;
+    nb = nb || Math.round(P / (h / 2)); var sum = new Float64Array(nb), sn = new Float64Array(nb), c = new Int32Array(nb);
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      var q = i + N * j, ip = (i + 1) % N, jp = (j + 1) % N, uc = 0.5 * (u[q] + u[ip + N * j]), vc = 0.5 * (v[q] + v[i + N * jp]);
+      var d = I.delta((i + 0.5) * h, (j + 0.5) * h), k = Math.min(nb - 1, Math.floor((d + P / 2) / P * nb));
+      sum[k] += uc * I.tx + vc * I.ty; sn[k] += uc * I.nx + vc * I.ny; c[k]++;
+    }
+    for (var k = 0; k < nb; k++) if (c[k]) out.push([-P / 2 + (k + 0.5) * P / nb, sum[k] / c[k], sn[k] / c[k], c[k]]);
+    return out;
+  }
+  C.channel = channel; C.channelMeasure = measure; C.channelProfile = profile;
+  C.nbFor = nbFor; C.ellipsePerimeter = ellipsePerimeter;
+  return C;
+});
+
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var C = IBMCases, Sh = IBM.Shapes;
+var fmt = function (x, d) { return (x === undefined || !isFinite(x)) ? '–' : x.toFixed(d === undefined ? 4 : d).replace('.', ','); };
+var fexp = function (x) { if (!isFinite(x)) return '–'; if (x === 0) return '0'; var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); if (Math.abs(m) >= 9.995) { m /= 10; e++; } return m.toFixed(2).replace('.', ',') + 'e' + (e < 0 ? '−' : '+') + Math.abs(e); };
+function sup(n) { var m = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }; return String(n).split('').map(function (c) { return m[c]; }).join(''); }
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+/* ------------------------------ definizione dei casi ------------------------------ */
+var P_FLUID = [
+  { k: 'N', l: 'celle per lato N', opts: [32, 64, 128, 256] },
+  { k: 'L', l: 'lato del dominio L', step: 0.1, min: 0.1 },
+  { k: 'rho', l: 'densità ρ', step: 0.1, min: 0.01 },
+  { k: 'mu', l: 'viscosità μ', step: 0.001, min: 0 },
+  { k: 'dt', l: 'passo temporale Δt', step: 0.0001, min: 0.000001 },
+  { k: 'tend', l: 'tempo finale', step: 1, min: 0 },
+  { k: 'kernel', l: 'nucleo δh', opts: [['peskin4', '4 punti'], ['cos4', 'coseno'], ['roma3', '3 punti'], ['hat2', '2 punti']] }
+];
+var P_MEMB = {
+  a: { l: 'semiasse a', step: 0.01 }, b: { l: 'semiasse b', step: 0.01 },
+  Kel: { l: 'K_el (riferita a X⁰)', step: 0.01, min: 0 }, Ktens: { l: 'K_tens (Hooke)', step: 0.01, min: 0 },
+  riposo: { l: 'riposo / iniziale', step: 0.05, min: 0 }, lambda: { l: 'densità lineare λ', step: 0.1, min: 0 },
+  Kp: { l: 'K_p penalizzazione', step: 1000, min: 0 }, omega: { l: 'velocità angolare ω₀', step: 0.1 },
+  len0: { l: 'lunghezza iniziale', step: 0.01 }, rest: { l: 'lunghezza a riposo', step: 0.01 },
+  eps: { l: 'ampiezza dei lobi', step: 0.05 }, lobi: { l: 'numero di lobi', step: 1, min: 2 },
+  chiusa: { l: 'curva', opts: [[1, 'chiusa'], [0, 'aperta']] },
+  orient: { l: 'orientazione del canale', opts: [[0, 'allineato alla griglia'], [1, 'a 45°'], [2, 'ad arctan ½ (26,6°)']] },
+  trasl: { l: 'traslazione verticale (celle)', step: 0.25 },
+  comp: { l: 'arretramento dei marcatori (celle)', step: 0.01, min: 0 },
+  Um: { l: 'velocità media imposta U', step: 0.1, min: 0.01 },
+  portata: { l: 'gradiente di pressione', opts: [[1, 'regolato: portata imposta'], [0, 'fisso al valore analitico']] }
+};
+/* canale di Poiseuille: larghezza 0,5 se allineato, apertura verticale 0,6 se obliquo (come nei casi di riferimento) */
+function channelPar(p) {
+  var or = Math.round(p.orient), pq = or === 1 ? [1, 1] : or === 2 ? [1, 2] : [0, 1], th = Math.atan2(pq[0], pq[1]);
+  return { N: p.N, L: p.L, rho: p.rho, mu: p.mu, dt: p.dt, kernel: p.kernel, p: pq[0], q: pq[1], H: or === 0 ? 0.5 : 0.6 * Math.cos(th), shift: p.trasl, off: p.comp, U: p.Um, control: !!Math.round(p.portata) };
+}
+function massOf(p, ell) { return (p.lambda || 0) * ell; }
+var CASES = [
+  { id: 't1', name: 'Test 1 · Re 100', info: '<b>Ellisse che rilassa, Re = 100.</b> La membrana oscilla attorno al cerchio di pari area e l\'oscillazione è smorzata dalla viscosità (tesi, § 3.1).',
+    d: { N: 64, L: 2, rho: 1, mu: 0.01, dt: 0.002, tend: 25, kernel: 'peskin4', a: 0.75, b: 0.5, Kel: 0.1, lambda: 0, Kp: 20000 }, memb: ['a', 'b', 'Kel', 'lambda', 'Kp'],
+    kind: 'closed', field: 'w', build: function (p) { var r0 = Math.sqrt(p.a * p.b); return C.relax(Object.assign({}, p, { m: massOf(p, 2 * Math.PI * r0), Kp: p.lambda > 0 ? p.Kp : 0 })); } },
+  { id: 't2', name: 'Test 2 · Re 1', info: '<b>Ellisse che rilassa, Re = 1.</b> In regime quasi di Stokes la membrana torna al cerchio senza oscillare (tesi, § 3.2).',
+    d: { N: 64, L: 2, rho: 1, mu: 1, dt: 0.01, tend: 120, kernel: 'peskin4', a: 0.75, b: 0.5, Kel: 0.1, lambda: 0, Kp: 20000 }, memb: ['a', 'b', 'Kel', 'lambda', 'Kp'],
+    kind: 'closed', field: 'p', build: function (p) { var r0 = Math.sqrt(p.a * p.b); return C.relax(Object.assign({}, p, { m: massOf(p, 2 * Math.PI * r0), Kp: p.lambda > 0 ? p.Kp : 0 })); } },
+  { id: 't3', name: 'Test 3 · rotazione', info: '<b>Membrana in un campo di rotazione.</b> Fibra a lunghezza di riposo nulla: all\'equilibrio la membrana è tesa e sostiene il salto di pressione 2πK (tesi, § 3.3).',
+    d: { N: 64, L: 2, rho: 1, mu: 0.01, dt: 0.002, tend: 25, kernel: 'peskin4', a: 0.75, b: 0.5, Ktens: 0.05, omega: 1 }, memb: ['a', 'b', 'Ktens', 'omega'],
+    kind: 'closed', principal: true, field: 's', vec: true, build: function (p) { return C.rotation(Object.assign({}, p, { Rvort: 0.45 * p.L })); } },
+  { id: 't4', name: 'Test 4 · massa', info: '<b>Membrana dotata di massa.</b> Al crescere di λ il periodo aumenta e lo smorzamento diminuisce, come in un oscillatore massa–molla–smorzatore (tesi, § 3.4).',
+    d: { N: 64, L: 1, rho: 1, mu: 0.01, dt: 0.0005, tend: 4, kernel: 'peskin4', a: 0.3, b: 0.2, Kel: 1, lambda: 0.5, Kp: 20000 }, memb: ['a', 'b', 'Kel', 'lambda', 'Kp'],
+    kind: 'closed', field: 'w', build: function (p) { var r0 = Math.sqrt(p.a * p.b); return C.relax(Object.assign({}, p, { m: massOf(p, 2 * Math.PI * r0), Kp: p.lambda > 0 ? p.Kp : 0 })); } },
+  { id: 't5', name: 'Test 5 · molla', info: '<b>Membrana rettilinea in trazione.</b> Il segmento si accorcia verso la lunghezza a riposo; massa e rigidezza ne cambiano frequenza e sovraelongazione (tesi, § 3.5).',
+    d: { N: 64, L: 1, rho: 1, mu: 0.01, dt: 0.0005, tend: 1.5, kernel: 'peskin4', len0: 0.4, rest: 0.22, Ktens: 2, lambda: 0.2, Kp: 20000 }, memb: ['len0', 'rest', 'Ktens', 'lambda', 'Kp'],
+    kind: 'open', field: 'u', build: function (p) { return C.spring(Object.assign({}, p, { m: massOf(p, p.rest), Kp: p.lambda > 0 ? p.Kp : 0 })); } },
+  { id: 'tg', name: 'Vortici di Taylor', info: '<b>Validazione del solutore.</b> Soluzione esatta delle equazioni di Navier–Stokes: i vortici decadono come e<sup>−2νt</sup>; l\'errore è mostrato nel grafico (tesi, § 2.5).',
+    d: { N: 64, L: 6.283185307179586, rho: 1, mu: 0.1, dt: 0.02, tend: 10, kernel: 'peskin4' }, memb: [],
+    kind: 'taylor', field: 'w', vec: true, build: function (p) { return C.taylor(p); } },
+  { id: 'ch', name: 'Canale di Poiseuille', info: '<b>Canale piano fra pareti immerse.</b> Le pareti sono file di marcatori vincolati a punti fissi, il solido è tenuto fermo da altre file; il moto è spinto da una forza di volume nel solo condotto, equivalente al gradiente di pressione, regolata in modo da tenere la portata. Si confrontano il gradiente calcolato con quello di Poiseuille, G<sub>a</sub> = 12 μU/H², e il profilo di velocità con la parabola. Con arretramento nullo la parete idrodinamica cade circa 0,42 celle dentro il fluido (delta a 4 punti); arretrando i marcatori della stessa misura la si riporta sulla parete nominale. Per l\'orientazione ad arctan ½ con N &lt; 128 usare L = 3,2.',
+    d: { N: 64, L: 1.6, rho: 1000, mu: 10, dt: 0.005, tend: 16, kernel: 'peskin4', orient: 0, trasl: 0, comp: 0.42, Um: 1, portata: 1 }, memb: ['orient', 'trasl', 'comp', 'Um', 'portata'],
+    kind: 'channel', field: 's', build: function (p) { return C.channel(channelPar(p)); } },
+  { id: 'st', name: 'Stella', info: '<b>Membrana a stella.</b> Una perturbazione a più lobi del cerchio di pari area: i modi di ordine più alto oscillano più in fretta.',
+    d: { N: 64, L: 2, rho: 1, mu: 0.01, dt: 0.002, tend: 20, kernel: 'peskin4', a: 0.6, eps: 0.25, lobi: 5, Kel: 0.1, lambda: 0, Kp: 20000 }, memb: ['a', 'eps', 'lobi', 'Kel', 'lambda', 'Kp'],
+    kind: 'closed', field: 'w', build: function (p) {
+      var S = new IBM.Solver(p), nb = C.nbFor(2 * Math.PI * p.a * (1 + p.eps), S.h), c = p.L / 2;
+      var s = Sh.star(c, c, p.a, p.eps, Math.round(p.lobi), nb), r0 = Math.sqrt(Math.abs(polyArea(s.x, s.y)) / Math.PI), ci = Sh.ellipse(c, c, r0, r0, nb);
+      S.addBody({ x: s.x, y: s.y, x0: ci.x, y0: ci.y, Kel: p.Kel, m: massOf(p, 2 * Math.PI * r0), Kp: p.lambda > 0 ? p.Kp : 0, closed: true });
+      S.info = { r0: r0, Nb: nb }; return S; } },
+  { id: 'dr', name: 'Disegno libero', info: '<b>Disegna la membrana.</b> Trascina sul dominio per tracciare una curva; con K_el la curva chiusa è richiamata verso il cerchio di pari area, con K_tens ogni elemento è una molla di Hooke.',
+    d: { N: 64, L: 2, rho: 1, mu: 0.01, dt: 0.002, tend: 0, kernel: 'peskin4', chiusa: 1, Kel: 0.1, Ktens: 0, riposo: 0.8, lambda: 0, Kp: 20000 }, memb: ['chiusa', 'Kel', 'Ktens', 'riposo', 'lambda', 'Kp'],
+    kind: 'draw', field: 'w', build: function (p) { return buildDrawn(p); } }
+];
+function polyArea(x, y) { var s = 0, n = x.length; for (var l = 0; l < n; l++) { var l1 = (l + 1) % n; s += x[l] * y[l1] - x[l1] * y[l]; } return 0.5 * s; }
+
+/* ------------------------------ stato ------------------------------ */
+var cur = CASES[0], par = Object.assign({}, cur.d), S = null, running = false, drawn = null, drawing = null;
+var series = null, sampleEvery = 1, A0 = 0, tgK = 1, rec = null, recBusy = false, recCfg = { res: 1080, fps: 30, rate: 1, sig: 'Prof. Biagio Raucci' };
+var scaleMax = { p: 0, w: 0, s: 0, u: 0, v: 0 }, chanLast = null;
+
+function buildDrawn(p) {
+  var S = new IBM.Solver(p);
+  if (!drawn || drawn.x.length < 3) { S.info = {}; return S; }
+  var closed = +p.chiusa === 1, tot = 0, i, m = drawn.x.length;
+  for (i = 0; i < (closed ? m : m - 1); i++) tot += Math.hypot(drawn.x[(i + 1) % m] - drawn.x[i], drawn.y[(i + 1) % m] - drawn.y[i]);
+  var nb = C.nbFor(tot, S.h) + (closed ? 0 : 1), r = Sh.resample(drawn.x, drawn.y, nb, closed), o = { x: r.x, y: r.y, closed: closed, Ktens: p.Ktens, R: 'ref' };
+  var ell = tot;
+  if (closed && p.Kel > 0) {
+    var A = polyArea(r.x, r.y), r0 = Math.sqrt(Math.abs(A) / Math.PI), cx = 0, cy = 0;
+    for (i = 0; i < nb; i++) { cx += r.x[i]; cy += r.y[i]; } cx /= nb; cy /= nb;
+    var th0 = Math.atan2(r.y[0] - cy, r.x[0] - cx), sg = A >= 0 ? 1 : -1; o.x0 = []; o.y0 = [];
+    for (i = 0; i < nb; i++) { var th = th0 + sg * 2 * Math.PI * i / nb; o.x0.push(cx + r0 * Math.cos(th)); o.y0.push(cy + r0 * Math.sin(th)); }
+    o.Kel = p.Kel; S.info = { r0: r0 }; ell = 2 * Math.PI * r0;
+  } else S.info = {};
+  o.m = massOf(p, ell); o.Kp = p.lambda > 0 ? p.Kp : 0;
+  var B = S.addBody(o);
+  if (p.Ktens > 0) { var ds = B.ds; for (i = 0; i < B.nl; i++) { var i1 = (i + 1) % B.n; B.R[i] = p.riposo * Math.hypot(r.x[i1] - r.x[i], r.y[i1] - r.y[i]) / ds; } }
+  S.info.Nb = nb; return S;
+}
+
+function rebuild() {
+  if (rec) stopRec();   /* azzerare o cambiare caso chiude la ripresa in corso e la salva */
+  stop();
+  $('alert').classList.remove('on');
+  try { S = cur.build(par); } catch (e) { showAlert('Parametri non validi: ' + e.message); return; }
+  var B = cur.kind === 'channel' ? null : S.bodies[0];
+  A0 = B && B.closed ? B.area() : 0; chanLast = null;
+  tgK = S.info && S.info.k ? S.info.k : 1;
+  series = { t: [], g1: [], g2: [], len: [], aerr: [], E: [], err: [], Eex: [] };
+  var ns = par.tend > 0 ? par.tend / par.dt : 4000; sampleEvery = Math.max(1, Math.round(ns / 1500));
+  scaleMax = { p: 0, w: 0, s: 0, u: 0, v: 0 };
+  setupCharts(); sample(); render(); updateStatus(); updateChecks();
+  $('drawhint').hidden = !(cur.kind === 'draw' && !B);
+  $('run').disabled = cur.kind === 'draw' && !B; $('step').disabled = $('run').disabled;
+}
+function showAlert(msg) { var a = $('alert'); a.textContent = msg; a.classList.add('on'); }
+
+/* ------------------------------ avanzamento ------------------------------ */
+function sample() {
+  var B = S.bodies[0], d = S.diagnostics(), sh = B ? B.shape() : null;
+  series.t.push(S.time); series.E.push(d.energy);
+  if (cur.kind === 'channel') {
+    var cm = C.channelMeasure(S); chanLast = cm;
+    series.g1.push(cm.G / S.info.Ga); series.g2.push(cm.Um); series.err.push(cm.eFl); series.aerr.push(cm.eSol);
+  } else if (cur.kind === 'taylor') {
+    var nu = S.mu / S.rho, f = Math.exp(-2 * nu * tgK * tgK * S.time), N = S.N, h = S.h, e = 0;
+    for (var j = 0; j < N; j += 1) for (var i = 0; i < N; i++) {
+      var q = i + N * j, ue = -Math.cos(tgK * i * h) * Math.sin(tgK * (j + 0.5) * h) * f, ve = Math.sin(tgK * (i + 0.5) * h) * Math.cos(tgK * j * h) * f;
+      e = Math.max(e, Math.abs(S.u[q] - ue), Math.abs(S.v[q] - ve));
+    }
+    series.err.push(e); series.Eex.push(0.25 * S.rho * S.L * S.L * f * f);
+  } else if (sh) {
+    if (B.closed) { series.g1.push(cur.principal ? sh.a : sh.rx); series.g2.push(cur.principal ? sh.b : sh.ry); series.aerr.push(100 * (sh.area / A0 - 1)); }
+    series.len.push(sh.length);
+  }
+  if (series.t.length > 4000) { for (var k in series) series[k] = series[k].filter(function (_, i) { return i % 2 === 0; }); sampleEvery *= 2; }
+}
+function advance(budgetMs) {
+  var t0 = performance.now(), n = 0;
+  do {
+    S.step(); n++;
+    if (S.nstep % sampleEvery === 0) sample();
+    if (par.tend > 0 && S.time >= par.tend - 0.5 * S.dt) { stop(); break; }
+  } while (performance.now() - t0 < budgetMs && n < 400);
+  var um = S.diagnostics().umax;
+  if (!isFinite(um) || um > 1e6) { stop(); showAlert('Il calcolo è diventato instabile. Riduci il passo temporale Δt oppure la rigidezza della membrana (K_el, K_tens, K_p), poi premi «Applica e azzera».'); }
+}
+function loop() {
+  if (!running) return;
+  if (rec) { recFrame(); return; }
+  var b = +$('speed').value; advance(b === 1 ? 0 : b);
+  render(); updateStatus(); drawCharts();
+  requestAnimationFrame(loop);
+}
+function start() { if (running || !S) return; if (par.tend > 0 && S.time >= par.tend - 0.5 * S.dt) rebuild(); running = true; $('run').textContent = 'Pausa'; requestAnimationFrame(loop); }
+function stop() { var was = running; running = false; $('run').textContent = 'Avvia'; if (was && S && cur.kind === 'channel') { sample(); updateChecks(); } }   /* per il canale la tabella delle verifiche riporta lo stato all'arresto */
+
+/* ------------------------------ mappe di colore ------------------------------ */
+function hex(c) { c = c.replace('#', ''); return [parseInt(c.substr(0, 2), 16), parseInt(c.substr(2, 2), 16), parseInt(c.substr(4, 2), 16)]; }
+function ramp(stops) { var lut = new Uint8ClampedArray(256 * 3), n = stops.length - 1;
+  for (var i = 0; i < 256; i++) { var t = i / 255 * n, k = Math.min(n - 1, Math.floor(t)), f = t - k, a = stops[k], b = stops[k + 1];
+    for (var c = 0; c < 3; c++) lut[3 * i + c] = a[c] + (b[c] - a[c]) * f; } return lut; }
+var LUT = {}, isDark = false;
+function buildLUT() {
+  isDark = css('--mid') === '#383838';
+  var mid = hex(isDark ? '#383838' : '#efefef');
+  LUT.div = isDark ? ramp([hex('#9dc8f7'), hex('#338ced'), hex('#1b3f6e'), mid, hex('#7a2a2c'), hex('#eb6263'), hex('#f7b3b3')])
+                   : ramp([hex('#0e3d7e'), hex('#257de0'), hex('#9dc8f7'), mid, hex('#f2a9a9'), hex('#dc3b3d'), hex('#8f1d20')]);
+  LUT.seq = isDark ? ramp([mid, hex('#0f4a96'), hex('#257de0'), hex('#84b9f3'), hex('#cce3fd')])
+                   : ramp([mid, hex('#cce3fd'), hex('#84b9f3'), hex('#257de0'), hex('#0e3d7e')]);
+  var cb = $('cbarc').getContext('2d'); cb._dirty = true;
+}
+
+/* ------------------------------ disegno del dominio ------------------------------ */
+var cv = $('field'), ctx = cv.getContext('2d'), off = document.createElement('canvas'), offc = off.getContext('2d'), img = null;
+var W = 600, dpr = 1, tmpA = null, tmpB = null, tmpC = null;
+function resize() {
+  var r = $('wrap').getBoundingClientRect(); W = Math.max(200, Math.round(r.width));
+  /* durante una ripresa la tela ha la definizione del video, qualunque sia la sua misura sullo schermo */
+  if (rec || recBusy) { cv.width = cv.height = recCfg.res; dpr = recCfg.res / W; }
+  else { dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = cv.width; }
+  render(); resizeCharts();
+}
+function fieldData(kind) {
+  var N = S.N, M = N * N;
+  if (!tmpA || tmpA.length !== M) { tmpA = new Float64Array(M); tmpB = new Float64Array(M); tmpC = new Float64Array(M); }
+  if (kind === 'p') { var p = S.pressure(), m = 0, i; for (i = 0; i < M; i++) m += p[i]; m /= M; for (i = 0; i < M; i++) tmpA[i] = p[i] - m; return tmpA; }
+  if (kind === 'w') { S.vorticity(tmpC); for (var j = 0; j < N; j++) { var jp = (j + 1) % N; for (var i2 = 0; i2 < N; i2++) { var ip = (i2 + 1) % N; tmpA[i2 + N * j] = 0.25 * (tmpC[i2 + N * j] + tmpC[ip + N * j] + tmpC[i2 + N * jp] + tmpC[ip + N * jp]); } } return tmpA; }
+  S.centerVelocity(tmpB, tmpC);
+  if (kind === 'u') return tmpB; if (kind === 'v') return tmpC;
+  for (var q = 0; q < M; q++) tmpA[q] = Math.hypot(tmpB[q], tmpC[q]); return tmpA;
+}
+var FNAME = { p: 'pressione (media nulla)', w: 'vorticità', s: 'modulo della velocità', u: 'componente u', v: 'componente v' };
+function render() {
+  if (!S) return;
+  var N = S.N, L = S.L, h = S.h, kind = $('v-field').value, sc = cv.width / L, px = function (x) { return x * sc; }, py = function (y) { return cv.height - y * sc; };
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = css('--mid'); ctx.fillRect(0, 0, cv.width, cv.height);
+  if (kind !== 'none') {
+    var f = fieldData(kind), M = N * N, mx = 0, i, seq = kind === 's';
+    for (i = 0; i < M; i++) { var a = Math.abs(f[i]); if (a > mx) mx = a; }
+    scaleMax[kind] = Math.max(mx, 0.985 * scaleMax[kind]); var top = scaleMax[kind] || 1e-12;
+    if (off.width !== N) { off.width = N; off.height = N; img = offc.createImageData(N, N); }
+    var lut = seq ? LUT.seq : LUT.div, d = img.data;
+    for (var j = 0; j < N; j++) for (i = 0; i < N; i++) {
+      var v = f[i + N * j] / top, k = seq ? Math.round(255 * Math.min(1, v)) : Math.round(127.5 + 127.5 * Math.max(-1, Math.min(1, v))), o = 4 * (i + N * (N - 1 - j));
+      d[o] = lut[3 * k]; d[o + 1] = lut[3 * k + 1]; d[o + 2] = lut[3 * k + 2]; d[o + 3] = 255;
+    }
+    offc.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(off, 0, 0, cv.width, cv.height);
+    $('cmin').textContent = seq ? '0' : fexp(-top); $('cmax').textContent = fexp(top); $('cname').textContent = FNAME[kind];
+    var cb = $('cbarc').getContext('2d'), ci = cb.createImageData(256, 10);
+    for (var x = 0; x < 256; x++) for (var y = 0; y < 10; y++) { var oo = 4 * (x + 256 * y); ci.data[oo] = lut[3 * x]; ci.data[oo + 1] = lut[3 * x + 1]; ci.data[oo + 2] = lut[3 * x + 2]; ci.data[oo + 3] = 255; }
+    cb.putImageData(ci, 0, 0); $('cbar').style.visibility = 'visible';
+  } else $('cbar').style.visibility = 'hidden';
+  var ink = css('--memb'), halo = css('--halo');
+  if ($('v-grid').checked && N <= 128) {
+    ctx.strokeStyle = ink; ctx.globalAlpha = 0.16; ctx.lineWidth = 1; ctx.beginPath();
+    for (var g = 0; g <= N; g++) { ctx.moveTo(px(g * h), 0); ctx.lineTo(px(g * h), cv.height); ctx.moveTo(0, py(g * h)); ctx.lineTo(cv.width, py(g * h)); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  if ($('v-str').checked) drawStream(px, py, ink);
+  if ($('v-vec').checked) drawVectors(px, py, ink);
+  for (var b = 0; b < S.bodies.length; b++) drawBody(S.bodies[b], px, py, ink, halo);
+  if (drawing) { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2 * dpr; ctx.beginPath(); for (var q = 0; q < drawing.x.length; q++) { if (q) ctx.lineTo(px(drawing.x[q]), py(drawing.y[q])); else ctx.moveTo(px(drawing.x[q]), py(drawing.y[q])); } ctx.stroke(); }
+  // didascalia nel dominio (resta nelle immagini e nei filmati esportati)
+  ctx.font = (12 * dpr) + 'px "JetBrains Mono", monospace'; ctx.textBaseline = 'bottom';
+  var cap = 't = ' + fmt(S.time, 3) + ((rec || recBusy) && recCfg.sig ? '   ' + recCfg.sig + ' · contorni immersi' : ''), tw = ctx.measureText(cap).width;
+  ctx.fillStyle = halo; ctx.globalAlpha = 0.78; ctx.fillRect(6 * dpr, cv.height - 24 * dpr, tw + 12 * dpr, 19 * dpr); ctx.globalAlpha = 1;
+  ctx.fillStyle = ink; ctx.fillText(cap, 12 * dpr, cv.height - 8 * dpr);
+}
+function drawBody(B, px, py, ink, halo) {
+  var L = S.L, n = B.n, l, wrap = function (v) { return v - L * Math.floor(v / L); };
+  function path(X, Y, closed) {
+    ctx.beginPath(); var x0 = wrap(X[0]), y0 = wrap(Y[0]); ctx.moveTo(px(x0), py(y0));
+    var m = closed ? n : n - 1;
+    for (l = 1; l <= m; l++) { var k = l % n, x = wrap(X[k]), y = wrap(Y[k]); if (Math.abs(x - x0) > L / 2 || Math.abs(y - y0) > L / 2) ctx.moveTo(px(x), py(y)); else ctx.lineTo(px(x), py(y)); x0 = x; y0 = y; }
+  }
+  if ($('v-ref').checked && B.Kel > 0) { ctx.setLineDash([5 * dpr, 4 * dpr]); ctx.lineWidth = 1.2 * dpr; ctx.strokeStyle = ink; ctx.globalAlpha = 0.6; path(B.X0, B.Y0, B.closed); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+  var BX = B.fixed ? B.Xt : B.X, BY = B.fixed ? B.Yt : B.Y, thin = B.fixed && B.name === 'solido';
+  ctx.lineJoin = 'round';
+  if (thin) { ctx.lineWidth = 1 * dpr; ctx.strokeStyle = ink; ctx.globalAlpha = 0.35; path(BX, BY, B.closed); ctx.stroke(); ctx.globalAlpha = 1; }
+  else { ctx.lineWidth = 4.5 * dpr; ctx.strokeStyle = halo; path(BX, BY, B.closed); ctx.stroke(); ctx.lineWidth = 2 * dpr; ctx.strokeStyle = ink; path(BX, BY, B.closed); ctx.stroke(); }
+  if ($('v-mark').checked) {
+    ctx.fillStyle = ink; for (l = 0; l < n; l++) { ctx.beginPath(); ctx.arc(px(wrap(BX[l])), py(wrap(BY[l])), (thin ? 1.4 : 2.2) * dpr, 0, 6.2832); ctx.fill(); }
+    if (B.m > 0 && B.Kp > 0) { ctx.strokeStyle = css('--s2'); ctx.lineWidth = 1.2 * dpr; for (l = 0; l < n; l += 2) { ctx.beginPath(); ctx.arc(px(wrap(B.Yx[l])), py(wrap(B.Yy[l])), 3.6 * dpr, 0, 6.2832); ctx.stroke(); } }
+  }
+  // marcatore di riferimento (indice 0), utile per seguire le rotazioni
+  if (B.fixed) return;
+  ctx.fillStyle = css('--accent'); ctx.strokeStyle = halo; ctx.lineWidth = 1.5 * dpr; ctx.beginPath(); ctx.arc(px(wrap(B.X[0])), py(wrap(B.Y[0])), 4 * dpr, 0, 6.2832); ctx.fill(); ctx.stroke();
+}
+function drawVectors(px, py, ink) {
+  var N = S.N, h = S.h, st = Math.max(1, Math.round(N / 22)), i, j, mx = 0;
+  S.centerVelocity(tmpB, tmpC);
+  for (i = 0; i < N * N; i++) { var s = Math.hypot(tmpB[i], tmpC[i]); if (s > mx) mx = s; }
+  if (mx < 1e-12) return; var k = 0.9 * st * h / mx;
+  ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1 * dpr; ctx.globalAlpha = 0.75;
+  for (j = Math.floor(st / 2); j < N; j += st) for (i = Math.floor(st / 2); i < N; i += st) {
+    var q = i + N * j, x = (i + 0.5) * h, y = (j + 0.5) * h, dx = tmpB[q] * k, dy = tmpC[q] * k, len = Math.hypot(dx, dy);
+    if (len < 0.06 * st * h) continue;
+    var x1 = px(x + dx / 2), y1 = py(y + dy / 2), x0 = px(x - dx / 2), y0 = py(y - dy / 2), a = Math.atan2(y1 - y0, x1 - x0), hl = Math.min(5 * dpr, 0.45 * Math.hypot(x1 - x0, y1 - y0));
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - hl * Math.cos(a - 0.45), y1 - hl * Math.sin(a - 0.45)); ctx.lineTo(x1 - hl * Math.cos(a + 0.45), y1 - hl * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+var psi = null;
+function drawStream(px, py, ink) {
+  var N = S.N, h = S.h, i, j, d = S.diagnostics();
+  if (!psi || psi.length !== N * N) psi = new Float64Array(N * N);
+  S.streamfunction(psi);
+  var val = function (i, j) { return psi[(i % N) + N * (j % N)] + d.umean * j * h - d.vmean * i * h; }, mn = Infinity, mx = -Infinity;
+  for (j = 0; j <= N; j++) for (i = 0; i <= N; i++) { var v = val(i, j); if (v < mn) mn = v; if (v > mx) mx = v; }
+  if (mx - mn < 1e-12) return;
+  var nl = 14; ctx.strokeStyle = ink; ctx.globalAlpha = 0.42; ctx.lineWidth = 1 * dpr; ctx.beginPath();
+  for (j = 0; j < N; j++) for (i = 0; i < N; i++) {
+    var a = val(i, j), b = val(i + 1, j), c = val(i + 1, j + 1), e = val(i, j + 1), lo = Math.min(a, b, c, e), hi = Math.max(a, b, c, e);
+    var k0 = Math.ceil((lo - mn) / (mx - mn) * nl - 0.5), k1 = Math.floor((hi - mn) / (mx - mn) * nl - 0.5);
+    for (var k = k0; k <= k1; k++) {
+      var lv = mn + (k + 0.5) * (mx - mn) / nl, pts = [];
+      if ((a < lv) !== (b < lv)) pts.push([i + (lv - a) / (b - a), j]);
+      if ((b < lv) !== (c < lv)) pts.push([i + 1, j + (lv - b) / (c - b)]);
+      if ((e < lv) !== (c < lv)) pts.push([i + (lv - e) / (c - e), j + 1]);
+      if ((a < lv) !== (e < lv)) pts.push([i, j + (lv - a) / (e - a)]);
+      for (var q = 0; q + 1 < pts.length; q += 2) { ctx.moveTo(px(pts[q][0] * h), py(pts[q][1] * h)); ctx.lineTo(px(pts[q + 1][0] * h), py(pts[q + 1][1] * h)); }
+    }
+  }
+  ctx.stroke(); ctx.globalAlpha = 1;
+}
+
+/* ------------------------------ grafici ------------------------------ */
+function Chart(host, o) {
+  var box = document.createElement('div'); box.className = 'chartbox';
+  var h3 = document.createElement('h3'); h3.textContent = o.title; box.appendChild(h3);
+  if (o.series.length > 1 || o.ref) { var lg = document.createElement('div'); lg.className = 'legend';
+    o.series.forEach(function (s) { var sp = document.createElement('span'), i = document.createElement('i'); i.style.borderTopColor = 'var(' + s.color + ')'; sp.appendChild(i); sp.appendChild(document.createTextNode(s.name)); lg.appendChild(sp); });
+    if (o.ref) { var sp2 = document.createElement('span'), i2 = document.createElement('i'); i2.className = 'dash'; i2.style.borderTopColor = 'var(--ink2)'; sp2.appendChild(i2); sp2.appendChild(document.createTextNode(o.ref.name)); lg.appendChild(sp2); }
+    box.appendChild(lg); }
+  this.c = document.createElement('canvas'); box.appendChild(this.c);
+  this.tip = document.createElement('div'); this.tip.className = 'tip'; box.appendChild(this.tip);
+  host.appendChild(box); this.o = o; this.x = []; this.ys = []; this.hover = null; this.box = box;
+  var self = this;
+  this.c.addEventListener('pointermove', function (e) { var r = self.c.getBoundingClientRect(); self.hover = e.clientX - r.left; self.draw(); });
+  this.c.addEventListener('pointerleave', function () { self.hover = null; self.tip.style.display = 'none'; self.draw(); });
+}
+Chart.prototype.set = function (x, ys) { this.x = x; this.ys = ys; };
+Chart.prototype.draw = function () {
+  var c = this.c, r = c.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height); if (w < 10) return;
+  var d = Math.min(2, window.devicePixelRatio || 1); if (c.width !== w * d) { c.width = w * d; c.height = h * d; }
+  var g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  var o = this.o, x = this.x, ys = this.ys, n = x.length, ml = 52, mr = 10, mt = 8, mb = 24, pw = w - ml - mr, ph = h - mt - mb;
+  var ink2 = css('--ink2'), line = css('--line'), i, s;
+  var x0 = n ? x[0] : 0, x1 = n > 1 ? x[n - 1] : 1; if (o.xmax) x1 = Math.max(x1, o.xmax()); if (x1 <= x0) x1 = x0 + 1;
+  var lo = Infinity, hi = -Infinity, tr = o.log ? function (v) { return v > 0 ? Math.log10(v) : NaN; } : function (v) { return v; };
+  for (s = 0; s < ys.length; s++) for (i = 0; i < ys[s].length; i++) { var v = tr(ys[s][i]); if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }
+  if (o.ref) { var rv = tr(o.ref.value()); if (isFinite(rv)) { lo = Math.min(lo, rv); hi = Math.max(hi, rv); } }
+  if (!isFinite(lo)) { lo = 0; hi = 1; } if (hi - lo < 1e-12) { hi += Math.abs(hi) * 0.05 + 1e-9; lo -= Math.abs(lo) * 0.05 + 1e-9; }
+  var pad = 0.06 * (hi - lo); lo -= pad; hi += pad;
+  var X = function (v) { return ml + (v - x0) / (x1 - x0) * pw; }, Y = function (v) { return mt + (1 - (tr(v) - lo) / (hi - lo)) * ph; };
+  g.font = '11px "JetBrains Mono", monospace'; g.fillStyle = ink2; g.strokeStyle = line; g.lineWidth = 1;
+  var ticks = niceTicks(lo, hi, 4); g.textAlign = 'right'; g.textBaseline = 'middle';
+  ticks.forEach(function (t) { var yy = mt + (1 - (t - lo) / (hi - lo)) * ph; g.beginPath(); g.moveTo(ml, yy + 0.5); g.lineTo(ml + pw, yy + 0.5); g.stroke(); g.fillText(o.log ? '10' + sup(Math.round(t)) : tickLabel(t, ticks), ml - 6, yy); });
+  var xt = niceTicks(x0, x1, 5); g.textAlign = 'center'; g.textBaseline = 'top';
+  xt.forEach(function (t) { g.fillText(tickLabel(t, xt), X(t), mt + ph + 6); });
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(o.xlabel || 't', ml + pw, mt + ph - 3);
+  if (o.ref) { var ry = Y(o.ref.value()); if (isFinite(ry)) { g.setLineDash([4, 3]); g.strokeStyle = ink2; g.beginPath(); g.moveTo(ml, ry); g.lineTo(ml + pw, ry); g.stroke(); g.setLineDash([]); } }
+  g.save(); g.beginPath(); g.rect(ml, mt, pw, ph); g.clip(); g.lineWidth = 2; g.lineJoin = 'round';
+  for (s = 0; s < ys.length; s++) { g.strokeStyle = css(o.series[s].color); g.beginPath(); var pen = false;
+    for (i = 0; i < ys[s].length; i++) { var yy2 = Y(ys[s][i]); if (!isFinite(yy2)) { pen = false; continue; } if (pen) g.lineTo(X(x[i]), yy2); else { g.moveTo(X(x[i]), yy2); pen = true; } }
+    g.stroke();
+    var m = ys[s].length - 1; if (m >= 0 && isFinite(Y(ys[s][m]))) { g.fillStyle = css(o.series[s].color); g.beginPath(); g.arc(X(x[m]), Y(ys[s][m]), 3.2, 0, 6.2832); g.fill(); } }
+  g.restore();
+  if (this.hover !== null && n > 1) {
+    var xv = x0 + (this.hover - ml) / pw * (x1 - x0), k = 0, best = Infinity; for (i = 0; i < n; i++) { var dd = Math.abs(x[i] - xv); if (dd < best) { best = dd; k = i; } }
+    var xp = X(x[k]); g.strokeStyle = ink2; g.lineWidth = 1; g.beginPath(); g.moveTo(xp + 0.5, mt); g.lineTo(xp + 0.5, mt + ph); g.stroke();
+    var rows = [(o.xlabel || 't') + ' = ' + fmt(x[k], 3)];
+    for (s = 0; s < ys.length; s++) { if (k < ys[s].length) { var yv = ys[s][k]; rows.push(o.series[s].name + ' = ' + (o.log || Math.abs(yv) < 1e-3 ? fexp(yv) : fmt(yv, 4))); g.fillStyle = css(o.series[s].color); g.beginPath(); g.arc(xp, Y(yv), 4, 0, 6.2832); g.fill(); } }
+    this.tip.innerHTML = ''; var tip = this.tip; rows.forEach(function (t) { var dv = document.createElement('div'); dv.textContent = t; tip.appendChild(dv); });
+    tip.style.display = 'block'; var tw = tip.offsetWidth, left = xp + 12; if (left + tw > w) left = xp - tw - 12; tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (c.offsetTop + mt + 4) + 'px';
+  }
+};
+function niceTicks(lo, hi, n) { var span = hi - lo, st = Math.pow(10, Math.floor(Math.log10(span / n))), e = span / n / st; st *= e >= 5 ? 5 : e >= 2 ? 2 : 1; var t = [], v = Math.ceil(lo / st) * st; for (; v <= hi + 1e-9 * span; v += st) t.push(Math.abs(v) < st * 1e-9 ? 0 : v); return t; }
+function tickLabel(t, all) { var st = all.length > 1 ? Math.abs(all[1] - all[0]) : Math.abs(t) || 1, dec = Math.max(0, Math.min(6, -Math.floor(Math.log10(st) + 1e-9))); var a = Math.max(Math.abs(all[0]), Math.abs(all[all.length - 1])); if (a !== 0 && (a < 1e-3 || a >= 1e5)) return t === 0 ? '0' : t.toExponential(1).replace('.', ',').replace('e', 'e'); return t.toFixed(dec).replace('.', ','); }
+
+var charts = [], cutCharts = [];
+function setupCharts() {
+  var host = $('charts'); host.innerHTML = ''; charts = [];
+  var xm = function () { return par.tend > 0 ? par.tend : 0; }, B = cur.kind === 'channel' ? null : S.bodies[0];
+  if (cur.kind === 'channel') {
+    charts.push({ ch: new Chart(host, { title: 'Gradiente di pressione calcolato, riferito a quello di Poiseuille', series: [{ name: 'G / Gₐ', color: '--s1' }], xmax: xm, ref: { name: 'valore esatto', value: function () { return 1; } } }), get: function () { return [series.g1]; } });
+    charts.push({ ch: new Chart(host, { title: 'Scarto massimo dalla parabola nel fluido e velocità massima nel solido', series: [{ name: 'fluido', color: '--s1' }, { name: 'solido', color: '--s2' }], log: true, xmax: xm }), get: function () { return [series.err, series.aerr]; } });
+    charts.push({ ch: new Chart(host, { title: 'Velocità media nel condotto', series: [{ name: 'U', color: '--s3' }], xmax: xm }), get: function () { return [series.g2]; } });
+  } else if (cur.kind === 'taylor') {
+    charts.push({ ch: new Chart(host, { title: 'Errore sulla velocità ‖e‖∞ rispetto alla soluzione esatta', series: [{ name: 'errore', color: '--s1' }], log: true, xmax: xm }), get: function () { return [series.err]; } });
+    charts.push({ ch: new Chart(host, { title: 'Energia cinetica', series: [{ name: 'numerica', color: '--s1' }, { name: 'esatta', color: '--s2' }], xmax: xm }), get: function () { return [series.E, series.Eex]; } });
+  } else if (B) {
+    if (B.closed) {
+      var nm = cur.principal ? ['a', 'b'] : ['r_x', 'r_y'];
+      charts.push({ ch: new Chart(host, { title: cur.principal ? 'Semiassi principali della membrana' : 'Semi-estensioni della membrana', series: [{ name: nm[0], color: '--s1' }, { name: nm[1], color: '--s2' }], xmax: xm,
+        ref: S.info && S.info.r0 ? { name: 'raggio di equilibrio', value: function () { return S.info.r0; } } : null }), get: function () { return [series.g1, series.g2]; } });
+      charts.push({ ch: new Chart(host, { title: 'Variazione dell\'area racchiusa (%)', series: [{ name: 'ΔA/A₀ %', color: '--s3' }], xmax: xm }), get: function () { return [series.aerr]; } });
+    } else {
+      charts.push({ ch: new Chart(host, { title: 'Lunghezza della membrana', series: [{ name: 'lunghezza', color: '--s1' }], xmax: xm, ref: par.rest ? { name: 'lunghezza a riposo', value: function () { return par.rest; } } : null }), get: function () { return [series.len]; } });
+    }
+    charts.push({ ch: new Chart(host, { title: 'Energia cinetica del fluido', series: [{ name: 'energia', color: '--s1' }], xmax: xm }), get: function () { return [series.E]; } });
+  } else {
+    charts.push({ ch: new Chart(host, { title: 'Energia cinetica del fluido', series: [{ name: 'energia', color: '--s1' }], xmax: xm }), get: function () { return [series.E]; } });
+  }
+  var ch = $('cutcharts'); ch.innerHTML = '';
+  cutCharts = [new Chart(ch, { title: 'Pressione lungo y = L/2', series: [{ name: 'p', color: '--s1' }], xlabel: 'x' }), new Chart(ch, { title: 'Componente u lungo y = L/2', series: [{ name: 'u', color: '--s2' }], xlabel: 'x' })];
+  var l = cur.kind === 'channel' ? ['G / Gₐ', 'scarto nel fluido'] : cur.principal ? ['a', 'b'] : cur.kind === 'open' ? ['lunghezza', 'estremi'] : cur.kind === 'taylor' ? ['errore ‖e‖∞', 'ν'] : ['r_x', 'r_y'];
+  $('st-g1l').textContent = l[0]; $('st-g2l').textContent = l[1];
+  drawCharts();
+}
+function drawCharts() {
+  charts.forEach(function (c) { c.ch.set(series.t, c.get()); c.ch.draw(); });
+  if ($('v-cut').checked && S) {
+    var N = S.N, h = S.h, j = N / 2, xs = [], pp = [], uu = [], p = S.pressure(), m = 0, i;
+    for (i = 0; i < N * N; i++) m += p[i]; m /= N * N; S.centerVelocity(tmpB, tmpC);
+    for (i = 0; i < N; i++) { xs.push((i + 0.5) * h); pp.push(0.5 * (p[i + N * (j - 1)] + p[i + N * j]) - m); uu.push(0.5 * (tmpB[i + N * (j - 1)] + tmpB[i + N * j])); }
+    cutCharts[0].set(xs, [pp]); cutCharts[0].draw(); cutCharts[1].set(xs, [uu]); cutCharts[1].draw();
+  }
+}
+function resizeCharts() { if (series) drawCharts(); }
+
+/* ------------------------------ riquadri di stato e verifiche ------------------------------ */
+function updateStatus() {
+  if (!S) return; var d = S.diagnostics(), B = cur.kind === 'channel' ? null : S.bodies[0];
+  $('st-t').textContent = fmt(S.time, 3); $('st-n').textContent = String(S.nstep);
+  $('st-cfl').textContent = fmt(d.cfl, 3); $('st-cflbox').className = 'stat' + (d.cfl > 1 ? ' crit' : d.cfl > 0.5 ? ' warn' : '');
+  $('st-div').textContent = fexp(d.divmax); $('st-E').textContent = fexp(d.energy);
+  var n = series.t.length - 1;
+  if (cur.kind === 'channel') { $('st-a').textContent = '–'; $('st-abox').className = 'stat'; $('st-g1').textContent = fmt(series.g1[n], 4); $('st-g2').textContent = fexp(series.err[n]); }
+  else if (cur.kind === 'taylor') { $('st-a').textContent = '–'; $('st-g1').textContent = fexp(series.err[n]); $('st-g2').textContent = fmt(S.mu / S.rho, 4); $('st-abox').className = 'stat'; }
+  else if (B) { var sh = B.shape();
+    if (B.closed) { var ae = 100 * (sh.area / A0 - 1); $('st-a').textContent = fmt(ae, 3) + ' %'; $('st-abox').className = 'stat' + (Math.abs(ae) > 2 ? ' warn' : ''); $('st-g1').textContent = fmt(cur.principal ? sh.a : sh.rx, 4); $('st-g2').textContent = fmt(cur.principal ? sh.b : sh.ry, 4); }
+    else { $('st-a').textContent = '–'; $('st-g1').textContent = fmt(sh.length, 4); $('st-g2').textContent = fmt(Math.hypot(B.X[B.n - 1] - B.X[0], B.Y[B.n - 1] - B.Y[0]), 4); }
+  } else { $('st-a').textContent = '–'; $('st-g1').textContent = '–'; $('st-g2').textContent = '–'; }
+}
+function updateChecks() {
+  var tb = $('checktab').tBodies[0]; tb.innerHTML = ''; if (!S) return;
+  var rows = [], B = cur.kind === 'channel' ? null : S.bodies[0], d = S.diagnostics();
+  rows.push(['passo della griglia h', fmt(S.h, 5)]);
+  rows.push(['max |div u| discreta', fexp(d.divmax)]);
+  if (cur.kind === 'channel') {
+    var I = S.info, cm = chanLast || C.channelMeasure(S), nm = 0; S.bodies.forEach(function (b) { nm += b.n; });
+    rows.push(['larghezza del canale H', fmt(I.H, 4)]); rows.push(['celle nella larghezza, H/h', fmt(I.H / S.h, 2)]);
+    rows.push(['passo temporale usato', fexp(S.dt)]); rows.push(['file di marcatori · marcatori', S.bodies.length + ' · ' + nm]);
+    rows.push(['gradiente di Poiseuille Gₐ = 12 μU/H²', fmt(I.Ga, 3)]); rows.push(['gradiente calcolato G', fmt(cm.G, 3)]); rows.push(['scarto relativo (G − Gₐ)/Gₐ', fmt(100 * (cm.G / I.Ga - 1), 3) + ' %']);
+    rows.push(['velocità media nel condotto', fmt(cm.Um, 5)]);
+    rows.push(['scarto massimo dalla parabola, nel fluido', fexp(cm.eFl)]); rows.push(['scarto quadratico medio, nel fluido', fexp(cm.fl2)]); rows.push(['velocità massima nel solido', fexp(cm.eSol)]);
+    if (cm.fit) { rows.push(['parete idrodinamica: rientro inferiore / superiore (celle)', fmt(cm.fit.alo, 3) + ' / ' + fmt(cm.fit.ahi, 3)]); }
+    rows.push(['portata fuori dal condotto / portata', fmt(100 * (cm.Qtot - cm.Qch) / cm.Qch, 3) + ' %']);
+  }
+  if (B) {
+    rows.push(['marcatori N_b', String(B.n)]);
+    rows.push(['distanza media fra marcatori / h', fmt(B.length() / B.nl / S.h, 3)]);
+    if (B.m > 0 && B.Kp > 0) { var w = S.dt * Math.sqrt(B.Kp / B.m); rows.push(['Δt·√(K_p/m)  (stabile se < 2)', fmt(w, 3)]); rows.push(['massa totale della membrana', fmt(B.m, 4)]); }
+    if (B.closed && B.Ktens > 0 && B.Kel === 0 && S.time > 0) {
+      var p = S.pressure(), N = S.N, h = S.h, c = B.centroid(), r = Math.sqrt(Math.abs(B.area()) / Math.PI), pi = 0, ni = 0, po = 0, no = 0;
+      for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) { var dd = Math.hypot((i + 0.5) * h - c[0], (j + 0.5) * h - c[1]); if (dd < r - 3 * h) { pi += p[i + N * j]; ni++; } else if (dd > r + 3 * h) { po += p[i + N * j]; no++; } }
+      if (ni && no) { rows.push(['salto di pressione calcolato', fmt(pi / ni - po / no, 4)]); rows.push(['salto teorico del cerchio teso, 2π·K_tens', fmt(2 * Math.PI * B.Ktens * (1 - B.R[0] / (2 * Math.PI * r)), 4)]); }
+    }
+  }
+  if (cur.kind === 'taylor') rows.push(['errore ‖e‖∞ corrente', fexp(series.err[series.err.length - 1])]);
+  rows.forEach(function (r) { var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td'); a.textContent = r[0]; a.style.fontFamily = 'var(--sans)'; b.textContent = r[1]; tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr); });
+}
+
+/* ------------------------------ parametri ------------------------------ */
+function field(def, key, host) {
+  var w = document.createElement('div'); w.className = 'fld'; var lb = document.createElement('label'); lb.textContent = def.l; lb.htmlFor = 'p-' + key; w.appendChild(lb);
+  var el;
+  if (def.opts) { el = document.createElement('select'); def.opts.forEach(function (o) { var op = document.createElement('option'); if (Array.isArray(o)) { op.value = o[0]; op.textContent = o[1]; } else { op.value = o; op.textContent = o; } el.appendChild(op); }); el.value = String(par[key]); }
+  else { el = document.createElement('input'); el.type = 'number'; el.inputMode = 'decimal'; el.step = 'any'; if (def.min !== undefined) el.min = def.min; el.value = String(+(+par[key]).toPrecision(8)); }
+  el.id = 'p-' + key; el.dataset.key = key; w.appendChild(el); host.appendChild(w);
+}
+function buildParams() {
+  var f = $('f-fluid'), m = $('f-memb'); f.innerHTML = ''; m.innerHTML = '';
+  P_FLUID.forEach(function (d) { field(d, d.k, f); });
+  cur.memb.forEach(function (k) { field(P_MEMB[k], k, m); });
+  if (!cur.memb.length) { var p = document.createElement('p'); p.className = 'note'; p.style.margin = '0'; p.textContent = 'Questo caso non ha membrana.'; m.appendChild(p); }
+  $('h-memb').textContent = cur.kind === 'channel' ? 'Canale e pareti' : 'Membrana';
+  if (cur.kind === 'channel') { $('parnote').textContent = 'Il passo temporale indicato è un limite superiore: il calcolo usa il minore fra questo, il limite di Courant e quello dei vincoli di parete. Con questi valori il numero di Reynolds riferito a un metro di canale è ρU·1/μ = 100. Le modifiche hanno effetto con «Applica e azzera».'; return; }
+  $('parnote').textContent = 'Re = ρ·U·L/μ con U = L = 1 di riferimento: μ = 0,01 equivale a Re = 100. Un tempo finale nullo lascia correre il calcolo senza limite. Le modifiche hanno effetto con «Applica e azzera».';
+}
+function readParams() {
+  var ok = true; document.querySelectorAll('#pan-par [data-key]').forEach(function (el) { var k = el.dataset.key, v = el.value; if (k !== 'kernel') { v = parseFloat(String(v).replace(',', '.')); if (!isFinite(v)) { ok = false; return; } } par[k] = v; });
+  return ok;
+}
+function selectCase(id) {
+  cur = CASES.filter(function (c) { return c.id === id; })[0]; par = Object.assign({}, cur.d); drawn = null;
+  document.querySelectorAll('#cases button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
+  $('caseinfo').innerHTML = cur.info; $('v-field').value = cur.field; $('v-vec').checked = !!cur.vec;
+  $('wrap').style.touchAction = cur.kind === 'draw' ? 'none' : 'pan-y';
+  buildParams(); rebuild();
+}
+
+/* ------------------------------ disegno della membrana ------------------------------ */
+function evPos(e) { var r = cv.getBoundingClientRect(), L = S.L; return [(e.clientX - r.left) / r.width * L, (1 - (e.clientY - r.top) / r.height) * L]; }
+cv.addEventListener('pointerdown', function (e) { if (cur.kind !== 'draw' || !S) return; stop(); cv.setPointerCapture(e.pointerId); var p = evPos(e); drawing = { x: [p[0]], y: [p[1]] }; $('drawhint').hidden = true; e.preventDefault(); });
+cv.addEventListener('pointermove', function (e) {
+  if (!S) return; var p = evPos(e);
+  if (drawing) { var n = drawing.x.length; if (Math.hypot(p[0] - drawing.x[n - 1], p[1] - drawing.y[n - 1]) > 0.4 * S.h) { drawing.x.push(p[0]); drawing.y.push(p[1]); render(); } return; }
+  var N = S.N, i = Math.max(0, Math.min(N - 1, Math.floor(p[0] / S.h))), j = Math.max(0, Math.min(N - 1, Math.floor(p[1] / S.h))), q = i + N * j, pr = S.pressure();
+  $('probe').textContent = 'x = ' + fmt(p[0], 3) + '  y = ' + fmt(p[1], 3) + '   u = ' + fmt(0.5 * (S.u[q] + S.u[(i + 1) % N + N * j]), 4) + '  v = ' + fmt(0.5 * (S.v[q] + S.v[i + N * ((j + 1) % N)]), 4) + '  p = ' + fmt(pr[q], 4);
+});
+cv.addEventListener('pointerleave', function () { $('probe').textContent = ''; });
+cv.addEventListener('pointerup', function () { if (!drawing) return; if (drawing.x.length >= 4) { drawn = drawing; drawing = null; readParams(); rebuild(); } else { drawing = null; render(); $('drawhint').hidden = !!S.bodies[0]; } });
+
+/* ------------------------------ validazione ------------------------------ */
+function convergence() {
+  var Ns = [16, 32, 64, 128], k = 0, prev = null, tb = $('convtab').tBodies[0], btn = $('conv'); tb.innerHTML = ''; btn.disabled = true; btn.textContent = 'Calcolo in corso…';
+  function one() {
+    if (k >= Ns.length) { btn.disabled = false; btn.textContent = 'Esegui lo studio'; return; }
+    var N = Ns[k], nu = 0.1, ns = Math.round(1 / (1.6 / N)), dt = 1 / ns, L = 2 * Math.PI, T = new IBM.Solver({ N: N, L: L, rho: 1, mu: nu, dt: dt });
+    var fu = function (x, y, t) { return -Math.cos(x) * Math.sin(y) * Math.exp(-2 * nu * t); }, fv = function (x, y, t) { return Math.sin(x) * Math.cos(y) * Math.exp(-2 * nu * t); };
+    T.setVelocity(fu, fv, -dt); T.convective(T.u, T.v, T.Nu0, T.Nv0); T.hasOld = true; T.setVelocity(fu, fv, 0);
+    for (var n = 0; n < ns; n++) T.step();
+    var h = T.h, e = 0, ep = 0, pm = 0, qm = 0, p = T.pressure(), tp = T.time - dt / 2, i, j, pe = function (x, y) { return -0.25 * (Math.cos(2 * x) + Math.cos(2 * y)) * Math.exp(-4 * nu * tp); };
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) { var q = i + N * j; e = Math.max(e, Math.abs(T.u[q] - fu(i * h, (j + 0.5) * h, T.time)), Math.abs(T.v[q] - fv((i + 0.5) * h, j * h, T.time))); pm += p[q]; qm += pe((i + 0.5) * h, (j + 0.5) * h); }
+    pm /= N * N; qm /= N * N;
+    for (j = 0; j < N; j++) for (i = 0; i < N; i++) ep = Math.max(ep, Math.abs(p[i + N * j] - pm - pe((i + 0.5) * h, (j + 0.5) * h) + qm));
+    var tr = document.createElement('tr'), cells = [String(N), fmt(dt, 5), fexp(e), prev ? fmt(Math.log2(prev.e / e), 2) : '–', fexp(ep), prev ? fmt(Math.log2(prev.ep / ep), 2) : '–'];
+    cells.forEach(function (c) { var td = document.createElement('td'); td.textContent = c; tr.appendChild(td); }); tb.appendChild(tr);
+    prev = { e: e, ep: ep }; k++; setTimeout(one, 20);
+  }
+  setTimeout(one, 20);
+}
+
+/* ------------------------------ esportazione ------------------------------ */
+var dl = null; if (window.claude && window.claude.use) { try { window.claude.use('downloads').then(function (d) { dl = d; }).catch(function () {}); } catch (e) {} }
+function saveFile(name, data, mime) {
+  var msg = $('xmsg');
+  if (dl) { dl.save({ filename: name, data: data }).then(function () { msg.textContent = 'File salvato: ' + name; }).catch(function (e) { msg.textContent = e && e.code === 'declined' ? 'Salvataggio annullato.' : 'Il file non è stato salvato (' + ((e && e.code) || 'errore') + ').'; }); return; }
+  try { var blob = data instanceof Blob ? data : new Blob([data], { type: mime || 'text/plain' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); msg.textContent = 'Download avviato: ' + name + '. Se non parte, apri la pagina direttamente nel browser.'; }
+  catch (e) { msg.textContent = 'Questo visualizzatore non consente il salvataggio dei file.'; }
+}
+function csvSeries() {
+  var cols = ['t'], data = [series.t], add = function (n, a) { if (a.length) { cols.push(n); data.push(a); } };
+  if (cur.kind === 'channel') { add('G_su_Ga', series.g1); add('velocita_media', series.g2); add('scarto_max_fluido', series.err); add('velocita_max_solido', series.aerr); add('energia_cinetica', series.E); }
+  else if (cur.kind === 'taylor') { add('errore_inf', series.err); add('energia', series.E); add('energia_esatta', series.Eex); }
+  else { add(cur.principal ? 'a' : 'r_x', series.g1); add(cur.principal ? 'b' : 'r_y', series.g2); add('lunghezza', series.len); add('variazione_area_percento', series.aerr); add('energia_cinetica', series.E); }
+  var out = cols.join(';') + '\n'; for (var i = 0; i < series.t.length; i++) out += data.map(function (a) { return a[i] === undefined ? '' : a[i].toExponential(8); }).join(';') + '\n'; return out;
+}
+function csvMemb() { var B = S.bodies[0]; if (!B) return null; var out = 's;X;Y;Fx;Fy\n'; for (var l = 0; l < B.n; l++) out += [l * B.ds, B.X[l], B.Y[l], B.Fx[l], B.Fy[l]].map(function (v) { return v.toExponential(8); }).join(';') + '\n'; return out; }
+/* ------------------------------ registrazione video ------------------------------
+   Il video è composto fotogramma per fotogramma (WebCodecs + MP4): fra due fotogrammi il calcolo avanza sempre
+   dello stesso numero di passi, quindi la cadenza del filmato non dipende dalla velocità del computer e una
+   pausa non lascia traccia. Se il browser non offre la codifica diretta si ripiega sulla ripresa in tempo reale. */
+function recMsg(t, kind) { var el = $('recline'); el.hidden = !t; el.textContent = t || ''; el.className = 'recline' + (kind ? ' ' + kind : ''); $('vnote').textContent = t || recNote(); }
+function recNote() {
+  if (typeof RECORDER === 'undefined' || !RECORDER.available()) return 'Questo browser non offre la registrazione video.';
+  return 'Il video riprende il dominio di calcolo con le opzioni di vista correnti; il calcolo parte da solo e la ripresa si chiude alla fine del caso o con «Ferma e salva».' + (RECORDER.exact() ? ' Ogni fotogramma ha il suo istante: la cadenza non dipende dalla velocità del calcolo.' : ' Questo browser registra solo in tempo reale: la cadenza segue la velocità del calcolo.');
+}
+function recButtons(on) { ['rec', 'x-rec'].forEach(function (id) { $(id).textContent = on ? 'Ferma e salva' : 'Registra video'; $(id).classList.toggle('on', on); }); ['v-res', 'v-fps', 'v-rate', 'v-sig'].forEach(function (id) { $(id).disabled = on; }); }
+function startRec() {
+  if (rec || recBusy || !S) return;
+  if (typeof RECORDER === 'undefined' || !RECORDER.available()) { recMsg('Questo browser non offre la registrazione video.', 'bad'); return; }
+  stop(); if (par.tend > 0 && S.time >= par.tend - 0.5 * S.dt) rebuild();
+  recCfg.res = +$('v-res').value; recCfg.fps = +$('v-fps').value; recCfg.sig = $('v-sig').value.trim();
+  var rate = +$('v-rate').value; if (!(rate > 0)) rate = par.tend > 0 ? Math.max(par.tend - S.time, 20 * S.dt) / 20 : 1; recCfg.rate = rate;
+  recBusy = true; resize(); recMsg('Preparazione della ripresa…');
+  RECORDER.start({ canvas: cv, fps: recCfg.fps, bitrate: recCfg.res >= 1440 ? 16e6 : recCfg.res >= 1080 ? 10e6 : 6e6,
+    onError: function (e) { var R = rec; rec = null; if (R) R.enc.cancel(); recButtons(false); stop(); resize(); recMsg('Codifica interrotta: ' + (e && e.message ? e.message : 'errore del codificatore') + '.', 'bad'); } })
+  .then(function (enc) {
+    recBusy = false; rec = { enc: enc, n: Math.max(1, Math.round(recCfg.rate / (recCfg.fps * S.dt))) }; recButtons(true);
+    render(); enc.add(cv); recInfo(); start();
+  }, function (e) { recBusy = false; resize(); recMsg('La registrazione non è partita: ' + e.message + '.', 'bad'); });
+}
+function recInfo() { var R = rec; if (!R) return; var n = R.enc.count(); recMsg((running ? 'In registrazione · ' : 'Ripresa sospesa · ') + fmt(n / recCfg.fps, 1) + ' s di video · ' + n + ' fotogrammi · ' + R.enc.codec + ' ' + recCfg.res + ' × ' + recCfg.res + (R.enc.exact ? '' : ' · cadenza in tempo reale') + (running ? '' : ' · «Avvia» per continuare, «Ferma e salva» per chiudere')); }
+function recFrame() {
+  var R = rec, k;
+  for (k = 0; k < R.n; k++) { S.step(); if (S.nstep % sampleEvery === 0) sample(); if (par.tend > 0 && S.time >= par.tend - 0.5 * S.dt) { stop(); break; } }
+  var um = S.diagnostics().umax;
+  if (!isFinite(um) || um > 1e6) { stop(); showAlert('Il calcolo è diventato instabile. Riduci il passo temporale Δt oppure la rigidezza della membrana (K_el, K_tens, K_p), poi premi «Applica e azzera».'); }
+  render(); updateStatus(); drawCharts(); R.enc.add(cv); recInfo();
+  if (!running) { if (par.tend > 0 && S.time >= par.tend - 0.5 * S.dt) stopRec(); return; }
+  R.enc.wait().then(function () { requestAnimationFrame(loop); });
+}
+function stopRec() {
+  var R = rec, id = cur.id; if (!R) return; rec = null; recButtons(false); stop();
+  if (R.enc.count() === 0) { R.enc.cancel(); resize(); recMsg('Ripresa annullata: nessun fotogramma registrato.'); return; }
+  recMsg('Chiusura del file video…');
+  R.enc.finish().then(function (tk) {
+    resize(); var name = 'contorni-immersi-' + id + '.' + tk.ext; saveFile(name, tk.blob);
+    recMsg('Video salvato: ' + name + ' · ' + fmt(tk.seconds, 1) + ' s, ' + tk.frames + ' fotogrammi, ' + fmt(tk.blob.size / 1048576, 1) + ' MB.', 'ok');
+  }, function (e) { resize(); recMsg('Il file video non è stato chiuso: ' + (e && e.message ? e.message : 'errore') + '.', 'bad'); });
+}
+function toggleRec() { if (rec) stopRec(); else startRec(); }
+
+/* ------------------------------ collegamenti ------------------------------ */
+CASES.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.textContent = c.name; b.dataset.id = c.id; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', function () { selectCase(c.id); }); $('cases').appendChild(b); });
+$('run').addEventListener('click', function () { if (running) stop(); else start(); recInfo(); });
+$('step').addEventListener('click', function () { stop(); if (!S) return; S.step(); if (S.nstep % sampleEvery === 0) sample(); render(); updateStatus(); drawCharts(); });
+$('reset').addEventListener('click', rebuild);
+$('apply').addEventListener('click', function () { if (readParams()) rebuild(); else showAlert('Controlla i valori inseriti: almeno un campo non è un numero.'); });
+$('defaults').addEventListener('click', function () { par = Object.assign({}, cur.d); buildParams(); rebuild(); });
+['v-field', 'v-vec', 'v-str', 'v-grid', 'v-mark', 'v-ref'].forEach(function (id) { $(id).addEventListener('change', render); });
+$('v-cut').addEventListener('change', function () { $('cutcharts').hidden = !this.checked; drawCharts(); });
+$('conv').addEventListener('click', convergence);
+$('x-series').addEventListener('click', function () { saveFile('serie-' + cur.id + '.csv', csvSeries(), 'text/csv'); });
+$('x-memb').addEventListener('click', function () { var c = csvMemb(); if (c) saveFile('membrana-' + cur.id + '.csv', c, 'text/csv'); else $('xmsg').textContent = 'In questo caso non c\'è una membrana da esportare.'; });
+$('x-png').addEventListener('click', function () { cv.toBlob(function (b) { if (b) saveFile('campo-' + cur.id + '.png', b, 'image/png'); }, 'image/png'); });
+$('x-rec').addEventListener('click', toggleRec);
+$('rec').addEventListener('click', toggleRec);
+$('openpar').addEventListener('click', function () { $('tab-par').click(); $('tab-par').scrollIntoView({ block: 'nearest' }); var f = document.querySelector('#pan-par input, #pan-par select'); if (f) f.focus({ preventScroll: true }); });
+$('vnote').textContent = recNote();
+var tabs = ['graf', 'par', 'val', 'exp'];
+tabs.forEach(function (t) { $('tab-' + t).addEventListener('click', function () { tabs.forEach(function (u) { $('tab-' + u).setAttribute('aria-selected', u === t ? 'true' : 'false'); $('pan-' + u).hidden = u !== t; }); if (t === 'graf') drawCharts(); if (t === 'val') updateChecks(); }); });
+function retheme() { buildLUT(); render(); if (series) drawCharts(); }
+if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', retheme); }
+new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+window.addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(function () { var r = $('wrap').getBoundingClientRect(); if (Math.abs(r.width - W) > 1) resize(); }).observe($('wrap'));
+buildLUT(); selectCase('t1'); resize();
+window.__lab = { get S() { return S; }, start: start, stop: stop, select: selectCase };
+})();
+</script>
+<script src="../../assets/vendor/mp4-muxer.js"></script>
+<script src="../../assets/js/recorder.js"></script>
+<script src="../../assets/js/moduli.js"></script>
+<script src="../../assets/js/barra.js"></script>
+</body>
+</html>

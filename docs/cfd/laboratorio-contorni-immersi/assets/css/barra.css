@@ -1,0 +1,20 @@
+/* ============================================================================
+   BARRA COMUNE — stile autonomo
+   Vale per tutte le pagine della webapp, anche per i moduli che hanno un proprio foglio di stile:
+   per questo i colori sono dichiarati qui, sulla barra stessa, e non dipendono da quelli della pagina.
+   ============================================================================ */
+.mast[data-comune]{--paper:#e9edf2;--sheet:#f7f9fb;--line:#bcc6d3;--ink:#0f1c2e;--mute:#516074;--signal:#d9430a;--onsignal:#fff;
+  --disp:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;font:400 15px/1.5 var(--body);color:var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mast[data-comune]{--paper:#0b131d;--sheet:#111c29;--line:#27384d;--ink:#e2e9f2;--mute:#8d9cb3;--signal:#ff6a2b;--onsignal:#1a0b03}}
+:root[data-theme="dark"] .mast[data-comune]{--paper:#0b131d;--sheet:#111c29;--line:#27384d;--ink:#e2e9f2;--mute:#8d9cb3;--signal:#ff6a2b;--onsignal:#1a0b03}
+.mast[data-comune]{display:flex;align-items:center;gap:12px;padding:9px 18px;border-bottom:1px solid var(--line);background:var(--sheet);flex-wrap:wrap}
+.mast .mark{width:34px;height:34px;background:var(--signal);color:var(--onsignal);display:grid;place-items:center;font:700 17px var(--disp);letter-spacing:.04em;flex:none;text-decoration:none}
+.mast .who{display:flex;flex-direction:column;line-height:1.2;min-width:0;margin-right:auto}
+.mast .who b{font:600 18px/1.1 var(--disp);letter-spacing:.06em;text-transform:uppercase}
+.mast .who span{color:var(--mute);font-size:12.5px}
+.modnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.modnav a,.modnav button{appearance:none;border:1px solid var(--line);background:transparent;border-radius:3px;padding:5px 11px;min-height:34px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none;font:600 13.5px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.modnav a:hover,.modnav button:hover{border-color:var(--ink);color:var(--ink)}
+.modnav a[aria-current="page"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media (max-width:640px){.mast{padding:8px 12px}.mast .who b{font-size:16px}.modnav a,.modnav button{padding:4px 8px;letter-spacing:.04em}}
+
