@@ -1689,6 +1689,22 @@ window.CORSO_CATALOG = {
       "featured": true
     },
     {
+      "id": "cfd-getto-supersonico",
+      "section": "cfd",
+      "area": "cfd",
+      "title": "Il getto supersonico — diamanti d'urto e disco di Mach all'uscita di un ugello",
+      "code": "CFD · GETTO",
+      "meta": "Web app interattiva · equazioni di Eulero 2D e assialsimmetriche · volumi finiti su GPU",
+      "description": "Una web app che simula nel browser il getto all'uscita di un ugello supersonico, dall'<em>avviamento</em> — urto di testa, vortice di bordo, urto interno mobile — fino al treno di celle d'urto. Le <em>equazioni di Eulero</em> per un gas perfetto, piane o assialsimmetriche, sono discretizzate ai <em>volumi finiti</em>: ricostruzione <em>MUSCL</em> con limitatore di pendenza o <em>WENO5-Z</em>, flusso numerico <em>HLLC</em>, avanzamento Runge–Kutta SSP con passo dal vincolo CFL; il calcolo gira sulla scheda grafica. Il <em>Mach di uscita</em> varia da 1 a 6 mantenendo fisso il rapporto <em>p<sub>e</sub>/p<sub>a</sub></em>, il rapporto di pressione <em>p<sub>0</sub>/p<sub>a</sub></em> oppure la pressione di camera e la quota, e la gola dell'ugello si adegua: si passa così dal getto sovraespanso a quello adattato e sottoespanso, dalla riflessione regolare al <em>disco di Mach</em>; un caso con due ugelli affiancati mostra l'interferenza fra i getti. I risultati si confrontano con la teoria di <em>Prandtl–Meyer</em>, con la lunghezza di cella di Prandtl e con la correlazione di <em>Ashkenas e Sherman</em> per la posizione del disco di Mach; il tubo d'urto di <em>Sod</em> fa da banco di prova dello schema. Fiamma e onde, schlieren numerico, pressione, Mach, temperatura e vorticità; profili sull'asse, sonda di pressione, studio al variare del Mach; registrazione del transitorio in video MP4, figure in PDF e PNG, dati in CSV. Il modello non è viscoso: i vortici del bordo dipendono dalla griglia. Richiede un browser con WebGL2.",
+      "links": [
+        {
+          "label": "Apri la web app",
+          "url": "cfd/getto-supersonico/index.html"
+        }
+      ],
+      "featured": true
+    },
+    {
       "id": "cfd-laboratorio-contorni-immersi",
       "section": "cfd",
       "area": "cfd",
