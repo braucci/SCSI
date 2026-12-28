@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Couette cilindrico · Tre sonde</title>
+<meta name="description" content="Web app per il moto di Couette cilindrico con il metodo Immersed boundary: prove numeriche dell'articolo sulla coppia viscosa, ricostruzione del gradiente di parete da tre sonde nel fluido, particelle traccianti, convergenza e sforzo locale.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&family=VT323&display=swap">
+<style>
+:root{--paper:#ffffff;--ink:#000000;
+  --ui:"Pixelify Sans","Trebuchet MS",Verdana,sans-serif;
+  --num:"VT323","Courier New",monospace}
+*{box-sizing:border-box;border-radius:0}
+html{scrollbar-width:thin;scrollbar-color:var(--ink) var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.35 var(--ui)}
+.num{font-family:var(--num);font-size:20px;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+
+/* testata */
+.testata{display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:2px solid var(--ink)}
+.testata h1{margin:0;font-size:20px;font-weight:400;letter-spacing:1px}
+.testata .autore{margin-left:auto;font-family:var(--num);font-size:20px;border:2px solid var(--ink);padding:0 8px;white-space:nowrap}
+
+/* barra dei menu */
+.menubar{display:flex;flex-wrap:wrap;align-items:stretch;border-bottom:2px solid var(--ink);position:relative;z-index:10}
+.menu{position:relative}
+.menu>button{border:0;background:var(--paper);color:var(--ink);font:inherit;min-height:36px;padding:0 12px}
+.menu>button[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.mlist{position:absolute;left:0;top:100%;min-width:260px;max-width:calc(100vw - 16px);margin:0;padding:0;list-style:none;background:var(--paper);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.mlist[hidden]{display:none}
+.mlist button{display:flex;gap:16px;width:100%;min-height:36px;align-items:center;padding:0 12px;border:0;background:var(--paper);color:var(--ink);font:inherit;text-align:left}
+.mlist button:hover,.mlist button:focus{background:var(--ink);color:var(--paper);outline:0}
+.mlist .key{margin-left:auto;font-family:var(--num);font-size:18px}
+.mlist button .spunta{flex:none;width:14px;font-family:var(--num);font-size:18px}
+.mlist hr{border:0;border-top:2px solid var(--ink);margin:0}
+.mstatus{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 12px;font-family:var(--num);font-size:18px}
+.mstatus b{background:var(--ink);color:var(--paper);font-weight:400;padding:0 6px}
+
+/* finestre */
+.win{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);min-width:0}
+.win>header{display:flex;align-items:center;gap:8px;min-height:28px;padding:0 8px;border-bottom:2px solid var(--ink);
+  background:repeating-linear-gradient(to bottom,var(--ink) 0 2px,var(--paper) 2px 4px)}
+.win>header>*{background:var(--paper);padding:0 8px;margin:0;font-size:16px;font-weight:400}
+.win>header>.info{margin-left:auto;font-family:var(--num);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.win>header>.esp{display:flex;gap:0;padding:0;margin-left:0}
+.win>header>.info+.esp{margin-left:0}
+.win>header>.esp button{min-height:28px;min-width:40px;border:0;border-left:2px solid var(--ink);background:var(--paper);color:var(--ink);font:18px/1 var(--num);padding:0 6px}
+.win>header>.esp button:hover{background:var(--ink);color:var(--paper)}
+.win>.body{padding:12px}
+
+/* comandi */
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.btn{min-height:36px;padding:4px 14px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font:inherit}
+.btn:active,.btn[aria-pressed=true]{box-shadow:none;transform:translate(2px,2px)}
+.btn:disabled{border-style:dashed;box-shadow:none}
+.btn.default{border-style:double;border-width:6px}
+.btn small{display:block;font:17px/1 var(--num)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:36px;margin:0;background:linear-gradient(var(--ink),var(--ink)) center/100% 2px no-repeat}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;background:var(--paper);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+input[type=range]::-moz-range-thumb{width:14px;height:22px;box-sizing:border-box;background:var(--paper);border:2px solid var(--ink);border-radius:0;box-shadow:2px 2px 0 var(--ink)}
+select{appearance:none;-webkit-appearance:none;min-height:36px;max-width:100%;padding:0 34px 0 12px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h12v2H0zM2 2h8v2H2zM4 4h4v2H4z'/%3E%3C/svg%3E") right 12px center no-repeat;color:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font:20px/1.2 var(--num)}
+input[type=checkbox],input[type=radio]{appearance:none;-webkit-appearance:none;flex:none;width:18px;height:18px;margin:0 8px 0 0;border:2px solid var(--ink);background:var(--paper);display:inline-grid;place-items:center;vertical-align:-4px}
+input[type=radio],input[type=radio]::before{border-radius:50%}
+input[type=radio]:checked::before{content:"";width:8px;height:8px;background:var(--ink)}
+input[type=checkbox]:checked::before{content:"";width:12px;height:10px;background:var(--ink);clip-path:polygon(0 50%,20% 30%,40% 55%,80% 0,100% 20%,40% 100%)}
+label{display:inline-flex;align-items:center;min-height:36px;margin-right:12px;vertical-align:middle}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--ink)}
+[role=tab]{min-height:36px;padding:0 14px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-bottom:0;font:inherit}
+[role=tab][aria-selected=true]{background:var(--ink);color:var(--paper)}
+
+/* strumenti, tabelle, tooltip, attività */
+.gauge{border:2px solid var(--ink);padding:4px 6px;text-align:center;min-width:0}
+.gauge output{display:block;font:28px/1 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.gauge span{display:block;border-top:2px dashed var(--ink);margin-top:4px;padding-top:2px;font-size:14px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--ink);padding:4px 8px;text-align:left;font-weight:400;white-space:nowrap}
+thead th{border-bottom-width:2px}
+td{font:20px/1.2 var(--num);font-variant-numeric:tabular-nums;text-align:right}
+td:first-child{text-align:left}
+thead th:not(:first-child){text-align:right}
+tr.art td{border-bottom-style:dashed}
+tr.sel td:first-child{background:var(--ink);color:var(--paper)}
+.tip{position:absolute;background:var(--paper);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:2px 8px;font:18px/1.2 var(--num)}
+.rec{display:inline-block;vertical-align:middle;background:var(--ink);padding:5px}
+.rec::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--paper);animation:blink 1s steps(2,jump-none) infinite}
+.rec[hidden]{display:none}
+@keyframes blink{from{opacity:1}to{opacity:0}}
+dialog.win{padding:0;color:var(--ink);max-width:min(520px,calc(100vw - 32px))}
+dialog.win::backdrop{background:none}
+dialog .actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:16px}
+dialog p{margin:0 0 8px}
+
+/* struttura */
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:16px}
+.app>*{display:grid;gap:16px;align-content:start;min-width:0}
+.lavoro{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lavoro>.larga{grid-column:1/-1}
+canvas{display:block;max-width:100%}
+.pixel{image-rendering:pixelated}
+.campo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;margin-bottom:4px}
+.campo>span:first-child{min-width:0}
+.campo>output{font:20px/1 var(--num);font-variant-numeric:tabular-nums}
+.campo>select,.campo>input{grid-column:1/-1}
+.strumenti{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.barra{height:20px;border:2px solid var(--ink);margin:8px 0 4px}
+.barra>i{display:block;height:100%;width:0;background:var(--ink)}
+.stato{font:18px/1.2 var(--num);min-height:44px;margin:0}
+.descr{margin:8px 0 0;font:17px/1.2 var(--num)}
+th.cifre,#menu-casi button,dialog p{font-family:var(--num);font-size:18px}
+.scorri{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--ink) var(--paper)}
+.scorri th,.scorri td{padding:4px 6px}
+.scorri td{font-size:18px}
+.due{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}
+.nota{font:17px/1.2 var(--num);margin:8px 0 0}
+@media (max-width:1100px){.lavoro{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.win>header>.info:not(:last-child){display:none}.win>header>.esp{margin-left:auto}}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr);padding:12px}.due{grid-template-columns:minmax(0,1fr)}.testata h1{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="testata">
+  <canvas id="icona" class="pixel" width="16" height="16" style="width:32px;height:32px" aria-hidden="true"></canvas>
+  <h1>COUETTE CILINDRICO · TRE SONDE</h1>
+  <span class="autore">Biagio Raucci</span>
+</div>
+
+<nav class="menubar" id="menubar">
+  <div class="menu"><button aria-expanded="false">File</button>
+    <ul class="mlist" hidden>
+      <li><button data-az="csv">Esporta i risultati in CSV</button></li>
+      <li><button data-az="png-tutte">Esporta tutte le figure in PNG</button></li>
+      <hr>
+      <li><button data-az="registra">Registra video<span class="key">R</span></button></li>
+    </ul></div>
+  <div class="menu"><button aria-expanded="false">Casi</button>
+    <ul class="mlist" hidden id="menu-casi"></ul></div>
+  <div class="menu"><button aria-expanded="false">Simulazione</button>
+    <ul class="mlist" hidden>
+      <li><button data-az="avvia">Avvia<span class="key">Spazio</span></button></li>
+      <li><button data-az="pausa">Pausa / Riprendi<span class="key">P</span></button></li>
+      <li><button data-az="passo">Un passo<span class="key">S</span></button></li>
+      <li><button data-az="annulla">Annulla</button></li>
+      <hr>
+      <li><button data-az="azzera">Azzera i risultati</button></li>
+    </ul></div>
+  <div class="menu"><button aria-expanded="false">Vista</button>
+    <ul class="mlist" hidden>
+      <li><button data-op="colore"><span class="spunta"></span>Colore<span class="key">C</span></button></li>
+      <li><button data-op="retino"><span class="spunta"></span>Campo a retino 1 bit</button></li>
+      <li><button data-op="rot"><span class="spunta"></span>Cilindro rotante<span class="key">G</span></button></li>
+      <li><button data-op="frecce"><span class="spunta"></span>Frecce del moto</button></li>
+      <li><button data-op="nodi"><span class="spunta"></span>Velocità ai nodi</button></li>
+      <li><button data-op="part"><span class="spunta"></span>Particelle inerti<span class="key">T</span></button></li>
+      <li><button data-op="scie"><span class="spunta"></span>Scie delle particelle</button></li>
+      <li><button data-op="rif"><span class="spunta"></span>Valori dell'articolo</button></li>
+    </ul></div>
+  <div class="menu"><button aria-expanded="false">Aiuto</button>
+    <ul class="mlist" hidden>
+      <li><button data-az="guida">Guida rapida</button></li>
+      <li><button data-az="info">Informazioni</button></li>
+    </ul></div>
+  <div class="mstatus" id="mstatus">
+    <b>N</b><span id="st-n">64</span><b>passo</b><span id="st-p">0</span><b>t</b><span id="st-t">0.0 s</span><b>E_C</b><span id="st-e">—</span>
+    <span class="rec" id="st-rec" hidden title="Registrazione in corso"></span>
+  </div>
+</nav>
+
+<main class="app">
+  <div>
+    <section class="win"><header><h2>Caso di studio</h2></header><div class="body">
+      <select id="caso" aria-label="Caso di studio" style="width:100%"></select>
+      <p class="descr" id="caso-descr"></p>
+      <p class="stato" id="caso-coda"></p>
+    </div></section>
+
+    <section class="win"><header><h2>Griglia e solutore</h2><span class="info">SI</span></header><div class="body">
+      <div class="campo"><span>Passi N nell'intercapedine</span><select id="p-N"></select></div>
+      <div class="campo"><span>Passo temporale</span><select id="p-dt"></select></div>
+      <div class="campo"><span>Tolleranza di regime</span><select id="p-tol"></select></div>
+      <div class="campo"><span>Passo dei marcatori</span><select id="p-ds"></select></div>
+      <div class="campo"><span>Fase del reticolo</span><select id="p-fase"></select></div>
+      <div class="campo"><span>Quadratura angolare</span><select id="p-quad"></select></div>
+    </div></section>
+
+    <section class="win"><header><h2>Sonde e viste</h2></header><div class="body">
+      <div class="campo"><span>Distanza d/h delle sonde</span><output id="o-dh">3.00</output>
+        <input type="range" id="p-dh" min="2.25" max="5" step="0.25" value="3" aria-label="Distanza delle sonde in unità di h"></div>
+      <div class="campo"><span>Angolo del raggio</span><output id="o-th">30°</output>
+        <input type="range" id="p-th" min="0" max="359" step="1" value="30" aria-label="Angolo del raggio in gradi"></div>
+      <div class="campo"><span>Pausa fra i passi</span><output id="o-rit">0 ms</output>
+        <input type="range" id="p-rit" min="0" max="1000" step="50" value="0" aria-label="Pausa fra i passi in millisecondi"></div>
+    </div></section>
+
+    <section class="win"><header><h2>Particelle inerti</h2><span class="info" id="q-info">t = 0.0 s</span></header><div class="body">
+      <label><input type="checkbox" id="q-on" checked>Mostra</label>
+      <label><input type="checkbox" id="q-scie" checked>Scie</label>
+      <div class="campo"><span>Disposizione iniziale</span><select id="p-part"><option value="raggi">A raggi</option><option value="sparse">Sparse</option></select></div>
+      <div class="campo"><span>Velocità a regime</span><output id="o-vel">× 1.00</output>
+        <input type="range" id="p-vel" min="0.25" max="4" step="0.25" value="1" aria-label="Velocità di riproduzione del moto a regime"></div>
+      <label><input type="checkbox" id="q-auto" checked>Ridisponi ogni 8 s a regime</label>
+      <div class="row" style="margin-top:8px"><button class="btn" id="b-semina">Ridisponi</button></div>
+      <p class="nota">Traccianti senza massa trasportati dal campo calcolato. I raggi sono linee materiali: la rotazione differenziale li avvolge a spirale. A regime il moto prosegue nel campo stazionario. Il tempo indicato si conta dall'ultima disposizione.</p>
+    </div></section>
+
+    <section class="win"><header><h2>Esecuzione</h2><span class="info" id="es-info">fermo</span></header><div class="body">
+      <div class="row">
+        <button class="btn default" id="b-avvia">Avvia</button>
+        <button class="btn" id="b-pausa" disabled>Pausa</button>
+        <button class="btn" id="b-passo" disabled>Passo</button>
+        <button class="btn" id="b-annulla" disabled>Annulla</button>
+      </div>
+      <div class="barra" aria-hidden="true"><i id="es-barra"></i></div>
+      <p class="stato" id="es-stato" aria-live="polite">Scegli un caso e premi Avvia.</p>
+      <div class="strumenti">
+        <div class="gauge"><output id="g-mc">—</output><span>M′ C [N]</span></div>
+        <div class="gauge"><output id="g-ec">—</output><span>E C [%]</span></div>
+        <div class="gauge"><output id="g-eb">—</output><span>E B [%]</span></div>
+        <div class="gauge"><output id="g-et">—</output><span>max |e| [%]</span></div>
+      </div>
+    </div></section>
+
+    <section class="win"><header><h2>Registrazione</h2><span class="info" id="rec-info">pronta</span></header><div class="body">
+      <label><input type="checkbox" id="r-anim" checked>Animazione</label>
+      <label><input type="checkbox" id="r-graf" checked>Grafici</label>
+      <label><input type="checkbox" id="r-val" checked>Valori</label>
+      <div class="campo"><span>Formato</span><select id="r-fmt"><option value="1280x720">1280 × 720</option><option value="1920x1080">1920 × 1080</option></select></div>
+      <label><input type="checkbox" id="r-auto" checked>Ferma a fine coda</label>
+      <div class="campo"><span>Ripresa dopo il regime</span><select id="r-coda"><option value="2">2 s</option><option value="10" selected>10 s</option><option value="30">30 s</option></select></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="b-rec">Registra e avvia</button>
+        <button class="btn" id="b-stop" disabled>Ferma</button>
+        <button class="btn" id="b-salva" hidden>Salva video</button>
+      </div>
+      <p class="nota" id="rec-nota">La ripresa parte dalla quiete, quando il calcolo è pronto: la preparazione non viene registrata. Una pausa fra i passi rende leggibile il transitorio.</p>
+    </div></section>
+  </div>
+
+  <div class="lavoro">
+    <section class="win" id="w-campo"><header><h2>Campo di velocità</h2><span class="info" id="i-campo">|u| [m/s]</span><span class="esp"><button data-png="campo">PNG</button><button data-pdf="campo">PDF</button></span></header>
+      <div class="body"><canvas id="c-campo" data-ratio="0.9"></canvas></div></section>
+    <section class="win" id="w-parete"><header><h2>Parete interna</h2><span class="info" id="i-parete">unità h</span><span class="esp"><button data-png="parete">PNG</button><button data-pdf="parete">PDF</button></span></header>
+      <div class="body"><canvas id="c-parete" data-ratio="0.9"></canvas></div></section>
+    <section class="win" id="w-profilo"><header><h2>Profilo radiale</h2><span class="info" id="i-profilo">u_θ [m/s]</span><span class="esp"><button data-png="profilo">PNG</button><button data-pdf="profilo">PDF</button></span></header>
+      <div class="body"><canvas id="c-profilo" data-ratio="0.72"></canvas></div></section>
+    <section class="win" id="w-regime"><header><h2>Verso il regime</h2><span class="info" id="i-regime">residui</span><span class="esp"><button data-png="regime">PNG</button><button data-pdf="regime">PDF</button></span></header>
+      <div class="body"><canvas id="c-regime" data-ratio="0.72"></canvas></div></section>
+
+    <section class="win larga" id="w-locale"><header><h2>Sforzo locale · prova C</h2><span class="info" id="i-locale">e [%]</span><span class="esp"><button data-png="locale">PNG</button><button data-pdf="locale">PDF</button></span></header>
+      <div class="body">
+        <div class="campo" style="grid-template-columns:auto minmax(0,1fr)"><span>Livello</span><select id="sel-run" aria-label="Livello mostrato"></select></div>
+        <div class="due">
+          <canvas id="c-locale" data-ratio="0.42"></canvas>
+          <canvas id="c-picco" data-ratio="0.84"></canvas>
+        </div>
+        <div class="scorri" style="margin-top:8px"><table id="t-q"></table></div>
+      </div></section>
+
+    <section class="win larga" id="w-conv"><header><h2>Convergenza</h2><span class="info" id="i-conv">errore relativo</span><span class="esp"><button data-png="conv">PNG</button><button data-pdf="conv">PDF</button></span></header>
+      <div class="body">
+        <div role="tablist" id="tab-conv">
+          <button role="tab" aria-selected="true" data-tab="coppia">Coppia A, B, C</button>
+          <button role="tab" aria-selected="false" data-tab="sonde">Tre sonde</button>
+          <button role="tab" aria-selected="false" data-tab="massimo">Media e oscillazione</button>
+        </div>
+        <canvas id="c-conv" data-ratio="0.46" style="margin-top:12px"></canvas>
+      </div></section>
+
+    <section class="win larga" id="w-tab"><header><h2>Risultati</h2><span class="info" id="i-tab">0 livelli</span><span class="esp"><button data-az="csv">CSV</button></span></header>
+      <div class="body">
+        <div role="tablist" id="tab-ris">
+          <button role="tab" aria-selected="true" data-tab="coppia">Coppia</button>
+          <button role="tab" aria-selected="false" data-tab="scomp">Scomposizione</button>
+          <button role="tab" aria-selected="false" data-tab="locale">Sforzo locale</button>
+          <button role="tab" aria-selected="false" data-tab="controlli">Controlli</button>
+        </div>
+        <div class="scorri"><table id="t-ris"></table></div>
+        <p class="nota" id="t-nota"></p>
+      </div></section>
+  </div>
+</main>
+
+<dialog class="win" id="dlg"><header><h2 id="dlg-t">Informazioni</h2></header>
+  <div class="body"><div id="dlg-c"></div>
+    <div class="actions"><button class="btn default" id="dlg-ok">OK</button></div></div></dialog>
+
+<script>
+const REF={"abc":{"16":{"M_C":-16.182645597498468,"E_A":0.021543228268091973,"E_B":0.19043630926979496,"E_C":0.0341694853201827,"E_C_esatto":0.0835235741326774,"E_sens":0.0341694853201827,"Etau_max_C":0.03636370017555085,"Etau_max_C_esatto":0.08407015851942129,"Etau_max_sens":0.03636370017555085,"M_sens":-16.182645597498468,"M_B":-13.564369831525607,"M_A":-16.39420056495012,"M_C_esatto":-15.355709902362726,"M_reazione_IBM":-18.16874151820682,"passi":25},"32":{"M_C":-16.67395936757566,"E_A":0.006765990369020761,"E_B":0.19457953165433062,"E_C":0.004846354651345222,"E_C_esatto":0.030532389708260284,"E_sens":0.026904624541508108,"Etau_max_C":0.0066163885051150895,"Etau_max_C_esatto":0.030758400069521408,"Etau_max_sens":0.027720766308090228,"M_sens":-16.304369508173863,"M_B":-13.494949474163228,"M_A":-16.64179556241183,"M_C_esatto":-16.243585719390836,"M_reazione_IBM":-17.431212277036988,"passi":24},"64":{"M_C":-16.813532196110042,"E_A":0.0019189929592955705,"E_B":0.19919471841247932,"E_C":0.0034837849421165343,"E_C_esatto":0.009490449394302191,"E_sens":0.01795498093875632,"Etau_max_C":0.005174399741975477,"Etau_max_C_esatto":0.009563935950439417,"Etau_max_sens":0.018300116915295594,"M_sens":-16.454322226012007,"M_B":-13.417621277820055,"M_A":-16.723007783501757,"M_C_esatto":-16.596146813298066,"M_reazione_IBM":-17.08617460810131,"passi":23},"128":{"M_C":-16.818881734648812,"E_A":0.0005125680107243762,"E_B":0.20213714561636603,"E_C":0.0038030620052562155,"E_C_esatto":0.0026686660634730962,"E_sens":0.010953979323706575,"Etau_max_C":0.005467232280588041,"Etau_max_C_esatto":0.0026895243240848132,"Etau_max_sens":0.011194829262679618,"M_sens":-16.571625133967263,"M_B":-13.368320436820305,"M_A":-16.746572659695126,"M_C_esatto":-16.710446890079474,"M_reazione_IBM":-16.918774644981394,"passi":23},"192":{"M_C":-16.806593601454722,"E_A":0.0002330712687783541,"E_B":0.20342404476945147,"E_C":0.003069668078052065,"E_C_esatto":0.0012350652886600037,"E_sens":0.007968862879869656,"Etau_max_C":0.004575228606376991,"Etau_max_C_esatto":0.0012450038894144533,"Etau_max_sens":0.008136925986092447,"M_sens":-16.621641240047627,"M_B":-13.346758234552336,"M_A":-16.75125567255486,"M_C_esatto":-16.73446710161192,"M_reazione_IBM":-16.863877817926642,"passi":23},"256":{"M_C":-16.797281532416118,"E_A":0.00013263346903027976,"E_B":0.20416145724716736,"E_C":0.0025138948963370246,"E_C_esatto":0.0007091928387039925,"E_sens":0.006295592438819754,"Etau_max_C":0.003992781794592004,"Etau_max_C_esatto":0.0007149041109198451,"Etau_max_sens":0.0064401034863691975,"M_sens":-16.64967715538134,"M_B":-13.334402769898162,"M_A":-16.75293852404196,"M_C_esatto":-16.74327817908129,"M_reazione_IBM":-16.83658506951642,"passi":23},"384":{"M_C":-16.78561650653337,"E_A":5.963061408800445e-05,"E_B":0.20476488231453055,"E_C":0.0018176899473866179,"E_C_esatto":0.0003218181769577523,"E_sens":0.004466161919089963,"Etau_max_C":0.0035749272493231232,"Etau_max_C_esatto":0.0003244266058581302,"Etau_max_sens":0.00458378036601409,"M_sens":-16.680329557946866,"M_B":-13.324292285852188,"M_A":-16.754161698616773,"M_C_esatto":-16.74976870383611,"M_reazione_IBM":-16.809333099512536,"passi":23},"512":{"M_C":-16.778907934019795,"E_A":3.373272670233273e-05,"E_B":0.20507534596015592,"E_C":0.0014173015186519692,"E_C_esatto":0.0001829370230060367,"E_sens":0.003476269668535751,"Etau_max_C":0.0032288279978943124,"Etau_max_C_esatto":0.0001844170330223549,"Etau_max_sens":0.0035761821303672003,"M_sens":-16.696915361798528,"M_B":-13.319090417541236,"M_A":-16.754595621884796,"M_C_esatto":-16.75209567990532,"M_reazione_IBM":-16.795749280911785,"passi":23},"768":{"M_C":-16.77154407338453,"E_A":1.5080427018643848e-05,"E_B":0.20545303828747885,"E_C":0.0009778034610235734,"E_C_esatto":8.216642290027383e-05,"Etau_max_C":0.0027939717790844143,"Etau_max_C_esatto":8.283128863689759e-05,"M_B":-13.312762121856784,"M_reazione_IBM":-16.782198468156995,"passi":23},"1024":{"M_C":-16.76766928298558,"E_A":8.508816072974136e-06,"E_B":0.20568824240466127,"E_C":0.0007465439439843427,"E_C_esatto":4.6459233753493474e-05,"Etau_max_C":0.002498682662953111,"Etau_max_C_esatto":4.6839544580790093e-05,"M_B":-13.308821239048067,"M_reazione_IBM":-16.775434802396116,"passi":23}},"kappa":[{"N":64,"kappa":1.5,"M_C":-16.813828513388113,"E_C":0.0035014700769397354,"Etau_max_C":0.007246356787609265,"E_B":0.19935195766102745},{"N":128,"kappa":1.5,"M_C":-16.819067662594534,"E_C":0.0038141587621139408,"Etau_max_C":0.0067902201475142365,"E_B":0.2024556499469243},{"N":256,"kappa":1.5,"M_C":-16.797299607782836,"E_C":0.0025149736903225407,"Etau_max_C":0.006326461640718095,"E_B":0.20426248876524025},{"N":64,"kappa":2.0,"M_C":-16.813532196110042,"E_C":0.0034837849421165343,"Etau_max_C":0.005174399741975477,"E_B":0.19919471841247932},{"N":128,"kappa":2.0,"M_C":-16.818881734648812,"E_C":0.0038030620052562155,"Etau_max_C":0.005467232280588041,"E_B":0.20213714561636603},{"N":256,"kappa":2.0,"M_C":-16.797281532416118,"E_C":0.0025138948963370246,"Etau_max_C":0.003992781794592004,"E_B":0.20416145724716736},{"N":64,"kappa":2.5,"M_C":-16.81325447579982,"E_C":0.003467209732053178,"Etau_max_C":0.005073069618417192,"E_B":0.19894205110989072},{"N":128,"kappa":2.5,"M_C":-16.818790685287908,"E_C":0.003797627896811249,"Etau_max_C":0.005344048888864694,"E_B":0.2020866266524165},{"N":256,"kappa":2.5,"M_C":-16.797229119267758,"E_C":0.0025107667169703284,"Etau_max_C":0.00433221806591183,"E_B":0.20397214860807972}],"locale":{"256":{"E1":0.3992781794570688,"E16":0.4029466110122282,"E256":0.4029473524205629,"Earr":0.40302268641773664,"theta":17.60466930924038,"media":-0.2515008893747012,"sigma":0.0639477085452378,"minimo":-0.40302268641773664,"massimo":-0.06841236321850075,"salto":0.07029967586937858,"saltoEsatto":0.000695402644967924,"E256esatto":0.07149335703750537},"384":{"E1":0.3574927249381743,"E16":0.3669346897796244,"E256":0.3676939235701282,"Earr":0.3677764096968572,"theta":153.1014254565757,"media":-0.18173158556078556,"sigma":0.06442797269768008,"minimo":-0.3677764096968572,"massimo":0.0033143342820396438,"salto":0.06860841203399914,"saltoEsatto":0.00031869135810325133,"E256esatto":0.0324434294273368},"512":{"E1":0.3228827997883654,"E16":0.32449271645164646,"E256":0.3250114292512929,"Earr":0.32502854140298854,"theta":62.95632414614077,"media":-0.14178503440856838,"sigma":0.06542129175461157,"minimo":-0.32502854140298854,"massimo":0.04613605132419152,"salto":0.06821681740980523,"saltoEsatto":0.00018204921483633285,"E256esatto":0.01844180334344414},"768":{"E1":0.27939717790844143,"E16":0.2816417843302388,"E256":0.2816417843302388,"Earr":0.28164359177563214,"theta":117.37021795106034,"media":-0.09783816184835846,"sigma":0.06429806158563563,"minimo":-0.28164359177563214,"massimo":0.095704133985558,"salto":0.07146300689662155,"saltoEsatto":8.21727331512534e-05,"E256esatto":0.008283197077391113},"1024":{"E1":0.24986826629531111,"E16":0.2543821931610013,"E256":0.2551967554595136,"Earr":0.2552219564030789,"theta":242.42155354427214,"media":-0.07464719084558791,"sigma":0.06431022109204736,"minimo":-0.2552219564030789,"massimo":0.11894427708654676,"salto":0.07227222343786366,"saltoEsatto":4.6582275803341844e-05,"E256esatto":0.004683996625948206}}};
+
+// Nucleo numerico: porta in JavaScript di couette_prova_A/B/C.py e di picchi_fini.py.
+// La funzione non usa nulla al di fuori di sé: viene eseguita in un Web Worker,
+// oppure nel thread principale quando i Worker non sono disponibili.
+function ENGINE(){
+'use strict';
+const RI=1, RO=2, OMEGA=1, MU=1, RHO=1, NU=MU/RHO, U=OMEGA*RI, TC=RI/U, LATO=5;
+const TAU_ES=-2*MU*OMEGA*RO*RO/(RO*RO-RI*RI);
+const M_ES=2*Math.PI*RI*RI*TAU_ES;
+const R_STENCIL=1.5*Math.SQRT2;            // raggio dello stencil 3x3, in unità di h
+
+// ---------------------------------------------------------------- FFT a radici miste (2, 3, 5)
+function creaFFT(n){
+  const fac=[]; let r=n;
+  for(const p of [5,3,2]) while(r%p===0){ fac.push(p); r/=p; }
+  if(r!==1) throw new Error('Lunghezza FFT non supportata: '+n);
+  const perm=new Int32Array(n);
+  for(let i=0;i<n;i++){
+    let k=i, rem=n, pos=0;
+    for(const p of fac){ const q=k%p; k=(k-q)/p; rem/=p; pos+=q*rem; }
+    perm[pos]=i;
+  }
+  const c=new Float64Array(n), s=new Float64Array(n);
+  for(let k=0;k<n;k++){ c[k]=Math.cos(2*Math.PI*k/n); s[k]=Math.sin(2*Math.PI*k/n); }
+  const tr=new Float64Array(n), ti=new Float64Array(n), ar=new Float64Array(5), ai=new Float64Array(5);
+  // Trasformata in loco su (re, im); segno = -1 diretta, +1 inversa non normalizzata.
+  return function(re,im,segno){
+    for(let k=0;k<n;k++){ tr[k]=re[perm[k]]; ti[k]=im[perm[k]]; }
+    let L=1;
+    for(let st=fac.length-1; st>=0; st--){
+      const p=fac[st], Lp=L; L*=p;
+      const passo=n/L, pp=n/p;
+      if(p===2){
+        for(let b=0;b<n;b+=L) for(let j=0;j<Lp;j++){
+          const i0=b+j, i1=i0+Lp, w=j*passo, wr=c[w], wi=segno*s[w];
+          const xr=tr[i1]*wr-ti[i1]*wi, xi=tr[i1]*wi+ti[i1]*wr;
+          tr[i1]=tr[i0]-xr; ti[i1]=ti[i0]-xi; tr[i0]+=xr; ti[i0]+=xi;
+        }
+      } else {
+        for(let b=0;b<n;b+=L) for(let j=0;j<Lp;j++){
+          for(let q=0;q<p;q++){
+            const idx=b+j+q*Lp, w=q*j*passo, wr=c[w], wi=segno*s[w];
+            ar[q]=tr[idx]*wr-ti[idx]*wi; ai[q]=tr[idx]*wi+ti[idx]*wr;
+          }
+          for(let rr=0;rr<p;rr++){
+            let sr=ar[0], si=ai[0];
+            for(let q=1;q<p;q++){
+              const w=((q*rr)%p)*pp, wr=c[w], wi=segno*s[w];
+              sr+=ar[q]*wr-ai[q]*wi; si+=ar[q]*wi+ai[q]*wr;
+            }
+            tr[b+j+rr*Lp]=sr; ti[b+j+rr*Lp]=si;
+          }
+        }
+      }
+    }
+    for(let k=0;k<n;k++){ re[k]=tr[k]; im[k]=ti[k]; }
+  };
+}
+
+// Trasformate reali 2D con mezzo spettro, nello stesso ordinamento di numpy.fft.rfft2.
+function creaTrasformate(m){
+  const mh=m/2+1, fft=creaFFT(m);
+  const rr=new Float64Array(m), ri=new Float64Array(m), cr=new Float64Array(m), ci=new Float64Array(m);
+  const tre=new Float64Array(m*mh), tim=new Float64Array(m*mh);
+  function rfft2(f,oRe,oIm){
+    for(let j=0;j<m;j++){
+      const o=j*m, p=j*mh;
+      for(let i=0;i<m;i++){ rr[i]=f[o+i]; ri[i]=0; }
+      fft(rr,ri,-1);
+      for(let i=0;i<mh;i++){ oRe[p+i]=rr[i]; oIm[p+i]=ri[i]; }
+    }
+    for(let i=0;i<mh;i++){
+      for(let j=0;j<m;j++){ cr[j]=oRe[j*mh+i]; ci[j]=oIm[j*mh+i]; }
+      fft(cr,ci,-1);
+      for(let j=0;j<m;j++){ oRe[j*mh+i]=cr[j]; oIm[j*mh+i]=ci[j]; }
+    }
+  }
+  function irfft2(iRe,iIm,out){
+    for(let i=0;i<mh;i++){
+      for(let j=0;j<m;j++){ cr[j]=iRe[j*mh+i]; ci[j]=iIm[j*mh+i]; }
+      fft(cr,ci,1);
+      for(let j=0;j<m;j++){ tre[j*mh+i]=cr[j]; tim[j*mh+i]=ci[j]; }
+    }
+    const sc=1/(m*m);
+    for(let j=0;j<m;j++){
+      const p=j*mh, o=j*m;
+      rr[0]=tre[p]; ri[0]=tim[p];
+      for(let i=1;i<mh;i++){
+        rr[i]=tre[p+i]; ri[i]=tim[p+i];
+        if(i<m-i){ rr[m-i]=tre[p+i]; ri[m-i]=-tim[p+i]; }
+      }
+      fft(rr,ri,1);
+      for(let i=0;i<m;i++) out[o+i]=rr[i]*sc;
+    }
+  }
+  return {rfft2, irfft2, mh};
+}
+
+function phi4(z){
+  const r=Math.abs(z);
+  if(r<=1) return (3-2*r+Math.sqrt(1+4*r-4*r*r))/8;
+  if(r<2) return (5-2*r-Math.sqrt(-7+12*r-4*r*r))/8;
+  return 0;
+}
+function errRadiale(t){ return t*t*(11+6*t)/(2*(1+t)*(1+2*t)*(1+3*t)); }
+function ordine(e1,e2,rapporto){ return (Math.min(e1,e2)<=0)?NaN:Math.log(e1/e2)/Math.log(rapporto); }
+
+// ---------------------------------------------------------------- Simulazione
+// P: {N, dt, tol, maxPassi, fase:[fx,fy], dsH, quad, dH}
+function crea(P){
+  const N=P.N, h=(RO-RI)/N, m=Math.round(LATO/h), dt=P.dt;
+  if(m%2) throw new Error('Il numero di nodi per lato deve essere pari.');
+  const T=creaTrasformate(m), mh=T.mh, nn=m*m, ns=m*mh;
+  const meta=m>>1, fx=P.fase[0], fy=P.fase[1];
+  const X=i=>((i-meta)+fx)*h, Y=j=>((j-meta)+fy)*h;
+  const x0=X(0), y0=Y(0);
+  const dC=(P.dH||3)*h, gap=RO-RI;
+  if(dC<=R_STENCIL*h || 3*dC+R_STENCIL*h>=gap) throw new Error('Uno stencil 3x3 può attraversare una parete: cambiare N o d/h.');
+  if(2*3*h+R_STENCIL*h>=gap) throw new Error('Intercapedine troppo poco risolta: usare N >= 9.');
+
+  // Operatori diagonali in Fourier.
+  const kx=new Float64Array(mh), ky=new Float64Array(m), val=1/(m*h);
+  for(let i=0;i<mh;i++) kx[i]=2*Math.PI*(i*val);
+  for(let j=0;j<m;j++) ky[j]=2*Math.PI*((j<meta?j:j-m)*val);
+  const Wxx=new Float64Array(ns), Wxy=new Float64Array(ns), Wyy=new Float64Array(ns), taglio=new Uint8Array(ns);
+  for(let j=0;j<m;j++) for(let i=0;i<mh;i++){
+    const k2=kx[i]*kx[i]+ky[j]*ky[j], inv=k2>0?1/k2:0;
+    let H=1/(1+dt*NU*k2);
+    if(j===meta || i===mh-1) H=0;            // rette di Nyquist escluse
+    const p=j*mh+i;
+    Wxx[p]=H*(1-kx[i]*kx[i]*inv); Wyy[p]=H*(1-ky[j]*ky[j]*inv); Wxy[p]=-H*kx[i]*ky[j]*inv;
+    taglio[p]=(3*Math.min(j,m-j)<m && 3*i<m)?1:0;
+  }
+
+  // Marcatori dei due anelli.
+  const anelli=[];
+  for(const [r,om] of [[RI,OMEGA],[RO,0]]){
+    const n=Math.ceil(2*Math.PI*r/(P.dsH*h));
+    anelli.push({r,om,n});
+  }
+  const K=anelli[0].n+anelli[1].n;
+  const mx=new Float64Array(K), my=new Float64Array(K), V=new Float64Array(2*K);
+  { let a=0;
+    for(const an of anelli) for(let k=0;k<an.n;k++,a++){
+      const t=2*Math.PI*k/an.n;
+      mx[a]=an.r*Math.cos(t); my[a]=an.r*Math.sin(t);
+      V[a]=-an.om*my[a]; V[K+a]=an.om*mx[a];
+    } }
+  const ix0=new Int32Array(K), iy0=new Int32Array(K), wx=new Float64Array(4*K), wy=new Float64Array(4*K);
+  const nodi=new Int32Array(16*K), pesi=new Float64Array(16*K);
+  const mod=v=>((v%m)+m)%m;
+  for(let a=0;a<K;a++){
+    const gx=(mx[a]-x0)/h, gy=(my[a]-y0)/h;
+    ix0[a]=Math.floor(gx)-1; iy0[a]=Math.floor(gy)-1;
+    for(let c=0;c<4;c++){ wx[4*a+c]=phi4(gx-(ix0[a]+c)); wy[4*a+c]=phi4(gy-(iy0[a]+c)); }
+    for(let b=0;b<4;b++) for(let c=0;c<4;c++){
+      nodi[16*a+4*b+c]=mod(iy0[a]+b)*m+mod(ix0[a]+c);
+      pesi[16*a+4*b+c]=wy[4*a+b]*wx[4*a+c];
+    }
+  }
+
+  // Sonde di misura: stessi angoli e stessi pesi della prova A.
+  const nAng=Math.max(64, Math.ceil(P.quad*2*Math.PI*RI/h));
+  const cs=new Float64Array(nAng), sn=new Float64Array(nAng);
+  for(let k=0;k<nAng;k++){ const t=2*Math.PI*k/nAng; cs[k]=Math.cos(t); sn[k]=Math.sin(t); }
+
+  // Stato.
+  const u=[new Float64Array(nn), new Float64Array(nn)], nuovo=[new Float64Array(nn), new Float64Array(nn)];
+  const uh=[[new Float64Array(ns),new Float64Array(ns)],[new Float64Array(ns),new Float64Array(ns)]];
+  const lh=[[new Float64Array(ns),new Float64Array(ns)],[new Float64Array(ns),new Float64Array(ns)]];
+  const sA=new Float64Array(ns), sB=new Float64Array(ns), sC=new Float64Array(ns), sD=new Float64Array(ns), sE=new Float64Array(ns), sF=new Float64Array(ns);
+  const fA=new Float64Array(nn), fB=new Float64Array(nn), fC=new Float64Array(nn);
+  const n2=2*K;
+  let Lc=null;                                   // fattore di Cholesky compatto (triangolo inferiore per righe)
+  const rhs=new Float64Array(n2), impulso=new Float64Array(n2);
+  let passo=0, coppia=0, resU=NaN, resM=NaN, consecutivi=0, regime=false, tauB=null;
+  const storia=[];
+
+  // u_theta alla sonda di raggio r per ciascun angolo; campo=null usa i valori nodali analitici.
+  function sonda(r,c,s,campo,out){
+    const n=c.length, k0=OMEGA*RI*RI/(RO*RO-RI*RI);
+    for(let k=0;k<n;k++){
+      const xi=(r*c[k]-x0)/h, eta=(r*s[k]-y0)/h;
+      const i=Math.floor(xi+0.5), j=Math.floor(eta+0.5), qx=xi-i, qy=eta-j;
+      const w0=qx*(qx-1)/2, w1=1-qx*qx, w2=qx*(qx+1)/2;
+      const v0=qy*(qy-1)/2, v1=1-qy*qy, v2=qy*(qy+1)/2;
+      let acc=0;
+      for(let a=0;a<3;a++){
+        const wa=a===0?w0:(a===1?w1:w2), ii=i+a-1;
+        for(let b=0;b<3;b++){
+          const vb=b===0?v0:(b===1?v1:v2), jj=j+b-1;
+          let ux,uy;
+          if(campo){ const p=jj*m+ii; ux=campo[0][p]; uy=campo[1][p]; }
+          else { const xx=X(ii), yy=Y(jj), w=k0*(RO*RO/(xx*xx+yy*yy)-1); ux=-yy*w; uy=xx*w; }
+          acc+=wa*vb*(-s[k]*ux+c[k]*uy);
+        }
+      }
+      out[k]=acc;
+    }
+    return out;
+  }
+  const media=a=>{ let t=0; for(let k=0;k<a.length;k++) t+=a[k]; return t/a.length; };
+  const s1=new Float64Array(nAng), s2=new Float64Array(nAng), s3=new Float64Array(nAng);
+  // Prova B: derivata con il dato di parete e due sonde a 3h e 6h.
+  function misuraB(campo){
+    const delta=3*h, tau=new Float64Array(nAng);
+    sonda(RI+delta,cs,sn,campo,s1); sonda(RI+2*delta,cs,sn,campo,s2);
+    for(let k=0;k<nAng;k++) tau[k]=MU*((-3*U+4*s1[k]-s2[k])/(2*delta)-U/RI);
+    return {M:2*Math.PI*RI*RI*media(tau), tau};
+  }
+  // Prova C: tre sonde a d, 2d, 3d.
+  function misuraC(campo,d,c,s){
+    c=c||cs; s=s||sn;
+    const n=c.length, a1=new Float64Array(n), a2=new Float64Array(n), a3=new Float64Array(n), tau=new Float64Array(n);
+    sonda(RI+d,c,s,campo,a1); sonda(RI+2*d,c,s,campo,a2); sonda(RI+3*d,c,s,campo,a3);
+    for(let k=0;k<n;k++) tau[k]=MU*((5*(a2[k]-a1[k])-3*(a3[k]-a2[k]))/(2*d)-U/RI);
+    return {tau, u:[a1,a2,a3]};
+  }
+  coppia=misuraB(u).M;
+
+  // ------------------------------------------------ Preparazione a blocchi (generatore)
+  function* prepara(){
+    // Risposte di Green periodiche dei tre nuclei.
+    const zero=new Float64Array(ns), g=[fA,fB,fC];
+    T.irfft2(Wxx,zero,g[0]); T.irfft2(Wxy,zero,g[1]); T.irfft2(Wyy,zero,g[2]);
+    const gxx=g[0], gxy=g[1], gyy=g[2];
+    yield {fase:'nuclei', frac:1};
+    Lc=new Float64Array(n2*(n2+1)/2);
+    const riga=r=>r*(r+1)/2;
+    const Cx=new Float64Array(7), Cy=new Float64Array(7);
+    let t0=Date.now();
+    for(let a=0;a<K;a++){
+      const ra=riga(a), rya=riga(K+a);
+      for(let s=0;s<=a;s++){
+        Cx.fill(0); Cy.fill(0);
+        for(let b=0;b<4;b++) for(let c=0;c<4;c++){
+          Cx[b-c+3]+=wx[4*a+b]*wx[4*s+c]; Cy[b-c+3]+=wy[4*a+b]*wy[4*s+c];
+        }
+        const Dx=ix0[a]-ix0[s], Dy=iy0[a]-iy0[s];
+        let sxx=0, sxy=0, syy=0;
+        for(let p=0;p<7;p++){
+          const cy=Cy[p]; if(cy===0) continue;
+          const row=mod(Dy+p-3)*m;
+          let txx=0, txy=0, tyy=0;
+          for(let q=0;q<7;q++){
+            const cx=Cx[q]; if(cx===0) continue;
+            const idx=row+mod(Dx+q-3);
+            txx+=cx*gxx[idx]; txy+=cx*gxy[idx]; tyy+=cx*gyy[idx];
+          }
+          sxx+=cy*txx; sxy+=cy*txy; syy+=cy*tyy;
+        }
+        Lc[ra+s]=sxx; Lc[rya+K+s]=syy;
+        Lc[rya+s]=sxy; Lc[riga(K+s)+a]=sxy;       // blocco misto: simmetrico nei due indici
+      }
+      if(Date.now()-t0>60){ t0=Date.now(); yield {fase:'mobilita', frac:(a+1)*(a+1)/(K*K)}; }
+    }
+    yield {fase:'mobilita', frac:1};
+    // Cholesky per righe sul triangolo inferiore compatto.
+    for(let i=0;i<n2;i++){
+      const ri=riga(i);
+      for(let j=0;j<=i;j++){
+        const rj=riga(j);
+        let sum=Lc[ri+j], k=0;
+        const lim=j-3;
+        for(;k<lim;k+=4) sum-=Lc[ri+k]*Lc[rj+k]+Lc[ri+k+1]*Lc[rj+k+1]+Lc[ri+k+2]*Lc[rj+k+2]+Lc[ri+k+3]*Lc[rj+k+3];
+        for(;k<j;k++) sum-=Lc[ri+k]*Lc[rj+k];
+        if(i===j){
+          if(!(sum>0)) throw new Error('Matrice di mobilità non definita positiva.');
+          Lc[ri+j]=Math.sqrt(sum);
+        } else Lc[ri+j]=sum/Lc[rj+j];
+      }
+      if(Date.now()-t0>60){ t0=Date.now(); yield {fase:'cholesky', frac:Math.pow((i+1)/n2,3)}; }
+    }
+    yield {fase:'cholesky', frac:1};
+  }
+  function risolvi(b,xs){
+    const riga=r=>r*(r+1)/2;
+    for(let i=0;i<n2;i++){
+      const ri=riga(i); let s=b[i];
+      for(let k=0;k<i;k++) s-=Lc[ri+k]*xs[k];
+      xs[i]=s/Lc[ri+i];
+    }
+    for(let i=n2-1;i>=0;i--){
+      const ri=riga(i), v=xs[i]/Lc[ri+i];
+      xs[i]=v;
+      for(let k=0;k<i;k++) xs[k]-=Lc[ri+k]*v;
+    }
+  }
+
+  // ------------------------------------------------ Un passo temporale
+  function avanza(){
+    // Termine convettivo con taglio 2/3 prima e dopo il prodotto.
+    for(let c=0;c<2;c++){
+      const re=uh[c][0], im=uh[c][1];
+      for(let p=0;p<ns;p++){ if(taglio[p]){ sA[p]=re[p]; sB[p]=im[p]; } else { sA[p]=0; sB[p]=0; } }
+      T.irfft2(sA,sB,c===0?fA:fB);
+    }
+    for(let p=0;p<nn;p++){ const a=fA[p], b=fB[p]; fC[p]=a*b; fA[p]=a*a; fB[p]=b*b; }
+    T.rfft2(fA,sA,sB); T.rfft2(fC,sC,sD); T.rfft2(fB,sE,sF);          // uu, uv, vv
+    for(let j=0;j<m;j++) for(let i=0;i<mh;i++){
+      const p=j*mh+i;
+      let cxr=0, cxi=0, cyr=0, cyi=0;
+      if(taglio[p]){
+        cxr=-(kx[i]*sB[p]+ky[j]*sD[p]); cxi=kx[i]*sA[p]+ky[j]*sC[p];
+        cyr=-(kx[i]*sD[p]+ky[j]*sF[p]); cyi=kx[i]*sC[p]+ky[j]*sE[p];
+      }
+      const ar=uh[0][0][p]-dt*cxr, ai=uh[0][1][p]-dt*cxi, br=uh[1][0][p]-dt*cyr, bi=uh[1][1][p]-dt*cyi;
+      lh[0][0][p]=Wxx[p]*ar+Wxy[p]*br; lh[0][1][p]=Wxx[p]*ai+Wxy[p]*bi;
+      lh[1][0][p]=Wxy[p]*ar+Wyy[p]*br; lh[1][1][p]=Wxy[p]*ai+Wyy[p]*bi;
+    }
+    T.irfft2(lh[0][0],lh[0][1],fA); T.irfft2(lh[1][0],lh[1][1],fB);      // predittore nel fisico
+    // Vincolo sui marcatori.
+    for(let a=0;a<K;a++){
+      let jx=0, jy=0;
+      for(let k=0;k<16;k++){ const q=16*a+k; jx+=pesi[q]*fA[nodi[q]]; jy+=pesi[q]*fB[nodi[q]]; }
+      rhs[a]=V[a]-jx; rhs[K+a]=V[K+a]-jy;
+    }
+    risolvi(rhs,impulso);
+    fA.fill(0); fB.fill(0);
+    for(let a=0;a<K;a++) for(let k=0;k<16;k++){ const q=16*a+k; fA[nodi[q]]+=pesi[q]*impulso[a]; fB[nodi[q]]+=pesi[q]*impulso[K+a]; }
+    T.rfft2(fA,sA,sB); T.rfft2(fB,sC,sD);
+    for(let p=0;p<ns;p++){
+      uh[0][0][p]=lh[0][0][p]+Wxx[p]*sA[p]+Wxy[p]*sC[p]; uh[0][1][p]=lh[0][1][p]+Wxx[p]*sB[p]+Wxy[p]*sD[p];
+      uh[1][0][p]=lh[1][0][p]+Wxy[p]*sA[p]+Wyy[p]*sC[p]; uh[1][1][p]=lh[1][1][p]+Wxy[p]*sB[p]+Wyy[p]*sD[p];
+    }
+    T.irfft2(uh[0][0],uh[0][1],nuovo[0]); T.irfft2(uh[1][0],uh[1][1],nuovo[1]);
+    const mis=misuraB(nuovo);
+    let mx_=0;
+    for(let p=0;p<nn;p++){ const dx=nuovo[0][p]-u[0][p], dy=nuovo[1][p]-u[1][p], v=dx*dx+dy*dy; if(v>mx_) mx_=v; }
+    resU=Math.sqrt(mx_)/U*TC/dt; resM=Math.abs(mis.M-coppia)/(MU*U*RI)*TC/dt;
+    u[0].set(nuovo[0]); u[1].set(nuovo[1]);
+    coppia=mis.M; tauB=mis.tau; passo++;
+    if(!isFinite(resU+resM)) throw new Error('Soluzione non finita al passo '+passo);
+    consecutivi=(Math.max(resU,resM)<P.tol)?consecutivi+1:0;
+    regime=consecutivi>=3;
+    const MC=2*Math.PI*RI*RI*media(misuraC(u,dC).tau);
+    storia.push([passo,passo*dt,resU,resM,coppia,MC]);
+    return {passo, t:passo*dt, resU, resM, MB:coppia, MC, regime};
+  }
+
+  // ------------------------------------------------ Misure a regime (prove A, B, C e controlli)
+  function misure(){
+    const r={N, h, dt, passi:passo, m, K, nInt:anelli[0].n, nEst:anelli[1].n, nAng, dsH:P.dsH, quad:P.quad,
+             fase:[fx,fy], tol:P.tol, dH:dC/h, residuo_u:resU, residuo_M:resM, regime};
+    const relM=M=>Math.abs(M-M_ES)/Math.abs(M_ES);
+    const maxTau=tau=>{ let v=0; for(let k=0;k<tau.length;k++){ const e=Math.abs(tau[k]-TAU_ES); if(e>v) v=e; } return v/Math.abs(TAU_ES); };
+    // A: dati nodali esatti con il dato di parete.
+    const A_=misuraB(null); r.M_A=A_.M; r.E_A=relM(A_.M);
+    const a1=s1.slice(), a2=s2.slice();
+    // B: campo IBM con il dato di parete.
+    const B_=misuraB(u); r.M_B=B_.M; r.E_B=relM(B_.M); r.errore_tau_max_B=maxTau(B_.tau);
+    r.bias_medio_sonda1_su_h=(media(s1)-media(a1))/h; r.bias_medio_sonda2_su_h=(media(s2)-media(a2))/h;
+    // C e protocollo a distanza variabile.
+    const protocolli={C:dC};
+    const dS=0.75*Math.sqrt(gap*h);
+    if(dS>R_STENCIL*h && 3*dS+R_STENCIL*h<gap) protocolli.sens=dS;
+    for(const nome in protocolli){
+      const d=protocolli[nome], ib=misuraC(u,d), es=misuraC(null,d);
+      r['d_'+nome]=d;
+      const Mi=2*Math.PI*RI*RI*media(ib.tau), Me=2*Math.PI*RI*RI*media(es.tau);
+      r['M_'+nome]=Mi; r['E_'+nome]=relM(Mi); r['Etau_max_'+nome]=maxTau(ib.tau);
+      r['M_'+nome+'_esatto']=Me; r['E_'+nome+'_esatto']=relM(Me); r['Etau_max_'+nome+'_esatto']=maxTau(es.tau);
+      for(let j=0;j<3;j++) r['bias_'+nome+'_'+(j+1)+'_su_h']=(media(ib.u[j])-media(es.u[j]))/h;
+    }
+    // Scomposizione dell'errore della coppia C.
+    r.eps_tot=(r.M_C-M_ES)/Math.abs(M_ES);
+    r.eps_rad=errRadiale(dC/RI);
+    r.eps_int=(r.M_C_esatto-M_ES)/Math.abs(M_ES)-r.eps_rad;
+    r.eps_campo=(r.M_C-r.M_C_esatto)/Math.abs(M_ES);
+    r.N_eps_campo=N*r.eps_campo;
+    // Aderenza, divergenza, errore L2 della velocità, reazione del vincolo.
+    let slip=0;
+    for(let a=0;a<K;a++){
+      let jx=0, jy=0;
+      for(let k=0;k<16;k++){ const q=16*a+k; jx+=pesi[q]*u[0][nodi[q]]; jy+=pesi[q]*u[1][nodi[q]]; }
+      const v=Math.hypot(jx-V[a], jy-V[K+a]); if(v>slip) slip=v;
+    }
+    r.slip_rel=slip/U;
+    for(let j=0;j<m;j++) for(let i=0;i<mh;i++){
+      const p=j*mh+i;
+      sA[p]=-(kx[i]*uh[0][1][p]+ky[j]*uh[1][1][p]); sB[p]=kx[i]*uh[0][0][p]+ky[j]*uh[1][0][p];
+    }
+    T.irfft2(sA,sB,fA);
+    let dv=0; for(let p=0;p<nn;p++){ const v=Math.abs(fA[p]); if(v>dv) dv=v; }
+    r.div_adim=dv*RI/U;
+    let num=0, den=0; const k0=OMEGA*RI*RI/(RO*RO-RI*RI);
+    for(let j=0;j<m;j++){ const yy=Y(j); for(let i=0;i<m;i++){
+      const xx=X(i), r2=xx*xx+yy*yy;
+      if(r2>RI*RI && r2<RO*RO){
+        const w=k0*(RO*RO/r2-1), ex=-yy*w, ey=xx*w, p=j*m+i;
+        num+=(u[0][p]-ex)*(u[0][p]-ex)+(u[1][p]-ey)*(u[1][p]-ey); den+=ex*ex+ey*ey;
+      } } }
+    r.errore_u_L2_rel=Math.sqrt(num/den);
+    let pot=0; for(let k=0;k<n2;k++) pot+=V[k]*impulso[k];
+    r.M_reazione_IBM=-RHO*h*h*pot/(dt*OMEGA);
+    r.E_reazione=relM(r.M_reazione_IBM);
+    return r;
+  }
+
+  // ------------------------------------------------ Sforzo locale della prova C (picchi_fini.py)
+  // F: massimo fattore di infittimento angolare. Errori in punti percentuali.
+  function locale(F){
+    const m0=Math.max(64, Math.ceil(4*Math.PI*RI/h)), n=F*m0, blocco=8192;
+    const e=new Float64Array(n), ex=new Float64Array(n), th=k=>2*Math.PI*k/n;
+    const errori=(theta,oi,oe,o)=>{
+      const nb=theta.length, c=new Float64Array(nb), s=new Float64Array(nb);
+      for(let k=0;k<nb;k++){ c[k]=Math.cos(theta[k]); s[k]=Math.sin(theta[k]); }
+      const ib=misuraC(u,dC,c,s).tau, es=misuraC(null,dC,c,s).tau;
+      for(let k=0;k<nb;k++){ oi[o+k]=100*(ib[k]-TAU_ES)/Math.abs(TAU_ES); oe[o+k]=100*(es[k]-TAU_ES)/Math.abs(TAU_ES); }
+    };
+    for(let o=0;o<n;o+=blocco){
+      const nb=Math.min(blocco,n-o), theta=new Float64Array(nb);
+      for(let k=0;k<nb;k++) theta[k]=th(o+k);
+      errori(theta,e,ex,o);
+    }
+    // Lati dei cambi di stencil delle tre sonde.
+    let ang=[];
+    for(const j of [1,2,3]){
+      const r=RI+j*dC;
+      for(const [off,rot] of [[x0,0],[y0,Math.PI/2]]){
+        const ka=Math.ceil((-r-off)/h-0.5), kb=Math.floor((r-off)/h-0.5);
+        for(let k=ka;k<=kb;k++){
+          const a=Math.acos(Math.min(1,Math.max(-1,(off+(k+0.5)*h)/r)));
+          ang.push(rot+a, rot-a);
+        }
+      }
+    }
+    const due=2*Math.PI, norm=v=>{ const w=v%due; return w<0?w+due:w; };
+    ang=Float64Array.from(ang, norm).sort();
+    const a=[]; for(let k=0;k<ang.length;k++) if(k===0 || ang[k]!==ang[k-1]) a.push(ang[k]);
+    const nl=a.length, eps=new Float64Array(nl), bordi=new Float64Array(2*nl);
+    for(let k=0;k<nl;k++){ const g=(k<nl-1?a[k+1]:a[0]+due)-a[k]; eps[k]=Math.min(1e-7*h/RI, g/4); }
+    for(let k=0;k<nl;k++){ bordi[k]=norm(a[k]-eps[(k-1+nl)%nl]); bordi[nl+k]=norm(a[k]+eps[k]); }
+    const eb=new Float64Array(2*nl), ebx=new Float64Array(2*nl);
+    for(let o=0;o<2*nl;o+=blocco) errori(bordi.subarray(o,Math.min(o+blocco,2*nl)),eb,ebx,o);
+    let lato={max:0, theta:0, segno:0, min:Infinity, maxSegno:-Infinity, maxEsatto:0, salto:0, saltoEsatto:0, n:2*nl};
+    for(let k=0;k<2*nl;k++){
+      const v=Math.abs(eb[k]); if(v>lato.max){ lato.max=v; lato.theta=bordi[k]*180/Math.PI; lato.segno=eb[k]; }
+      if(eb[k]<lato.min) lato.min=eb[k]; if(eb[k]>lato.maxSegno) lato.maxSegno=eb[k];
+      if(Math.abs(ebx[k])>lato.maxEsatto) lato.maxEsatto=Math.abs(ebx[k]);
+    }
+    for(let k=0;k<nl;k++){
+      lato.salto=Math.max(lato.salto, Math.abs(eb[nl+k]-eb[k])); lato.saltoEsatto=Math.max(lato.saltoEsatto, Math.abs(ebx[nl+k]-ebx[k]));
+    }
+    const righe=[];
+    for(let q=1;q<=F;q*=2){
+      const st=F/q, nq=n/st;
+      let mx=0, im=0, sm=0, sq=0, mn=Infinity, mxs=-Infinity, mxe=0, sme=0;
+      for(let k=0;k<n;k+=st){
+        const v=e[k], av=Math.abs(v);
+        if(av>mx){ mx=av; im=k; }
+        sm+=v; sq+=v*v; if(v<mn) mn=v; if(v>mxs) mxs=v;
+        if(Math.abs(ex[k])>mxe) mxe=Math.abs(ex[k]); sme+=ex[k];
+      }
+      let smin=Infinity, smax=0;
+      for(let s=0;s<st;s++){ let v=0; for(let k=s;k<n;k+=st){ const av=Math.abs(e[k]); if(av>v) v=av; } if(v<smin) smin=v; if(v>smax) smax=v; }
+      const med=sm/nq, rms=Math.sqrt(sq/nq);
+      righe.push({q, n_angoli:nq, max_pct:mx, theta_deg:th(im)*180/Math.PI, errore_al_picco_pct:e[im], media_pct:med, rms_pct:rms,
+                  sigma_pct:Math.sqrt(Math.max(0,rms*rms-med*med)), min_pct:mn, max_segno_pct:mxs, media_esatta_pct:sme/nq, max_esatto_pct:mxe,
+                  max_sfas_min_pct:smin, max_sfas_max_pct:smax});
+    }
+    const fine=righe[righe.length-1];
+    // Inviluppo per il disegno e intorno del picco, in unità di passo cartesiano.
+    const nb=Math.min(n,2048), lo=new Float32Array(nb), hi=new Float32Array(nb); lo.fill(Infinity); hi.fill(-Infinity);
+    for(let k=0;k<n;k++){ const b=Math.min(nb-1,Math.floor(k*nb/n)); if(e[k]<lo[b]) lo[b]=e[k]; if(e[k]>hi[b]) hi[b]=e[k]; }
+    const kp=Math.round(fine.theta_deg*Math.PI/180/(due/n)), semi=Math.ceil(2.5*h/RI/(due/n));
+    const px=[], pe=[], bx=[], be=[];
+    for(let k=kp-semi;k<=kp+semi;k++){ const kk=((k%n)+n)%n; px.push((k-kp)*(due/n)*RI/h); pe.push(e[kk]); if(kk%F===0){ bx.push((k-kp)*(due/n)*RI/h); be.push(e[kk]); } }
+    return {N, F, m0, righe, lato, arricchito:Math.max(fine.max_pct,lato.max),
+            thetaArricchito:(lato.max>fine.max_pct?lato.theta:fine.theta_deg), valArr:(lato.max>fine.max_pct?lato.segno:fine.errore_al_picco_pct),
+            minArr:Math.min(fine.min_pct,lato.min), maxArr:Math.max(fine.max_segno_pct,lato.maxSegno),
+            inviluppo:{lo,hi}, picco:{x:Float32Array.from(px), e:Float32Array.from(pe), bx:Float32Array.from(bx), be:Float32Array.from(be)}};
+  }
+
+  // ------------------------------------------------ Dati per le viste
+  function vista(opt){
+    opt=opt||{};
+    const passoV=Math.max(1,Math.ceil(m/(opt.maxLato||400))), mv=Math.floor(m/passoV);
+    // Modulo e componenti della velocità sui nodi campionati: le componenti servono ai traccianti.
+    const mod_=new Float32Array(mv*mv), vx_=new Float32Array(mv*mv), vy_=new Float32Array(mv*mv);
+    for(let j=0;j<mv;j++) for(let i=0;i<mv;i++){ const p=(j*passoV)*m+i*passoV, q=j*mv+i; vx_[q]=u[0][p]; vy_[q]=u[1][p]; mod_[q]=Math.hypot(u[0][p],u[1][p]); }
+    // Profilo radiale lungo il raggio scelto.
+    const th=(opt.theta||30)*Math.PI/180, c1=new Float64Array([Math.cos(th)]), s1_=new Float64Array([Math.sin(th)]), o1=new Float64Array(1);
+    const nr=opt.nr||500, rmax=LATO/2-3*h, rr=new Float32Array(nr), ur=new Float32Array(nr);
+    for(let k=0;k<nr;k++){ const r=0.02+(rmax-0.02)*k/(nr-1); rr[k]=r; ur[k]=sonda(r,c1,s1_,u,o1)[0]; }
+    const nz=160, rz=new Float32Array(nz), uz=new Float32Array(nz);
+    for(let k=0;k<nz;k++){ const r=RI-2*h+12.5*h*k/(nz-1); rz[k]=r; uz[k]=sonda(r,c1,s1_,u,o1)[0]; }
+    const sondeR=[1,2,3].map(j=>RI+j*dC), sondeU=sondeR.map(r=>sonda(r,c1,s1_,u,o1)[0]);
+    // Frecce su tre circonferenze.
+    const fr=[];
+    for(const r of [0.72,1.3,1.7]) for(let k=0;k<12;k++){
+      const t=2*Math.PI*k/12+0.2, cc=new Float64Array([Math.cos(t)]), ss=new Float64Array([Math.sin(t)]);
+      fr.push(r*cc[0], r*ss[0], sonda(r,cc,ss,u,o1)[0], t);
+    }
+    // Finestra di nodi attorno al punto di parete, per l'ingrandimento.
+    const xw=RI*c1[0], yw=RI*s1_[0], iw=Math.round((xw-x0)/h), jw=Math.round((yw-y0)/h), semi=Math.ceil(3*dC/h+6);
+    const fin={i0:iw-semi, j0:jw-semi, n:2*semi+1, ux:new Float32Array((2*semi+1)*(2*semi+1)), uy:new Float32Array((2*semi+1)*(2*semi+1))};
+    for(let b=0;b<fin.n;b++) for(let a=0;a<fin.n;a++){ const p=mod(fin.j0+b)*m+mod(fin.i0+a); fin.ux[b*fin.n+a]=u[0][p]; fin.uy[b*fin.n+a]=u[1][p]; }
+    return {N, h, m, mv, passoV, x0, y0, mod:mod_, vx:vx_, vy:vy_, rr, ur, rz, uz, sondeR, sondeU, frecce:Float32Array.from(fr), fin,
+            theta:opt.theta||30, dC, passo, t:passo*dt, nInt:anelli[0].n, nEst:anelli[1].n, dsH:P.dsH};
+  }
+
+  return {P, N, h, m, K, n2, nAng, prepara, avanza, misure, locale, vista, storia,
+          get passo(){return passo;}, get regime(){return regime;}, campo:u};
+}
+
+// ---------------------------------------------------------------- Conduttore: coda di comandi asincrona
+function conduttore(invia){
+  let sim=null, stato='fermo', gettone=0, attesa=null, ritmo=0, vistaOpt={theta:30};
+  const pausa=ms=>new Promise(r=>setTimeout(r,ms));
+  async function esegui(P,id,sosta){
+    const mio=++gettone;
+    try{
+      stato='prepara'; sim=null;
+      const s=crea(P); let t0=Date.now();
+      invia({tipo:'avvio', id, N:s.N, m:s.m, K:s.K, n2:s.n2, nAng:s.nAng});
+      for(const pr of s.prepara()){
+        invia({tipo:'prepara', id, fase:pr.fase, frac:pr.frac});
+        await pausa(0); if(mio!==gettone) return;
+      }
+      sim=s; stato='corre';
+      invia({tipo:'pronto', id, tPrep:(Date.now()-t0)/1000, vista:s.vista(vistaOpt)});
+      if(sosta){ await pausa(sosta); if(mio!==gettone) return; }   // stato di quiete visibile all'inizio di una ripresa
+      t0=Date.now();
+      while(!s.regime && s.passo<P.maxPassi){
+        while(stato==='pausa'){ await new Promise(r=>{attesa=r;}); if(mio!==gettone) return; }
+        const r=s.avanza();
+        invia({tipo:'passo', id, r, vista:s.vista(vistaOpt)});
+        if(stato==='unpasso') stato='pausa';
+        await pausa(ritmo); if(mio!==gettone) return;
+      }
+      if(!s.regime){ invia({tipo:'errore', id, testo:'Regime non raggiunto in '+P.maxPassi+' passi.'}); stato='fermo'; return; }
+      const mis=s.misure(); mis.tPassi=(Date.now()-t0)/1000;
+      await pausa(0); if(mio!==gettone) return;
+      const loc=s.locale(P.F||256);
+      stato='fermo';
+      invia({tipo:'fine', id, misure:mis, locale:loc, storia:s.storia, vista:s.vista(vistaOpt)});
+    }catch(err){ stato='fermo'; invia({tipo:'errore', id, testo:String(err && err.message || err)}); }
+  }
+  return function(msg){
+    if(msg.cmd==='esegui') esegui(msg.P,msg.id,msg.sosta||0);
+    else if(msg.cmd==='annulla'){ gettone++; stato='fermo'; if(attesa){ attesa(); attesa=null; } invia({tipo:'annullato'}); }
+    else if(msg.cmd==='pausa'){ if(stato==='corre') stato='pausa'; }
+    else if(msg.cmd==='riprendi'){ if(stato==='pausa'){ stato='corre'; if(attesa){ attesa(); attesa=null; } } }
+    else if(msg.cmd==='unpasso'){ if(stato==='pausa'){ stato='unpasso'; if(attesa){ attesa(); attesa=null; } } }
+    else if(msg.cmd==='ritmo'){ ritmo=msg.ms; }
+    else if(msg.cmd==='vista'){ vistaOpt=msg.opt; if(sim) invia({tipo:'vista', vista:sim.vista(vistaOpt)}); }
+  };
+}
+
+return {crea, conduttore, creaFFT, creaTrasformate, ordine, errRadiale, costanti:{RI,RO,OMEGA,MU,U,LATO,TAU_ES,M_ES}};
+}
+if(typeof module!=='undefined') module.exports=ENGINE;
+
+(function(){
+'use strict';
+const E=ENGINE(), C=E.costanti, RI=C.RI, RO=C.RO, M_ES=C.M_ES;
+const $=id=>document.getElementById(id);
+const VERSIONE='1.3';
+const INK='#000000', CARTA='#ffffff', BLU='#1272b6', ARANCIO='#d4500c';
+
+// ============================================================ Stato e casi di studio
+const BASE={N:64, dt:0.2, tol:1e-8, maxPassi:6000, fase:[0.37,0.19], dsH:2, quad:2, dH:3, F:256};
+const CASI=[
+  {id:'fig1', nome:'Figura 1 · Impianto, N = 64', descr:'Dalla quiete al regime sul livello della figura 1: campo, parete interna, profilo radiale e residui.', coda:[{N:64}]},
+  {id:'tab2', nome:'Tabella 2 · Prove A, B, C, N = 16–128', descr:'Serie di raffinamento con le tre ricostruzioni della coppia e le sonde a distanza variabile.', coda:[{N:16},{N:32},{N:64},{N:128}], tab:'coppia'},
+  {id:'tab2x', nome:'Tabella 2 estesa, N = 16–256 (lunga)', descr:'Come la precedente, con i livelli 192 e 256. Richiede alcuni minuti.', coda:[{N:16},{N:32},{N:64},{N:128},{N:192},{N:256}], tab:'coppia'},
+  {id:'tab3', nome:'Tabella 3 · Scomposizione, N = 128 e 256', descr:'Contributi radiale, di interpolazione e del campo all\'errore della coppia C.', coda:[{N:128},{N:256}], tab:'scomp'},
+  {id:'tab4a', nome:'Tabella 4 · Marcatori, N = 64', descr:'Passo dei marcatori 1.5 h, 2 h e 2.5 h a parità di tutto il resto.', coda:[{N:64,dsH:1.5},{N:64,dsH:2},{N:64,dsH:2.5}], tab:'coppia'},
+  {id:'tab4b', nome:'Tabella 4 · Marcatori, N = 128', descr:'Passo dei marcatori 1.5 h, 2 h e 2.5 h a N = 128.', coda:[{N:128,dsH:1.5},{N:128,dsH:2},{N:128,dsH:2.5}], tab:'coppia'},
+  {id:'ctrl', nome:'§3.4 · Controlli numerici, N = 64', descr:'Quadratura quadruplicata, fase (0, 0) e passo temporale dimezzato con tolleranza 1e-10.', coda:[{N:64},{N:64,quad:8},{N:64,quad:8,fase:[0,0]},{N:64,dt:0.1,tol:1e-10}], tab:'coppia'},
+  {id:'tab5', nome:'Tabella 5 · Profili angolari, N = 256 (lunga)', descr:'I tre passi dei marcatori a N = 256, con il profilo dello sforzo lungo la circonferenza.', coda:[{N:256,dsH:1.5},{N:256,dsH:2},{N:256,dsH:2.5}], tab:'locale'},
+  {id:'tab78', nome:'Tabelle 6–8 · Sforzo locale, N = 64 e 128', descr:'Infittimento angolare fino a q = 256, lati dei cambi di stencil, media e parte oscillante.', coda:[{N:64},{N:128}], tab:'locale'},
+  {id:'tab78x', nome:'Tabelle 6–8 · Sforzo locale, N = 256 (lunga)', descr:'Il primo livello delle tabelle 7 e 8: i valori calcolati si confrontano direttamente con l\'articolo.', coda:[{N:256}], tab:'locale'},
+  {id:'anim', nome:'Animazione dell\'avvio, Δt = 0.02', descr:'Passo temporale ridotto per seguire l\'avvio dalla quiete con le particelle inerti: adatta alla registrazione video.', coda:[{N:64,dt:0.02}]},
+  {id:'libero', nome:'Caso libero', descr:'Parametri scelti dai pannelli qui sotto.', coda:null}
+];
+const RIDOTTO=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const S={casoId:'fig1', coda:[], indice:0, P:null, id:0, stato:'fermo', vista:null, storia:[], prep:null, ultimo:null, info:null,
+  risultati:[], sel:null, theta:30, tabConv:'coppia', tabRis:'coppia',
+  op:{colore:false, retino:false, frecce:true, nodi:true, rif:true, scie:true,
+      part:!RIDOTTO, rot:!RIDOTTO},
+  regime:false, messaggio:'Scegli un caso e premi Avvia.'};
+
+const chiave=P=>[P.N,P.dsH,P.dt,P.tol,P.fase.join('/'),P.quad,P.dH].join('|');
+const diBase=P=>P.dt===0.2 && P.tol===1e-8 && P.fase[0]===0.37 && P.fase[1]===0.19 && P.quad===2 && P.dH===3;
+const f=(v,c)=>(v===null||v===undefined||!isFinite(v))?'—':v.toFixed(c);
+const fe=(v,c)=>(v===null||v===undefined||!isFinite(v))?'—':v.toExponential(c===undefined?2:c);
+const pct=(v,c)=>(v===null||v===undefined||!isFinite(v))?'—':(100*v).toFixed(c===undefined?4:c);
+
+// ============================================================ Comandi
+function opzioni(id,voci,val){
+  const s=$(id); s.textContent='';
+  for(const [v,t] of voci){ const o=document.createElement('option'); o.value=v; o.textContent=t; s.appendChild(o); }
+  s.value=val;
+}
+opzioni('p-N',[[16,'16'],[32,'32'],[64,'64'],[128,'128'],[192,'192 (lungo)'],[256,'256 (lungo)'],[384,'384 (molto lungo)']],64);
+opzioni('p-dt',[[0.2,'0.2 s'],[0.1,'0.1 s'],[0.05,'0.05 s'],[0.02,'0.02 s']],0.2);
+opzioni('p-tol',[[1e-8,'1e-8'],[1e-10,'1e-10']],1e-8);
+opzioni('p-ds',[[1.5,'1.5 h'],[2,'2 h'],[2.5,'2.5 h']],2);
+opzioni('p-fase',[['0.37/0.19','(0.37, 0.19)'],['0/0','(0, 0)']],'0.37/0.19');
+opzioni('p-quad',[[2,'2 punti per h'],[8,'8 punti per h']],2);
+const BREVI={"fig1": "Fig. 1 · Impianto, N = 64", "tab2": "Tab. 2 · Prove A, B, C", "tab2x": "Tab. 2 · fino a N = 256", "tab3": "Tab. 3 · Scomposizione", "tab4a": "Tab. 4 · Marcatori, N = 64", "tab4b": "Tab. 4 · Marcatori, N = 128", "ctrl": "§3.4 · Controlli, N = 64", "tab5": "Tab. 5 · Profili, N = 256", "tab78": "Tab. 6–8 · N = 64 e 128", "tab78x": "Tab. 6–8 · N = 256", "anim": "Animazione dell'avvio", "libero": "Caso libero"};
+opzioni('caso',CASI.map(c=>[c.id,BREVI[c.id]]),'fig1');
+
+function leggiControlli(){
+  return {N:+$('p-N').value, dt:+$('p-dt').value, tol:+$('p-tol').value, dsH:+$('p-ds').value,
+          fase:$('p-fase').value.split('/').map(Number), quad:+$('p-quad').value, dH:+$('p-dh').value};
+}
+function applica(P){
+  $('p-N').value=P.N; $('p-dt').value=P.dt; $('p-tol').value=P.tol; $('p-ds').value=P.dsH;
+  $('p-fase').value=P.fase.join('/'); $('p-quad').value=P.quad; $('p-dh').value=P.dH; $('o-dh').textContent=(+P.dH).toFixed(2);
+}
+function limiteDh(){
+  // Lo stencil della terza sonda deve restare nell'intercapedine.
+  const N=+$('p-N').value, mx=Math.floor(((N-2.2)/3)*4)/4, s=$('p-dh');
+  s.max=Math.max(2.25,Math.min(5,mx)); if(+s.value>+s.max){ s.value=s.max; }
+  $('o-dh').textContent=(+s.value).toFixed(2);
+}
+function scegliCaso(id,daUtente){
+  const c=CASI.find(x=>x.id===id)||CASI[0];
+  S.casoId=c.id; $('caso').value=c.id; $('caso-descr').textContent=c.descr;
+  if(c.coda){ applica(Object.assign({},BASE,c.coda[0])); if(c.tab && daUtente){ S.tabRis=c.tab; segnaSchede(); } }
+  limiteDh(); descriviCoda(); pianifica();
+}
+function codaCorrente(){
+  const c=CASI.find(x=>x.id===S.casoId);
+  return (c && c.coda)?c.coda.map(p=>Object.assign({},BASE,p)):[Object.assign({},BASE,leggiControlli())];
+}
+function etichetta(P){
+  let t='N = '+P.N;
+  if(P.dsH!==2) t+=' · Δs = '+P.dsH+' h';
+  if(P.quad!==2) t+=' · quad. '+P.quad;
+  if(P.fase[0]!==0.37) t+=' · fase (0, 0)';
+  if(P.dt!==0.2) t+=' · Δt = '+P.dt;
+  if(P.tol!==1e-8) t+=' · tol '+P.tol;
+  if(P.dH!==3) t+=' · d = '+P.dH+' h';
+  return t;
+}
+function descriviCoda(){
+  const q=codaCorrente();
+  $('caso-coda').textContent=q.length>1?('Coda: '+q.map(etichetta).join('  |  ')):etichetta(q[0]);
+}
+for(const id of ['p-N','p-dt','p-tol','p-ds','p-fase','p-quad','p-dh']) $(id).addEventListener('input',()=>{
+  if(id==='p-dh') $('o-dh').textContent=(+$('p-dh').value).toFixed(2);
+  limiteDh();
+  if(S.casoId!=='libero'){ S.casoId='libero'; $('caso').value='libero'; $('caso-descr').textContent=CASI[CASI.length-1].descr; }
+  descriviCoda(); istantanea();
+});
+$('caso').addEventListener('change',()=>{ scegliCaso($('caso').value,true); istantanea(); });
+$('p-th').addEventListener('input',()=>{ S.theta=+$('p-th').value; $('o-th').textContent=S.theta+'°'; invia({cmd:'vista',opt:{theta:S.theta}}); pianifica(); });
+$('p-rit').addEventListener('input',()=>{ $('o-rit').textContent=$('p-rit').value+' ms'; invia({cmd:'ritmo',ms:+$('p-rit').value}); });
+
+// ============================================================ Motore (Web Worker, con ripiego nel thread principale)
+let invia=()=>{}, motoreLocale=false, ricevuto=false, ultimoComando=null;
+function motoreInPagina(){
+  motoreLocale=true;
+  const c=E.conduttore(m=>setTimeout(()=>ricevi(m),0));
+  invia=m=>c(m);
+}
+function creaMotore(){
+  try{
+    const src='const ENGINE='+ENGINE.toString()+';const E=ENGINE();const c=E.conduttore(m=>postMessage(m));onmessage=e=>c(e.data);';
+    const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    w.onmessage=e=>{ ricevuto=true; ricevi(e.data); };
+    w.onerror=()=>{ if(!ricevuto){ motoreInPagina(); if(ultimoComando) invia(ultimoComando); } };
+    invia=m=>{ if(m.cmd==='esegui') ultimoComando=m; w.postMessage(m); };
+  }catch(err){ motoreInPagina(); }
+}
+creaMotore();
+
+function avvia(){
+  if(S.stato!=='fermo') return;
+  S.coda=codaCorrente(); S.indice=0; prossimo();
+}
+function prossimo(){
+  if(S.indice>=S.coda.length){ S.stato='fermo'; S.messaggio='Coda completata: '+S.coda.length+(S.coda.length>1?' livelli.':' livello.'); fineCoda(); aggiorna(); return; }
+  S.P=S.coda[S.indice]; S.storia=[]; S.ultimo=null; S.prep={fase:'griglia',frac:0}; S.stato='prepara'; S.info=null;
+  S.vista=null; S.regime=false; GIRO=0; seminaParticelle();   // nessun residuo della prova precedente
+  sospendiRipresa();
+  invia({cmd:'ritmo',ms:+$('p-rit').value});
+  invia({cmd:'vista',opt:{theta:S.theta}});
+  invia({cmd:'esegui',P:S.P,id:++S.id,sosta:(REC.attesa||REC.mr)?1000:0});
+  aggiorna();
+}
+function ricevi(m){
+  if(m.id!==undefined && m.id!==S.id) return;
+  if(m.tipo==='avvio') S.info=m;
+  else if(m.tipo==='prepara') S.prep=m;
+  else if(m.tipo==='pronto'){ S.vista=m.vista; S.stato=S.stato==='pausa'?'pausa':'corre'; S.regime=false; seminaParticelle(); GIRO=0; avviaOriprendi(); }
+  else if(m.tipo==='passo'){ S.storia.push(m.r); S.ultimo=m.r; S.vista=m.vista; accodaParticelle(m.vista,S.P.dt); }
+  else if(m.tipo==='vista'){ if(S.stato==='fermo' || S.stato==='pausa') S.vista=m.vista; }
+  else if(m.tipo==='fine'){
+    const k=chiave(S.P), r={k, P:S.P, m:m.misure, l:m.locale, storia:m.storia, etichetta:etichetta(S.P)};
+    const i=S.risultati.findIndex(x=>x.k===k);
+    if(i>=0) S.risultati[i]=r; else S.risultati.push(r);
+    S.risultati.sort((a,b)=>a.P.N-b.P.N || a.P.dsH-b.P.dsH || a.k.localeCompare(b.k));
+    S.sel=k; S.vista=m.vista; S.indice++; S.stato='fermo'; S.regime=true;
+    aggiornaElenco();
+    if(REC.mr && S.indice<S.coda.length){   // in ripresa il regime di ogni livello resta visibile per qualche secondo
+      const id=S.id; S.stato='prepara'; S.prep={fase:'sosta',frac:1}; aggiorna();
+      setTimeout(()=>{ if(S.id===id && S.stato==='prepara') prossimo(); },3000); return;
+    }
+    prossimo(); return;
+  }
+  else if(m.tipo==='errore'){ S.stato='fermo'; S.regime=false; S.messaggio='Errore: '+m.testo; fineCoda(); }
+  else if(m.tipo==='annullato'){ S.stato='fermo'; S.regime=false; S.messaggio='Calcolo annullato.'; fineCoda(); }
+  aggiorna();
+}
+function pausa(){
+  if(S.stato==='corre'){ S.stato='pausa'; invia({cmd:'pausa'}); }
+  else if(S.stato==='pausa'){ S.stato='corre'; invia({cmd:'riprendi'}); }
+  aggiorna();
+}
+function unPasso(){ if(S.stato==='pausa') invia({cmd:'unpasso'}); }
+function annulla(){ if(S.stato!=='fermo') invia({cmd:'annulla'}); }
+$('b-avvia').onclick=avvia; $('b-pausa').onclick=pausa; $('b-passo').onclick=unPasso; $('b-annulla').onclick=annulla;
+
+// ============================================================ Particelle inerti
+// Traccianti senza massa: dx/dt = u(x, t), con u interpolata in modo bilineare sui nodi campionati e
+// integrazione di Runge-Kutta del quart'ordine. Nel transitorio ogni passo del solutore fa avanzare le
+// particelle di Δt nel campo di quel passo; a regime proseguono nel campo stazionario.
+// Nella disposizione a raggi ogni raggio è una linea materiale fitta di punti: la rotazione differenziale
+// la avvolge a spirale. Solo alcuni punti (i marcatori) sono disegnati come particelle, con la loro scia.
+const PART={n:0, x:null, y:null, marc:null, linee:[], K:10, scia:null, testa:0, pieni:0, tau:0, accum:0, dScia:0.025, coda:[]};
+function seminaParticelle(){
+  const pts=[], marc=[]; PART.linee=[];
+  if($('p-part').value==='sparse'){
+    // Spirale ad angolo aureo: copre l'intercapedine con densità uniforme, senza addensamenti casuali.
+    const np=96;
+    for(let k=0;k<np;k++){ const r=Math.sqrt(RI*RI+(RO*RO-RI*RI)*(0.03+0.94*(k+0.5)/np)), a=2.399963229728653*k; marc.push(k); pts.push(r*Math.cos(a),r*Math.sin(a)); }
+  } else {
+    const na=6, nr=240;
+    for(let a=0;a<na;a++){
+      PART.linee.push([pts.length/2,nr]);
+      for(let k=0;k<nr;k++){ const r=RI+(RO-RI)*(k+0.5)/nr, t=2*Math.PI*a/na; if(k%24===12) marc.push(pts.length/2); pts.push(r*Math.cos(t),r*Math.sin(t)); }
+    }
+  }
+  const n=pts.length/2; PART.n=n; PART.x=new Float64Array(n); PART.y=new Float64Array(n); PART.marc=Int32Array.from(marc);
+  for(let k=0;k<n;k++){ PART.x[k]=pts[2*k]; PART.y[k]=pts[2*k+1]; }
+  PART.scia=new Float32Array(2*marc.length*PART.K); PART.testa=0; PART.pieni=0; PART.tau=0; PART.accum=0; PART.coda=[];
+}
+const VEL=new Float64Array(2);
+function velocitaIn(v,x,y){
+  const p=v.passoV*v.h, n=v.mv, fx=(x-v.x0)/p, fy=(y-v.y0)/p;
+  let i=Math.floor(fx), j=Math.floor(fy); const a=fx-i, b=fy-j;
+  i=((i%n)+n)%n; j=((j%n)+n)%n; const i1=(i+1)%n, j1=(j+1)%n;
+  const q00=j*n+i, q10=j*n+i1, q01=j1*n+i, q11=j1*n+i1, w00=(1-a)*(1-b), w10=a*(1-b), w01=(1-a)*b, w11=a*b;
+  VEL[0]=w00*v.vx[q00]+w10*v.vx[q10]+w01*v.vx[q01]+w11*v.vx[q11];
+  VEL[1]=w00*v.vy[q00]+w10*v.vy[q10]+w01*v.vy[q01]+w11*v.vy[q11];
+}
+function avanzaParticelle(v,T){
+  if(!PART.n || !v || !v.vx) return;
+  while(T>1e-12){
+    const d=Math.min(T,0.04); T-=d;
+    for(let k=0;k<PART.n;k++){
+      const x=PART.x[k], y=PART.y[k];
+      velocitaIn(v,x,y); const k1x=VEL[0], k1y=VEL[1];
+      velocitaIn(v,x+0.5*d*k1x,y+0.5*d*k1y); const k2x=VEL[0], k2y=VEL[1];
+      velocitaIn(v,x+0.5*d*k2x,y+0.5*d*k2y); const k3x=VEL[0], k3y=VEL[1];
+      velocitaIn(v,x+d*k3x,y+d*k3y);
+      PART.x[k]=x+d*(k1x+2*k2x+2*k3x+VEL[0])/6; PART.y[k]=y+d*(k1y+2*k2y+2*k3y+VEL[1])/6;
+    }
+    PART.tau+=d; PART.accum+=d;
+    if(PART.accum>=PART.dScia-1e-12){   // un campione di scia ogni dScia secondi di moto
+      PART.accum=0; const M=PART.marc, o=2*M.length*PART.testa;
+      for(let k=0;k<M.length;k++){ PART.scia[o+2*k]=PART.x[M[k]]; PART.scia[o+2*k+1]=PART.y[M[k]]; }
+      PART.testa=(PART.testa+1)%PART.K; if(PART.pieni<PART.K) PART.pieni++;
+    }
+  }
+}
+// Angolo di rotazione del cilindro interno, φ = Ω t, sullo stesso tempo che muove le particelle.
+let GIRO=0;
+function avanzaMoto(v,T,soloCilindro){ GIRO+=C.OMEGA*T; if(!soloCilindro) avanzaParticelle(v,T); }
+function accodaParticelle(v,T){
+  PART.coda.push({v,T});
+  while(PART.coda.length>40){ const c=PART.coda.shift(); avanzaMoto(c.v,c.T); }
+}
+// Raggi e tacche solidali al cilindro interno, con un punto pieno su un raggio per contare i giri.
+function disegnaCilindro(G,A){
+  const X=(r,a)=>A.X(r*Math.cos(a)), Y=(r,a)=>A.Y(r*Math.sin(a)), sc=A.X(1)-A.X(0), rm=sc<60?4:6;
+  for(const [col,sp] of [[CARTA,6],[INK,2]]){
+    for(let k=0;k<4;k++){ const a=GIRO+k*Math.PI/2; G.linea(X(0.42,a),Y(0.42,a),X(RI,a),Y(RI,a),{col,sp}); }
+    for(let k=0;k<24;k++){ const a=GIRO+k*Math.PI/12; if(k%6) G.linea(X(0.92,a),Y(0.92,a),X(RI,a),Y(RI,a),{col,sp:sp>2?4:2}); }
+    // Verso di rotazione imposto: arco con punta attorno al simbolo Ω.
+    const p=[]; for(let k=0;k<=30;k++){ const a=-2.2+4.2*k/30; p.push(X(0.27,a),Y(0.27,a)); }
+    G.spezzata(p,{col,sp});
+  }
+  const a=2.0, e=2.0+0.55, d=0.085;
+  G.spezzata([X(0.27,e),Y(0.27,e),X(0.27+d,a),Y(0.27+d,a),X(0.27-d,a),Y(0.27-d,a)],{chiudi:true,riemp:INK,sp:1,col:CARTA});
+  G.cerchio(X(0.7,GIRO),Y(0.7,GIRO),rm,{riemp:INK,sp:2,col:CARTA});
+}
+function disegnaParticelle(G,A){
+  if(!S.op.part || !PART.n) return;
+  const M=PART.marc, nm=M.length, K=PART.K;
+  // Linee materiali: i tratti fra punti ormai troppo distanti non si disegnano.
+  for(const [col,sp] of [[CARTA,4],[INK,1.5]]) for(const [i0,nl] of PART.linee){
+    let p=[A.X(PART.x[i0]),A.Y(PART.y[i0])];
+    for(let k=i0+1;k<i0+nl;k++){
+      if(Math.hypot(PART.x[k]-PART.x[k-1],PART.y[k]-PART.y[k-1])>0.3){ G.spezzata(p,{col,sp}); p=[]; }
+      p.push(A.X(PART.x[k]),A.Y(PART.y[k]));
+    }
+    G.spezzata(p,{col,sp});
+  }
+  if(S.op.scie && PART.pieni>1){
+    for(const [col,sp] of [[CARTA,4],[INK,1.5]]) for(let k=0;k<nm;k++){
+      const p=[];
+      for(let c=0;c<PART.pieni;c++){ const o=2*nm*((PART.testa-PART.pieni+c+2*K)%K)+2*k; p.push(A.X(PART.scia[o]),A.Y(PART.scia[o+1])); }
+      p.push(A.X(PART.x[M[k]]),A.Y(PART.y[M[k]]));
+      G.spezzata(p,{col,sp});
+    }
+  }
+  const rm=Math.abs(A.X(1)-A.X(0))<60?2:3;   // marcatori più piccoli sugli schermi stretti
+  for(let k=0;k<nm;k++) G.cerchio(A.X(PART.x[M[k]]),A.Y(PART.y[M[k]]),rm,{riemp:CARTA,sp:2,col:INK});
+}
+let tPrecedente=0;
+function cicloParticelle(t){
+  requestAnimationFrame(cicloParticelle);
+  const dtReale=Math.min(0.05,Math.max(0,(t-tPrecedente)/1000)); tPrecedente=t;
+  if(!PART.n) return;
+  let mosso=false;
+  if(PART.coda.length){   // transitorio: si consumano in ordine i passi già calcolati, ciascuno nel proprio campo
+    let resto=0; for(const c of PART.coda) resto+=c.T;
+    let quota=Math.min(resto,Math.max(0.3*resto,0.004));
+    while(quota>1e-12 && PART.coda.length){ const c=PART.coda[0], d=Math.min(c.T,quota); avanzaMoto(c.v,d); c.T-=d; quota-=d; if(c.T<=1e-12) PART.coda.shift(); }
+    mosso=true;
+  } else if(S.regime && (S.op.part || S.op.rot) && S.vista && (S.stato==='fermo' || S.stato==='prepara')){
+    if(S.op.part && $('q-auto').checked && PART.tau>=8) seminaParticelle();   // le spirali troppo fitte non si leggono più
+    avanzaMoto(S.vista,dtReale*(+$('p-vel').value),!S.op.part); mosso=dtReale>0;
+  }
+  const riprende=REC.mr && REC.mr.state==='recording', scatto=!riprende || t-REC.tDis>=31;
+  if(mosso && scatto){ $('q-info').textContent='t = '+PART.tau.toFixed(1)+' s'; if(S.op.part || S.op.rot) disegnaFigura('campo'); }
+  if(riprende && scatto) fotogramma(t);
+}
+
+// ============================================================ Penne: canvas e PDF vettoriale
+function fontCanvas(s){ return (s.dim||14)+'px '+(s.font==='num'?'"VT323","Courier New",monospace':'"Pixelify Sans","Trebuchet MS",Verdana,sans-serif'); }
+function PennaCanvas(ctx){
+  const st=s=>{ ctx.strokeStyle=s.col||INK; ctx.lineWidth=s.sp||2; ctx.setLineDash(s.tratto||[]); ctx.lineCap='butt'; ctx.lineJoin='miter'; };
+  return {
+    tipo:'canvas', ctx,
+    linea(x1,y1,x2,y2,s){ s=s||{}; st(s); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); },
+    spezzata(p,s){ s=s||{}; if(p.length<4) return; ctx.beginPath(); ctx.moveTo(p[0],p[1]); for(let k=2;k<p.length;k+=2) ctx.lineTo(p[k],p[k+1]);
+      if(s.chiudi) ctx.closePath(); if(s.riemp){ ctx.fillStyle=s.riemp; ctx.fill(); } if(s.sp!==0){ st(s); ctx.stroke(); } },
+    rett(x,y,w,h,s){ s=s||{}; if(s.riemp){ ctx.fillStyle=s.riemp; ctx.fillRect(x,y,w,h); } if(s.sp!==0){ st(s); ctx.strokeRect(x,y,w,h); } },
+    cerchio(x,y,r,s){ s=s||{}; ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); if(s.riemp){ ctx.fillStyle=s.riemp; ctx.fill(); } if(s.sp!==0){ st(s); ctx.stroke(); } },
+    testo(t,x,y,s){ s=s||{}; ctx.save(); ctx.font=fontCanvas(s); ctx.fillStyle=s.col||INK; ctx.textAlign=s.all||'left'; ctx.textBaseline=s.base||'alphabetic';
+      ctx.translate(x,y); if(s.rot) ctx.rotate(s.rot); ctx.fillText(t,0,0); ctx.restore(); },
+    larghezza(t,s){ ctx.save(); ctx.font=fontCanvas(s||{}); const w=ctx.measureText(t).width; ctx.restore(); return w; },
+    immagine(im,x,y,w,h){ ctx.save(); ctx.imageSmoothingEnabled=false; ctx.drawImage(im.canvas,x,y,w,h); ctx.restore(); },
+    ritaglia(x,y,w,h){ ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip(); },
+    fineRitaglio(){ ctx.restore(); }
+  };
+}
+const misuraCtx=document.createElement('canvas').getContext('2d');
+function PennaPDF(W,H){
+  const o=['1 0 0 -1 0 '+H+' cm'], immagini=[];
+  const n=v=>(Math.round(v*100)/100).toString();
+  const rgb=c=>{ const v=parseInt((c||INK).slice(1),16); return n(((v>>16)&255)/255)+' '+n(((v>>8)&255)/255)+' '+n((v&255)/255); };
+  const st=s=>{ o.push(rgb(s.col)+' RG '+n(s.sp||2)+' w ['+(s.tratto||[]).map(n).join(' ')+'] 0 d'); };
+  const GRECO={'θ':'q','Δ':'D','τ':'t','ε':'e','σ':'s','Ω':'W','μ':'m','π':'p','κ':'k','′':'\\242','≃':'@','≥':'\\263','≤':'\\243','∞':'\\245','√':'\\326'};
+  const esc=ch=>{ const c=ch.charCodeAt(0); if(ch==='('||ch===')'||ch==='\\') return '\\'+ch; if(ch==='−'||ch==='–'||ch==='—') return '-'; if(c>=32&&c<127) return ch;
+    if(c>=160&&c<256) return '\\'+c.toString(8); return '?'; };
+  const corpo=s=>(s.dim||14)*(s.font==='num'?0.72:1);
+  const larg=(t,s)=>s.font==='num'?t.length*0.6*corpo(s):(misuraCtx.font=corpo(s)+'px Helvetica,Arial,sans-serif', misuraCtx.measureText(t).width);
+  return {
+    tipo:'pdf', W, H, immagini,
+    linea(x1,y1,x2,y2,s){ s=s||{}; st(s); o.push(n(x1)+' '+n(y1)+' m '+n(x2)+' '+n(y2)+' l S'); },
+    spezzata(p,s){ s=s||{}; if(p.length<4) return; let t=n(p[0])+' '+n(p[1])+' m'; for(let k=2;k<p.length;k+=2) t+=' '+n(p[k])+' '+n(p[k+1])+' l';
+      if(s.chiudi) t+=' h'; if(s.riemp) o.push(rgb(s.riemp)+' rg'); st(s); o.push(t+(s.riemp?(s.sp!==0?' B':' f'):' S')); },
+    rett(x,y,w,h,s){ s=s||{}; if(s.riemp) o.push(rgb(s.riemp)+' rg'); st(s); o.push(n(x)+' '+n(y)+' '+n(w)+' '+n(h)+' re'+(s.riemp?(s.sp!==0?' B':' f'):' S')); },
+    cerchio(x,y,r,s){ s=s||{}; const k=0.5523*r; if(s.riemp) o.push(rgb(s.riemp)+' rg'); st(s);
+      o.push(n(x+r)+' '+n(y)+' m '+n(x+r)+' '+n(y+k)+' '+n(x+k)+' '+n(y+r)+' '+n(x)+' '+n(y+r)+' c '+n(x-k)+' '+n(y+r)+' '+n(x-r)+' '+n(y+k)+' '+n(x-r)+' '+n(y)+' c '
+        +n(x-r)+' '+n(y-k)+' '+n(x-k)+' '+n(y-r)+' '+n(x)+' '+n(y-r)+' c '+n(x+k)+' '+n(y-r)+' '+n(x+r)+' '+n(y-k)+' '+n(x+r)+' '+n(y)+' c'+(s.riemp?(s.sp!==0?' B':' f'):' S')); },
+    testo(t,x,y,s){ s=s||{}; t=String(t); const d=corpo(s), w=larg(t,s), a=s.rot||0, ca=Math.cos(a), sa=Math.sin(a);
+      let dx=s.all==='center'?-w/2:(s.all==='right'?-w:0), dy=s.base==='middle'?0.34*d:(s.base==='top'?0.78*d:(s.base==='bottom'?-0.2*d:0));
+      const px=x+dx*ca-dy*sa, py=y+dx*sa+dy*ca;
+      let out='BT '+rgb(s.col)+' rg '+n(ca)+' '+n(sa)+' '+n(sa)+' '+n(-ca)+' '+n(px)+' '+n(py)+' Tm', corr=null, buf='';
+      const chiudi=()=>{ if(buf){ out+=' /'+corr+' '+n(d)+' Tf ('+buf+') Tj'; buf=''; } };
+      for(const ch of t){ const g=GRECO[ch], fo=g?'F3':(s.font==='num'?'F2':'F1'); if(fo!==corr){ chiudi(); corr=fo; } buf+=g||esc(ch); }
+      chiudi(); o.push(out+' ET'); },
+    larghezza(t,s){ return larg(String(t),s||{}); },
+    immagine(im,x,y,w,h){ immagini.push(im); o.push('q '+n(w)+' 0 0 '+n(-h)+' '+n(x)+' '+n(y+h)+' cm /Im'+immagini.length+' Do Q'); },
+    ritaglia(x,y,w,h){ o.push('q '+n(x)+' '+n(y)+' '+n(w)+' '+n(h)+' re W n'); },
+    fineRitaglio(){ o.push('Q'); },
+    chiudi(){
+      const parti=[], scost=[]; let lung=0;
+      const latin=t=>{ const b=new Uint8Array(t.length); for(let k=0;k<t.length;k++) b[k]=t.charCodeAt(k)&255; return b; };
+      const scrivi=x=>{ const b=typeof x==='string'?latin(x):x; parti.push(b); lung+=b.length; };
+      const ogg=(k,corpo,dati)=>{ scost[k]=lung; scrivi(k+' 0 obj\n'+corpo); if(dati){ scrivi('\nstream\n'); scrivi(dati); scrivi('\nendstream'); } scrivi('\nendobj\n'); };
+      scrivi('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      const flusso=latin(o.join('\n')), ni=immagini.length;
+      const xo=immagini.map((_,k)=>'/Im'+(k+1)+' '+(8+k)+' 0 R').join(' ');
+      ogg(1,'<< /Type /Catalog /Pages 2 0 R >>');
+      ogg(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+      ogg(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+n(W)+' '+n(H)+'] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> /XObject << '+xo+' >> >> >>');
+      ogg(4,'<< /Length '+flusso.length+' >>',flusso);
+      ogg(5,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+      ogg(6,'<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
+      ogg(7,'<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>');
+      immagini.forEach((im,k)=>ogg(8+k,'<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length '+im.rgb.length+' >>',im.rgb));
+      const inizio=lung, tot=8+ni;
+      let x='xref\n0 '+tot+'\n0000000000 65535 f \n';
+      for(let k=1;k<tot;k++) x+=String(scost[k]).padStart(10,'0')+' 00000 n \n';
+      scrivi(x+'trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+inizio+'\n%%EOF\n');
+      return new Blob(parti,{type:'application/pdf'});
+    }
+  };
+}
+
+// ============================================================ Strumenti di disegno
+function tacche(a,b,n){
+  const passo0=(b-a)/Math.max(1,n), e=Math.pow(10,Math.floor(Math.log10(passo0))), r=passo0/e, p=(r<1.5?1:r<3.5?2:r<7.5?5:10)*e, out=[];
+  for(let v=Math.ceil(a/p-1e-9)*p; v<=b+1e-9*p; v+=p) out.push(Math.abs(v)<1e-12*p?0:+v.toPrecision(12));
+  return out;
+}
+const numero=v=>{ if(v===0) return '0'; const a=Math.abs(v); if(a>=1e4||a<1e-3) return v.toExponential(0).replace('e+','e'); return String(+v.toPrecision(4)); };
+// Assi con tacche; restituisce le trasformazioni X, Y.
+function assi(G,b,o){
+  const lx=o.xlog?Math.log10:(v=>v), ly=o.ylog?Math.log10:(v=>v);
+  const x0=lx(o.xr[0]), x1=lx(o.xr[1]), y0=ly(o.yr[0]), y1=ly(o.yr[1]);
+  const X=v=>b.x+(lx(v)-x0)/(x1-x0)*b.w, Y=v=>b.y+b.h-(ly(v)-y0)/(y1-y0)*b.h;
+  let xt=o.xt, yt=o.yt;
+  if(!xt){ if(o.xlog){ xt=[]; for(let e=Math.ceil(x0);e<=Math.floor(x1);e++) xt.push(Math.pow(10,e)); } else xt=tacche(o.xr[0],o.xr[1],Math.max(3,Math.floor(b.w/80))); }
+  if(!yt){ if(o.ylog){ yt=[]; const pe=Math.max(1,Math.ceil((y1-y0)/Math.max(2,Math.floor(b.h/44)))); for(let e=Math.ceil(y0);e<=Math.floor(y1);e+=pe) yt.push(Math.pow(10,e)); } else yt=tacche(o.yr[0],o.yr[1],Math.max(3,Math.floor(b.h/44))); }
+  const xf=o.xf||numero, yf=o.yf||(o.ylog?(v=>'1e'+Math.round(Math.log10(v))):numero);
+  if(o.griglia){ for(const v of yt) G.linea(b.x,Y(v),b.x+b.w,Y(v),{sp:1,tratto:[1,5]}); for(const v of xt) G.linea(X(v),b.y,X(v),b.y+b.h,{sp:1,tratto:[1,5]}); }
+  G.linea(b.x,b.y,b.x,b.y+b.h+1,{sp:2}); G.linea(b.x-1,b.y+b.h,b.x+b.w,b.y+b.h,{sp:2});
+  for(const v of xt){ const px=X(v); G.linea(px,b.y+b.h,px,b.y+b.h+6,{sp:2}); G.testo(xf(v),px,b.y+b.h+9,{font:'num',dim:17,all:'center',base:'top'}); }
+  for(const v of yt){ const py=Y(v); G.linea(b.x-6,py,b.x,py,{sp:2}); G.testo(yf(v),b.x-9,py,{font:'num',dim:17,all:'right',base:'middle'}); }
+  if(o.xl) G.testo(o.xl,b.x+b.w/2,b.y+b.h+28,{dim:14,all:'center',base:'top'});
+  if(o.yl){ const yl=(o.ylc && G.larghezza(o.yl,{dim:14})>b.h+16)?o.ylc:o.yl; G.testo(yl,b.x-(o.yoff||44),b.y+b.h/2,{dim:14,all:'center',base:'bottom',rot:-Math.PI/2}); }
+  return {X,Y};
+}
+function segno(G,tipo,x,y,r,pieno,col){
+  const s={col:col||INK, sp:2, riemp:pieno?(col||INK):CARTA};
+  if(tipo==='cerchio') G.cerchio(x,y,r,s);
+  else if(tipo==='quadrato') G.rett(x-r,y-r,2*r,2*r,s);
+  else if(tipo==='rombo') G.spezzata([x,y-r*1.3,x+r*1.3,y,x,y+r*1.3,x-r*1.3,y],Object.assign({chiudi:true},s));
+  else if(tipo==='triangolo') G.spezzata([x,y-r*1.25,x+r*1.2,y+r,x-r*1.2,y+r],Object.assign({chiudi:true},s));
+  else if(tipo==='croce'){ G.linea(x-r,y-r,x+r,y+r,{col:s.col,sp:2}); G.linea(x-r,y+r,x+r,y-r,{col:s.col,sp:2}); }
+}
+// Serie: linea con marcatori; i punti non finiti interrompono il tratto.
+function serie(G,A,xs,ys,o){
+  let p=[];
+  const chiudi=()=>{ if(p.length>=4) G.spezzata(p,{col:o.col,sp:o.sp||2,tratto:o.tratto}); p=[]; };
+  for(let k=0;k<xs.length;k++){ if(isFinite(ys[k]) && ys[k]!==null && (!o.positivo || ys[k]>0)) p.push(A.X(xs[k]),A.Y(ys[k])); else chiudi(); }
+  chiudi();
+  if(o.segno) for(let k=0;k<xs.length;k++) if(isFinite(ys[k]) && ys[k]!==null && (!o.positivo || ys[k]>0)) segno(G,o.segno,A.X(xs[k]),A.Y(ys[k]),o.r||4,o.pieno,o.col);
+}
+function legenda(G,x,y,wmax,voci,soloMisura){
+  let cx=x, cy=y; const alto=20;
+  for(const v of voci){
+    const w=34+G.larghezza(v.t,{font:'num',dim:18})+14;
+    if(cx+w>x+wmax && cx>x){ cx=x; cy+=alto; }
+    if(!soloMisura){
+      if(v.linea!==false) G.linea(cx,cy,cx+28,cy,{col:v.col,sp:v.sp||2,tratto:v.tratto});
+      if(v.segno) segno(G,v.segno,cx+14,cy,4,v.pieno,v.col);
+      G.testo(v.t,cx+34,cy,{font:'num',dim:18,base:'middle'});
+    }
+    cx+=w;
+  }
+  return cy+alto-y;
+}
+// Riquadro degli assi che lascia sotto di sé lo spazio per tacche, titolo dell'asse e legenda.
+function cornice(G,W,H,sx,voci){
+  const w=W-sx-14, hl=voci?legenda(G,0,0,w,voci,true):0, b={x:sx,y:12,w,h:Math.max(60,H-12-52-hl)};
+  return {b, leg:()=>{ if(voci) legenda(G,b.x,b.y+b.h+60,w,voci); }};
+}
+const colCalc=()=>S.op.colore?ARANCIO:INK, colTeo=()=>S.op.colore?BLU:INK;
+
+// Immagine del modulo della velocità: grigi, retino 1 bit oppure tinta.
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+let cacheIm=null;
+function immagineCampo(v){
+  const modo=S.op.colore?'c':(S.op.retino?'r':'g');
+  if(cacheIm && cacheIm.v===v && cacheIm.modo===modo) return cacheIm.im;
+  const n=v.mv, cv=document.createElement('canvas'); cv.width=n; cv.height=n;
+  const ctx=cv.getContext('2d'), id=ctx.createImageData(n,n), d=id.data, rgb=new Uint8Array(3*n*n);
+  for(let j=0;j<n;j++) for(let i=0;i<n;i++){
+    const t=Math.min(1,v.mod[(n-1-j)*n+i]); let r,g,b;
+    if(modo==='c'){ const a=t<0.5?t*2:1, c=t<0.5?0:(t-0.5)*2; r=255+(18-255)*a+(8-18)*c; g=255+(114-255)*a+(48-114)*c; b=255+(182-255)*a+(90-182)*c; }
+    else if(modo==='r'){ r=g=b=(t*0.82*16>BAYER[(j&3)*4+(i&3)]+0.5)?0:255; }
+    else { r=g=b=255-178*t; }
+    const p=4*(j*n+i), q=3*(j*n+i);
+    d[p]=rgb[q]=r; d[p+1]=rgb[q+1]=g; d[p+2]=rgb[q+2]=b; d[p+3]=255;
+  }
+  ctx.putImageData(id,0,0);
+  cacheIm={v, modo, im:{canvas:cv, w:n, h:n, rgb}};
+  return cacheIm.im;
+}
+const riferimento=r=>r<RI?C.OMEGA*r:(r<=RO?C.OMEGA*RI*RI/(RO*RO-RI*RI)*(RO*RO/r-r):0);
+// Coppia da mostrare: quella dell'ultimo passo, oppure, a calcolo fermo, quella del livello scelto.
+function coppiaCorrente(){
+  const u=S.ultimo, Rs=risultatoSel();
+  if(u) return {MC:u.MC, MB:u.MB};
+  return (S.stato==='fermo' && Rs)?{MC:Rs.m.M_C, MB:Rs.m.M_B}:{MC:null, MB:null};
+}
+const parametriVista=()=>S.vista?{N:S.vista.N,h:S.vista.h,dC:S.vista.dC,dsH:S.vista.dsH,theta:S.vista.theta}:
+  (()=>{ const P=Object.assign({},BASE,(S.stato!=='fermo' && S.P)||leggiControlli()); return {N:P.N,h:1/P.N,dC:P.dH/P.N,dsH:P.dsH,theta:S.theta}; })();
+
+// ============================================================ Figure
+function disegnaCampo(G,W,H){
+  const v=S.vista, pv=parametriVista(), m={l:50,r:68,t:10,b:44};
+  const lato=Math.max(40,Math.min(W-m.l-m.r,H-m.t-m.b)), b={x:m.l+(W-m.l-m.r-lato)/2,y:m.t,w:lato,h:lato};
+  const A=assi(G,b,{xr:[-2.5,2.5],yr:[-2.5,2.5],xl:'x [m]',yl:'y [m]',xt:[-2,-1,0,1,2],yt:[-2,-1,0,1,2],yoff:36});
+  const sc=lato/5;
+  G.ritaglia(b.x,b.y,b.w,b.h);
+  if(v){ const im=immagineCampo(v), p=v.passoV*v.h; G.immagine(im,A.X(v.x0-p/2),A.Y(v.y0-p/2+v.mv*p),v.mv*p*sc,v.mv*p*sc); }
+  for(const r of [RI,RO]){ G.cerchio(A.X(0),A.Y(0),r*sc,{col:CARTA,sp:5}); G.cerchio(A.X(0),A.Y(0),r*sc,{col:S.op.colore?ARANCIO:INK,sp:2}); }
+  const th=pv.theta*Math.PI/180, ct=Math.cos(th), sn=Math.sin(th);
+  const r0=S.op.rot?RI:0; G.linea(A.X(r0*ct),A.Y(r0*sn),A.X(2.45*ct),A.Y(2.45*sn),{sp:1,tratto:[4,4]});
+  if(S.op.rot) disegnaCilindro(G,A);
+  if(v && S.op.frecce){
+    const fr=v.frecce;
+    for(let k=0;k<fr.length;k+=4){
+      const L=fr[k+2]/2.4*sc; if(Math.abs(L)<3) continue;
+      if(S.op.part && PART.n && Math.hypot(fr[k],fr[k+1])>RI) continue;   // nell'intercapedine il moto lo mostrano le particelle
+      if(S.op.rot && Math.hypot(fr[k],fr[k+1])<RI) continue;                // nel cilindro lo mostrano i raggi solidali
+      const x=A.X(fr[k]), y=A.Y(fr[k+1]), dx=-Math.sin(fr[k+3]), dy=-Math.cos(fr[k+3]);
+      const x2=x+dx*L, y2=y+dy*L, hx=dx*7, hy=dy*7;
+      G.linea(x,y,x2,y2,{col:CARTA,sp:5}); G.linea(x,y,x2-hx*0.5,y2-hy*0.5,{sp:2});
+      G.spezzata([x2,y2,x2-hx-hy*0.55,y2-hy+hx*0.55,x2-hx+hy*0.55,y2-hy-hx*0.55],{chiudi:true,riemp:INK,sp:1,col:CARTA});
+    }
+  }
+  disegnaParticelle(G,A);
+  const semi=(1.5*pv.dC/pv.h+5.5)*pv.h, cx=(RI+1.5*pv.dC)*ct, cy=(RI+1.5*pv.dC)*sn;
+  G.rett(A.X(cx-semi),A.Y(cy+semi),2*semi*sc,2*semi*sc,{col:CARTA,sp:4}); G.rett(A.X(cx-semi),A.Y(cy+semi),2*semi*sc,2*semi*sc,{sp:2});
+  G.fineRitaglio();
+  G.testo('Ω',A.X(0),A.Y(0),{dim:16,all:'center',base:'middle'});
+  if(!v) G.testo('fluido in quiete',b.x+8,b.y+b.h-10,{dim:14});
+  else if(S.op.rot) G.testo('giri '+(GIRO/(2*Math.PI)).toFixed(2),b.x+8,b.y+b.h-10,{font:'num',dim:18});
+  if(S.op.part && PART.n){ const tt='t = '+PART.tau.toFixed(1)+' s', tw=G.larghezza(tt,{font:'num',dim:18});
+    G.testo(tt,b.x+b.w-6,b.y+b.h-10,{font:'num',dim:18,all:'right'}); G.cerchio(b.x+b.w-6-tw-12,b.y+b.h-16,3,{riemp:CARTA,sp:2,col:INK}); }
+  // Scala dei livelli.
+  const bx=b.x+b.w+16, bh=Math.min(160,b.h*0.5), by=b.y+(b.h-bh)/2;
+  for(let k=0;k<32;k++){
+    const t=1-(k+0.5)/32; let c;
+    if(S.op.colore){ const a=t<0.5?t*2:1, cc=t<0.5?0:(t-0.5)*2, h2=x=>Math.round(x).toString(16).padStart(2,'0'); c='#'+h2(255+(18-255)*a+(8-18)*cc)+h2(255+(114-255)*a+(48-114)*cc)+h2(255+(182-255)*a+(90-182)*cc); }
+    else { const g=Math.round(255-178*t).toString(16).padStart(2,'0'); c='#'+g+g+g; }
+    G.rett(bx,by+k*bh/32,12,bh/32+0.6,{riemp:c,sp:0});
+  }
+  G.rett(bx,by,12,bh,{sp:2});
+  for(const t of [0,0.5,1]){ const y=by+bh*(1-t); G.linea(bx+12,y,bx+17,y,{sp:2}); G.testo(t===0.5?'0.5':String(t),bx+20,y,{font:'num',dim:17,base:'middle'}); }
+  G.testo('|u|',bx+6,by-8,{dim:14,all:'center',base:'bottom'});
+}
+
+function disegnaParete(G,W,H){
+  const v=S.vista, pv=parametriVista(), h=pv.h, dH=pv.dC/h, m={l:50,r:12,t:10,b:44};
+  const lato=Math.max(40,Math.min(W-m.l-m.r,H-m.t-m.b)), b={x:m.l+(W-m.l-m.r-lato)/2,y:m.t,w:lato,h:lato};
+  const th=pv.theta*Math.PI/180, ct=Math.cos(th), sn=Math.sin(th), semi=1.5*dH+5.5, cx=1.5*dH*ct, cy=1.5*dH*sn;
+  const passoT=semi>9.9?4:2, tk=(c)=>{ const o=[]; for(let q=Math.ceil((c-semi)/passoT)*passoT;q<=c+semi;q+=passoT) o.push(q); return o; };
+  const A=assi(G,b,{xr:[cx-semi,cx+semi],yr:[cy-semi,cy+semi],xl:'(x − x_p)/h',yl:'(y − y_p)/h',xt:tk(cx),yt:tk(cy),yoff:36});
+  const sc=lato/(2*semi), P=Object.assign({},BASE,S.P||leggiControlli());
+  // Origine del reticolo: dal motore se disponibile, altrimenti dai parametri correnti.
+  const mm=Math.round(5/h), x0=v?v.x0:((-(mm>>1))+P.fase[0])*h, y0=v?v.y0:((-(mm>>1))+P.fase[1])*h;
+  const xw=RI*ct, yw=RI*sn;
+  G.ritaglia(b.x,b.y,b.w,b.h);
+  // Nodi cartesiani nella finestra, con la velocità locale.
+  const i0=Math.floor((xw+(cx-semi)*h-x0)/h), i1=Math.ceil((xw+(cx+semi)*h-x0)/h), j0=Math.floor((yw+(cy-semi)*h-y0)/h), j1=Math.ceil((yw+(cy+semi)*h-y0)/h);
+  for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){
+    const X=(x0+i*h-xw)/h, Y=(y0+j*h-yw)/h, px=A.X(X), py=A.Y(Y);
+    if(v && S.op.nodi){ const a=i-v.fin.i0, c=j-v.fin.j0; if(a>=0&&c>=0&&a<v.fin.n&&c<v.fin.n){ const ux=v.fin.ux[c*v.fin.n+a], uy=v.fin.uy[c*v.fin.n+a]; G.linea(px,py,px+ux*0.6*sc,py-uy*0.6*sc,{sp:1}); } }
+    G.rett(px-1.5,py-1.5,3,3,{riemp:INK,sp:0});
+  }
+  // Parete e marcatori.
+  const arco=[]; for(let k=-60;k<=60;k++){ const a=th+k*(semi*2.2*h/RI)/60; arco.push(A.X((RI*Math.cos(a)-xw)/h),A.Y((RI*Math.sin(a)-yw)/h)); }
+  G.spezzata(arco,{col:S.op.colore?ARANCIO:INK,sp:2});
+  const nm=Math.ceil(2*Math.PI*RI/(pv.dsH*h)); let vicino=null, dmin=1e9;
+  for(let k=0;k<nm;k++){
+    const a=2*Math.PI*k/nm, X=(RI*Math.cos(a)-xw)/h, Y=(RI*Math.sin(a)-yw)/h;
+    if(Math.abs(X-cx)>semi+1 || Math.abs(Y-cy)>semi+1) continue;
+    G.cerchio(A.X(X),A.Y(Y),4.5,{riemp:S.op.colore?ARANCIO:INK,sp:2,col:CARTA});
+    const d=Math.hypot(X+4*sn,Y-4*ct); if(d<dmin){ dmin=d; vicino=a; }
+  }
+  if(vicino!==null){   // supporto 4x4 del kernel di un marcatore
+    const gx=(RI*Math.cos(vicino)-x0)/h, gy=(RI*Math.sin(vicino)-y0)/h, ax=(x0+(Math.floor(gx)-1)*h-xw)/h, ay=(y0+(Math.floor(gy)-1)*h-yw)/h;
+    G.rett(A.X(ax-0.3),A.Y(ay+3.3),3.6*sc,3.6*sc,{sp:2,tratto:[6,4],col:S.op.colore?ARANCIO:INK});
+  }
+  // Raggio, sonde e stencil 3x3.
+  G.linea(A.X(0),A.Y(0),A.X((3*dH+1.4)*ct),A.Y((3*dH+1.4)*sn),{sp:1,tratto:[4,4]});
+  for(let j=1;j<=3;j++){
+    const r=RI+j*pv.dC, xi=(r*ct-x0)/h, eta=(r*sn-y0)/h, ic=Math.floor(xi+0.5), kc=Math.floor(eta+0.5);
+    const X=(x0+ic*h-xw)/h, Y=(y0+kc*h-yw)/h;
+    G.rett(A.X(X-1.3),A.Y(Y+1.3),2.6*sc,2.6*sc,{sp:2,col:colTeo()});
+    segno(G,'rombo',A.X(j*dH*ct),A.Y(j*dH*sn),5,false,colTeo());
+    const t=(+(j*dH).toFixed(2))+'h', tx=A.X(X+1.55), ty=A.Y(Y-1.75), tw=G.larghezza(t,{font:'num',dim:18});
+    G.rett(tx-2,ty-10,tw+4,20,{riemp:CARTA,sp:0}); G.testo(t,tx,ty,{font:'num',dim:18,base:'middle'});
+  }
+  G.fineRitaglio();
+  const et=(t,x,y)=>{ const w=G.larghezza(t,{dim:14}); G.rett(x-4,y-10,w+8,20,{riemp:CARTA,sp:2}); G.testo(t,x,y,{dim:14,base:'middle'}); };
+  // Etichette dei due lati della parete, lungo il raggio.
+  et('fluido',Math.min(b.x+b.w-64,Math.max(b.x+6,A.X((3*dH+2.8)*ct)-24)),Math.min(b.y+b.h-14,Math.max(b.y+14,A.Y((3*dH+2.8)*sn))));
+  et('cilindro',Math.min(b.x+b.w-78,Math.max(b.x+6,A.X(-3.2*ct)-30)),Math.min(b.y+b.h-14,Math.max(b.y+14,A.Y(-3.2*sn))));
+}
+
+function disegnaProfilo(G,W,H){
+  const v=S.vista, pv=parametriVista();
+  const Q=cornice(G,W,H,56,[{t:'campo IBM',col:colCalc()},{t:'riferimento analitico',col:colTeo(),tratto:[6,4]},{t:'sonde',linea:false,segno:'rombo',col:colCalc()},{t:'parete U_w',linea:false,segno:'cerchio',pieno:true}]), b=Q.b;
+  const A=assi(G,b,{xr:[0,2.5],yr:[-0.05,1.1],xl:'r [m]',yl:'u_θ [m/s]',xt:[0,0.5,1,1.5,2,2.5],yt:[0,0.25,0.5,0.75,1]});
+  for(const [r,t] of [[RI,'R_i'],[RO,'R_o']]){ G.linea(A.X(r),b.y+(r===RO?b.h*0.72:0),A.X(r),b.y+b.h,{sp:1,tratto:[2,4]}); G.testo(t,A.X(r)+6,A.Y(0.12),{dim:14,base:'middle'}); }
+  const rs=[], us=[]; for(let k=0;k<=250;k++){ const r=0.02+2.4*k/250; rs.push(r); us.push(riferimento(r)); }
+  serie(G,A,rs,us,{col:colTeo(),sp:2,tratto:[6,4]});
+  if(v) serie(G,A,v.rr,v.ur,{col:colCalc(),sp:2});
+  // Riquadro attorno alla parete interna.
+  const h=pv.h, bi={x:b.x+b.w*0.70,y:b.y+4,w:b.w*0.30-4,h:b.h*0.36};
+  G.rett(bi.x-28,bi.y-4,bi.w+32,bi.h+24,{riemp:CARTA,sp:0});
+  const dH=pv.dC/h, xr=[RI-2*h,RI+10.5*h*Math.max(1,dH/3)];
+  const Ai=assi(G,bi,{xr,yr:[0.68,1.06],xt:[RI,RI+pv.dC,RI+2*pv.dC,RI+3*pv.dC],xf:x=>{ const q=(x-RI)/h; return Math.abs(q)<1e-9?'0':(+q.toFixed(2))+'h'; },yt:bi.h<64?[0.7,1]:[0.7,0.8,0.9,1]});
+  G.ritaglia(bi.x,bi.y,bi.w,bi.h);
+  const r2=[], u2=[]; for(let k=0;k<=80;k++){ const r=xr[0]+(xr[1]-xr[0])*k/80; r2.push(r); u2.push(riferimento(r)); }
+  serie(G,Ai,r2,u2,{col:colTeo(),sp:2,tratto:[6,4]});
+  if(v){ serie(G,Ai,v.rz,v.uz,{col:colCalc(),sp:2}); for(let j=0;j<3;j++) segno(G,'rombo',Ai.X(v.sondeR[j]),Ai.Y(v.sondeU[j]),5,false,colCalc()); }
+  segno(G,'cerchio',Ai.X(RI),Ai.Y(C.U),4,true,INK);
+  G.fineRitaglio();
+  G.rett(A.X(xr[0]),A.Y(1.06),A.X(xr[1])-A.X(xr[0]),A.Y(0.68)-A.Y(1.06),{sp:1});
+  Q.leg();
+}
+
+function disegnaRegime(G,W,H){
+  const Rr=risultatoSel(), st=(S.stato==='fermo' && Rr)?Rr.storia.map(r=>({passo:r[0],resU:r[2],resM:r[3]})):S.storia;
+  const Q=cornice(G,W,H,64,[{t:'velocità',col:colCalc(),segno:'cerchio'},{t:'coppia B',col:colTeo(),tratto:[2,3],segno:'quadrato',pieno:true},{t:'tolleranza',tratto:[6,4],sp:1}]), b=Q.b;
+  const np=st.length?st[st.length-1].passo:0, tol=(S.P||BASE).tol;
+  const xm=Math.max(25,Math.ceil((np+2)/5)*5);
+  const A=assi(G,b,{xr:[0,xm],yr:[Math.min(1e-10,tol/100),1e4],ylog:true,xl:'passo temporale',yl:'incremento adimensionale',ylc:'incremento',yoff:52});
+  G.linea(b.x,A.Y(tol),b.x+b.w,A.Y(tol),{sp:1,tratto:[6,4]});
+  if(st.length){
+    const xs=st.map(r=>r.passo), fitto=st.length>60;
+    serie(G,A,xs,st.map(r=>r.resU),{col:colCalc(),sp:2,segno:fitto?null:'cerchio',pieno:false,r:3.5,positivo:true});
+    serie(G,A,xs,st.map(r=>r.resM),{col:colTeo(),sp:2,tratto:[2,3],segno:fitto?null:'quadrato',pieno:true,r:3,positivo:true});
+  }
+  Q.leg();
+}
+
+const risultatoSel=()=>S.risultati.find(r=>r.k===S.sel)||null;
+function disegnaLocale(G,W,H){
+  const R=risultatoSel(), col=colCalc();
+  const Q=cornice(G,W,H,60,[{t:'inviluppo a q = 256',col,sp:2},{t:'media angolare',col:colTeo(),tratto:[6,4]},{t:'massimo arricchito',linea:false,segno:'triangolo',pieno:true}]), b=Q.b;
+  if(!R){ assi(G,b,{xr:[0,360],yr:[-0.6,0.1],xl:'θ [gradi]',yl:'e [%]',xt:[0,90,180,270,360]}); G.testo('Disponibile al termine di un livello.',b.x+b.w/2,b.y+b.h/2,{dim:14,all:'center'}); return; }
+  const L=R.l, fine=L.righe[L.righe.length-1], lo=L.minArr, hi=L.maxArr, mg=0.08*(hi-lo||1);
+  const A=assi(G,b,{xr:[0,360],yr:[Math.min(lo-mg,0),Math.max(hi+mg,0)],xl:'θ [gradi]',yl:'e [%]',xt:[0,45,90,135,180,225,270,315,360],yoff:48});
+  G.ritaglia(b.x,b.y,b.w,b.h);
+  const nb=L.inviluppo.lo.length;
+  for(let k=0;k<nb;k++){ const x=A.X(360*(k+0.5)/nb), y1=A.Y(L.inviluppo.lo[k]), y2=A.Y(L.inviluppo.hi[k]); G.linea(x,Math.min(y1,y2)-0.5,x,Math.max(y1,y2)+0.5,{sp:1,col}); }
+  G.fineRitaglio();
+  G.linea(b.x,A.Y(0),b.x+b.w,A.Y(0),{sp:1});
+  G.linea(b.x,A.Y(fine.media_pct),b.x+b.w,A.Y(fine.media_pct),{sp:2,tratto:[6,4],col:colTeo()});
+  segno(G,'triangolo',A.X(L.thetaArricchito),A.Y(L.valArr),6,true,INK);
+  Q.leg();
+}
+function disegnaPicco(G,W,H){
+  const R=risultatoSel(), col=colCalc();
+  const Q=cornice(G,W,H,60,[{t:'q = 256',linea:false,segno:'quadrato',pieno:true,col},{t:'q = 1',linea:false,segno:'cerchio',col:colTeo()}]), b=Q.b;
+  if(!R){ assi(G,b,{xr:[-2.5,2.5],yr:[-0.6,0],xl:'arco dal picco [h]',yl:'e [%]'}); return; }
+  const p=R.l.picco; let lo=Infinity, hi=-Infinity; for(const v of p.e){ if(v<lo) lo=v; if(v>hi) hi=v; }
+  const mg=0.08*(hi-lo||1), A=assi(G,b,{xr:[-2.5,2.5],yr:[lo-mg,hi+mg],xl:'arco dal picco [h]',yl:'e [%]',xt:[-2,-1,0,1,2],yoff:48});
+  G.ritaglia(b.x,b.y,b.w,b.h);
+  for(let k=0;k<p.x.length;k++) G.rett(A.X(p.x[k])-1,A.Y(p.e[k])-1,2,2,{riemp:col,sp:0});
+  for(let k=0;k<p.bx.length;k++) segno(G,'cerchio',A.X(p.bx[k]),A.Y(p.be[k]),4.5,false,colTeo());
+  G.fineRitaglio();
+  Q.leg();
+}
+const LIVELLI=[16,32,64,128,192,256,384,512,768,1024];
+function disegnaConv(G,W,H){
+  const tab=S.tabConv, cc=colCalc();
+  const calc=S.risultati.filter(r=>diBase(r.P) && r.P.dsH===2), xs=calc.map(r=>r.P.N);
+  const rN=LIVELLI.filter(n=>REF.abc[n]), art=k=>rN.map(n=>REF.abc[n][k]===undefined?NaN:REF.abc[n][k]);
+  const xt=W<520?[16,64,256,1024]:[16,32,64,128,256,512,1024], tratti=[null,[8,4],[2,3],[8,3,2,3]];
+  if(tab==='massimo'){
+    const voci=[{t:'massimo di |e|',segno:'triangolo',pieno:true,col:cc},{t:'|media|',segno:'cerchio',pieno:true,tratto:[6,4],col:cc},{t:'RMS a media sottratta',segno:'quadrato',pieno:true,tratto:[2,3],col:cc}];
+    if(S.op.rif) voci.push({t:'articolo',sp:1,tratto:[1,3],segno:'cerchio'});
+    const Q=cornice(G,W,H,64,voci), b=Q.b, nl=[256,384,512,768,1024], rl=k=>nl.map(n=>REF.locale[n][k]);
+    const A=assi(G,b,{xr:[12,1400],yr:[0.03,1],xlog:true,ylog:true,xt,xf:String,yt:[0.03,0.1,0.3,1],yf:String,xl:'passi N nell\'intercapedine',yl:'errore [%]',yoff:52,griglia:true});
+    if(S.op.rif){
+      serie(G,A,nl,rl('Earr'),{sp:1,tratto:[1,3],segno:'triangolo',r:3});
+      serie(G,A,nl,rl('media').map(Math.abs),{sp:1,tratto:[1,3],segno:'cerchio',r:3});
+      serie(G,A,nl,rl('sigma'),{sp:1,tratto:[1,3],segno:'quadrato',r:3});
+    }
+    serie(G,A,xs,calc.map(r=>r.l.arricchito),{col:cc,sp:2,segno:'triangolo',pieno:true,r:5,positivo:true});
+    serie(G,A,xs,calc.map(r=>Math.abs(r.l.righe[8].media_pct)),{col:cc,sp:2,tratto:[6,4],segno:'cerchio',pieno:true,r:4.5,positivo:true});
+    serie(G,A,xs,calc.map(r=>r.l.righe[8].sigma_pct),{col:cc,sp:2,tratto:[2,3],segno:'quadrato',pieno:true,r:4,positivo:true});
+    Q.leg(); return;
+  }
+  const defs=tab==='coppia'
+    ?[['E_A','A · dati esatti, con parete','cerchio'],['E_B','B · IBM, con parete','quadrato'],['E_C','C · IBM, tre sonde','rombo'],['E_C_esatto','tre sonde su dati esatti','triangolo']]
+    :[['E_C','C · coppia','rombo'],['Etau_max_C','C · massimo dello sforzo (q = 1)','quadrato'],['E_sens','sonde a distanza variabile · coppia','cerchio'],['Etau_max_sens','distanza variabile · massimo','triangolo']];
+  const voci=defs.map((d,i)=>({t:d[1],segno:d[2],pieno:true,tratto:tratti[i],col:cc}));
+  if(S.op.rif) voci.push({t:'articolo',sp:1,tratto:[1,3],segno:'cerchio'});
+  const Q=cornice(G,W,H,64,voci), b=Q.b;
+  const A=assi(G,b,{xr:[12,1400],yr:tab==='coppia'?[1e-6,1]:[1e-4,1e-1],xlog:true,ylog:true,xt,xf:String,xl:'passi N nell\'intercapedine',yl:'errore relativo',yoff:52,griglia:true});
+  defs.forEach((d,i)=>{
+    if(S.op.rif) serie(G,A,rN,art(d[0]),{sp:1,tratto:[1,3],segno:d[2],r:3,positivo:true});
+    serie(G,A,xs,calc.map(r=>r.m[d[0]]),{col:cc,sp:2,tratto:tratti[i],segno:d[2],pieno:true,r:5,positivo:true});
+  });
+  Q.leg();
+}
+
+const FIG={
+  campo:{cv:'c-campo',f:disegnaCampo,W:720,H:700},
+  parete:{cv:'c-parete',f:disegnaParete,W:720,H:700},
+  profilo:{cv:'c-profilo',f:disegnaProfilo,W:860,H:620},
+  regime:{cv:'c-regime',f:disegnaRegime,W:860,H:620},
+  locale:{cv:'c-locale',f:disegnaLocale,W:1100,H:460},
+  picco:{cv:'c-picco',f:disegnaPicco,W:520,H:440},
+  conv:{cv:'c-conv',f:disegnaConv,W:1100,H:520}
+};
+function disegnaFigura(k){
+  const dpr=window.devicePixelRatio||1;
+  {
+    const cv=$(FIG[k].cv); cv.style.width='100%';
+    const W=Math.max(200,Math.floor(cv.clientWidth)), H=Math.max(k==='conv'?340:(k==='campo'||k==='parete'?240:300),Math.round(W*parseFloat(cv.dataset.ratio)));
+    cv.style.height=H+'px';
+    if(cv.width!==Math.round(W*dpr) || cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+    const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=CARTA; ctx.fillRect(0,0,W,H);
+    FIG[k].f(PennaCanvas(ctx),W,H);
+  }
+}
+function ridisegna(){ for(const k in FIG) disegnaFigura(k); }
+let inAttesa=false;
+let REV=0;   // cambia a ogni aggiornamento dei dati mostrati: i pannelli fermi della ripresa si ridisegnano solo allora
+function pianifica(){ REV++; if(inAttesa) return; inAttesa=true; requestAnimationFrame(()=>{ inAttesa=false; ridisegna(); }); }
+new ResizeObserver(pianifica).observe(document.querySelector('.lavoro'));
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(pianifica);
+
+// ============================================================ Tabelle
+function tabella(el,teste,righe){
+  el.textContent='';
+  const th=document.createElement('thead'), tr=document.createElement('tr');
+  for(const t of teste){ const c=document.createElement('th'); c.textContent=t; if(/[0-9]/.test(t)) c.className='cifre'; tr.appendChild(c); }
+  th.appendChild(tr); el.appendChild(th);
+  const tb=document.createElement('tbody');
+  for(const r of righe){ const row=document.createElement('tr'); if(r.cls) row.className=r.cls; for(const v of r.v){ const c=document.createElement('td'); c.textContent=v; row.appendChild(c); } tb.appendChild(row); }
+  el.appendChild(tb);
+}
+function refCoppia(R){
+  if(R.P.dt!==0.2 || R.P.fase[0]!==0.37 || R.P.quad!==2 || R.P.dH!==3 || R.P.tol!==1e-8) return null;
+  if(R.P.dsH===2) return REF.abc[R.P.N]||null;
+  return REF.kappa.find(x=>x.N===R.P.N && x.kappa===R.P.dsH)||null;
+}
+function aggiornaTabelle(){
+  const t=$('t-ris'), R=S.risultati, tab=S.tabRis; let teste, righe=[], nota='';
+  const cls=r=>r.k===S.sel?'sel':'';
+  if(tab==='coppia'){
+    teste=['Livello','passi','M′ C [N]','E A [%]','E B [%]','E C [%]','E C esatto [%]','E d var. [%]','max |e| [%]','|ΔM′ C| [N]'];
+    for(const r of R){ const a=refCoppia(r);
+      righe.push({cls:cls(r),v:[r.etichetta,r.m.passi,f(r.m.M_C,6),pct(r.m.E_A),pct(r.m.E_B,3),pct(r.m.E_C),pct(r.m.E_C_esatto),pct(r.m.E_sens),pct(r.m.Etau_max_C),a?fe(Math.abs(r.m.M_C-a.M_C),1):'—']});
+      if(a && S.op.rif) righe.push({cls:'art',v:['  articolo',a.passi||'—',f(a.M_C,6),pct(a.E_A),pct(a.E_B,3),pct(a.E_C),pct(a.E_C_esatto),pct(a.E_sens),pct(a.Etau_max_C),'']});
+    }
+    nota='Errori relativi rispetto a M′ = −16π/3 N. «E d var.» usa le sonde a distanza variabile, «max |e|» è il massimo dello sforzo sulla quadratura di base. L\'ultima colonna è lo scarto di M′ C dal valore archiviato dell\'articolo, quando la configurazione coincide.';
+  } else if(tab==='scomp'){
+    teste=['Livello','100 ε rad','1e8 ε int','100 ε campo','N ε campo','100 ε totale','e1/h','e2/h','e3/h'];
+    for(const r of R) righe.push({cls:cls(r),v:[r.etichetta,f(100*r.m.eps_rad,4),f(1e8*r.m.eps_int,3),f(100*r.m.eps_campo,4),f(r.m.N_eps_campo,4),f(100*r.m.eps_tot,4),f(r.m.bias_C_1_su_h,4),f(r.m.bias_C_2_su_h,4),f(r.m.bias_C_3_su_h,4)]});
+    nota='Scomposizione dell\'errore con segno della coppia C (tabella 3). Le ultime tre colonne sono le medie angolari dell\'errore di velocità alle sonde, in unità di h.';
+  } else if(tab==='locale'){
+    teste=['Livello','E 1','E 16','E 256','Ê','θ̂ [gradi]','media','RMS centr.','minimo','massimo','salto IBM','salto esatto'];
+    for(const r of R){ const L=r.l, q=k=>L.righe[k], a=(diBase(r.P)&&r.P.dsH===2)?REF.locale[r.P.N]:null;
+      righe.push({cls:cls(r),v:[r.etichetta,f(q(0).max_pct,5),f(q(4).max_pct,5),f(q(8).max_pct,5),f(L.arricchito,5),f(L.thetaArricchito,3),f(q(8).media_pct,5),f(q(8).sigma_pct,4),f(L.minArr,5),f(L.maxArr,5),f(L.lato.salto,4),fe(L.lato.saltoEsatto,2)]});
+      if(a && S.op.rif) righe.push({cls:'art',v:['  articolo',f(a.E1,5),f(a.E16,5),f(a.E256,5),f(a.Earr,5),f(a.theta,3),f(a.media,5),f(a.sigma,4),f(a.minimo,5),f(a.massimo,5),f(a.salto,4),fe(a.saltoEsatto,2)]});
+    }
+    nota='Errore locale dello sforzo in punti percentuali (tabelle 6, 7 e 8). Ê include i lati dei cambi di stencil. L\'articolo riporta questi valori da N = 256.';
+  } else {
+    teste=['Livello','marcatori','aderenza','diverg.','res. u','res. M','L2 di u [%]','E reaz. [%]','calcolo [s]'];
+    for(const r of R) righe.push({cls:cls(r),v:[r.etichetta,r.m.nInt+' + '+r.m.nEst,fe(r.m.slip_rel,1),fe(r.m.div_adim,1),fe(r.m.residuo_u,1),fe(r.m.residuo_M,1),pct(r.m.errore_u_L2_rel,3),pct(r.m.E_reazione,3),f(r.m.tPassi,1)]});
+    nota='Marcatori sul cilindro interno e su quello esterno, difetto di aderenza e divergenza adimensionali, residui al regime, errore della velocità nell\'intercapedine, coppia della reazione del vincolo e tempo dei passi temporali.';
+  }
+  tabella(t,teste,righe); $('t-nota').textContent=R.length?nota:'I risultati compaiono al termine di ogni livello.';
+  $('i-tab').textContent=R.length+(R.length===1?' livello':' livelli');
+  // Tabella dell'infittimento angolare per il livello selezionato.
+  const Rs=risultatoSel();
+  if(Rs){
+    const rr=Rs.l.righe.filter(x=>[1,4,16,64,256].includes(x.q)).map(x=>({v:['q = '+x.q,x.n_angoli,f(x.max_pct,5),f(x.theta_deg,3),f(x.media_pct,5),f(x.sigma_pct,4),f(x.max_sfas_min_pct,5)+' – '+f(x.max_sfas_max_pct,5),f(x.max_esatto_pct,5)]}));
+    rr.push({cls:'art',v:['lati dei cambi',Rs.l.lato.n,f(Rs.l.lato.max,5),f(Rs.l.lato.theta,3),'','','',f(Rs.l.lato.maxEsatto,5)]});
+    tabella($('t-q'),['Griglia','angoli','max |e| [%]','θ [gradi]','media [%]','RMS centr. [%]','griglie sfasate [%]','dati esatti [%]'],rr);
+  } else $('t-q').textContent='';
+}
+function aggiornaElenco(){
+  const s=$('sel-run'); s.textContent='';
+  for(const r of S.risultati){ const o=document.createElement('option'); o.value=r.k; o.textContent=r.etichetta; s.appendChild(o); }
+  if(S.sel) s.value=S.sel;
+}
+$('sel-run').addEventListener('change',()=>{ S.sel=$('sel-run').value; aggiorna(); });
+function segnaSchede(){
+  for(const [id,k] of [['tab-conv','tabConv'],['tab-ris','tabRis']]) for(const bt of $(id).children) bt.setAttribute('aria-selected',bt.dataset.tab===S[k]?'true':'false');
+}
+for(const [id,k] of [['tab-conv','tabConv'],['tab-ris','tabRis']]) $(id).addEventListener('click',e=>{ const bt=e.target.closest('[role=tab]'); if(!bt) return; S[k]=bt.dataset.tab; segnaSchede(); aggiorna(); });
+
+// ============================================================ Aggiornamento dell'interfaccia
+const NOMI_FASE={griglia:'griglia e operatori',nuclei:'nuclei di Green',mobilita:'matrice di mobilità',cholesky:'fattorizzazione di Cholesky', sosta:'regime raggiunto'};
+function aggiorna(){
+  const corre=S.stato!=='fermo', P=S.P||Object.assign({},BASE,leggiControlli()), u=S.ultimo;
+  $('b-avvia').disabled=corre; $('b-pausa').disabled=!(S.stato==='corre'||S.stato==='pausa'); $('b-annulla').disabled=!corre; $('b-passo').disabled=S.stato!=='pausa';
+  $('b-pausa').textContent=S.stato==='pausa'?'Riprendi':'Pausa';
+  $('es-info').textContent={fermo:'fermo',prepara:'preparazione',corre:'in corso',pausa:'in pausa'}[S.stato];
+  let frac=0, testo=S.messaggio;
+  if(S.stato==='prepara' && S.prep){ const base={griglia:0,nuclei:0.02,mobilita:0.04,cholesky:0.14,sosta:1}[S.prep.fase]||0, amp={griglia:0.02,nuclei:0.02,mobilita:0.10,cholesky:0.36}[S.prep.fase]||0;
+    frac=base+amp*(S.prep.frac||0); testo=etichetta(P)+' · '+(NOMI_FASE[S.prep.fase]||S.prep.fase)+' '+Math.round(100*(S.prep.frac||0))+'%'+(S.info?' · '+S.info.n2+' incognite':''); }
+  else if(corre){ const res=u?Math.max(u.resU,u.resM):10, a=Math.log10(10), z=Math.log10(P.tol);
+    frac=0.5+0.5*Math.max(0,Math.min(1,(Math.log10(res)-a)/(z-a)));
+    testo=etichetta(P)+(S.coda.length>1?' ('+(S.indice+1)+' di '+S.coda.length+')':'')+(u?' · passo '+u.passo+' · residuo '+fe(Math.max(u.resU,u.resM),1):' · avvio dalla quiete'); }
+  else if(S.risultati.length) frac=1;
+  $('es-barra').style.width=(100*frac).toFixed(1)+'%'; $('es-stato').textContent=testo;
+  const Rs=risultatoSel(), {MC,MB}=coppiaCorrente();
+  const rel=M=>M===null?null:Math.abs(M-M_ES)/Math.abs(M_ES);
+  $('g-mc').textContent=f(MC,4); $('g-ec').textContent=pct(rel(MC),4); $('g-eb').textContent=pct(rel(MB),2);
+  $('g-et').textContent=(!corre && Rs)?f(Rs.l.arricchito,4):'—';
+  $('st-n').textContent=S.vista?S.vista.N:P.N; $('st-p').textContent=S.vista?S.vista.passo:0; $('st-t').textContent=(S.vista?S.vista.t:0).toFixed(2)+' s'; $('st-e').textContent=MC===null?'—':pct(rel(MC),4)+' %';
+  $('i-campo').textContent='|u| [m/s] · N = '+(S.vista?S.vista.N:P.N);
+  $('i-parete').textContent='unità h · θ = '+S.theta+'°';
+  $('i-regime').textContent=u?('passo '+u.passo):'residui';
+  $('i-locale').textContent=Rs?('Ê = '+f(Rs.l.arricchito,4)+' % a '+f(Rs.l.thetaArricchito,2)+'°'):'e [%]';
+  aggiornaTabelle(); pianifica(); istantanea();
+}
+
+// ============================================================ Salvataggi: figure, tabelle, video
+const scaricamenti=(window.claude && window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+async function salva(nome,blob){
+  // Nella pagina pubblicata i file passano dal servizio di salvataggio; altrove dal collegamento di scaricamento.
+  const d=await Promise.race([scaricamenti,new Promise(r=>setTimeout(()=>r(null),(window.claude && window.claude.use)?8000:0))]);
+  if(d){
+    try{ await d.save({filename:nome,data:blob}); S.messaggio='Salvato: '+nome; aggiorna(); return true; }
+    catch(err){ S.messaggio='File non salvato ('+((err&&(err.code||err.message))||'rifiutato')+').'; aggiorna(); return false; }
+  }
+  const a=document.createElement('a'), url=URL.createObjectURL(blob); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  S.messaggio='File pronto: '+nome; aggiorna(); return true;
+}
+const suffisso=()=>'-N'+(S.vista?S.vista.N:(S.P||BASE).N);
+function esportaPNG(nome){
+  const F=FIG[nome], sc=300/96, cv=document.createElement('canvas'); cv.width=Math.round(F.W*sc); cv.height=Math.round(F.H*sc);
+  const ctx=cv.getContext('2d'); ctx.setTransform(sc,0,0,sc,0,0); ctx.fillStyle=CARTA; ctx.fillRect(0,0,F.W,F.H); F.f(PennaCanvas(ctx),F.W,F.H);
+  return new Promise(r=>cv.toBlob(b=>{ salva('couette-'+nome+suffisso()+'.png',b).then(r); },'image/png'));
+}
+function esportaPDF(nome){ const F=FIG[nome], G=PennaPDF(F.W,F.H); F.f(G,F.W,F.H); return salva('couette-'+nome+suffisso()+'.pdf',G.chiudi()); }
+function esportaCSV(){
+  if(!S.risultati.length){ S.messaggio='Nessun risultato da esportare.'; aggiorna(); return; }
+  const campi=['N','h','dt','passi','dsH','quad','dH','nInt','nEst','M_A','M_B','M_C','M_C_esatto','M_sens','E_A','E_B','E_C','E_C_esatto','E_sens','Etau_max_C','Etau_max_C_esatto','Etau_max_sens','eps_rad','eps_int','eps_campo','N_eps_campo',
+    'bias_C_1_su_h','bias_C_2_su_h','bias_C_3_su_h','M_reazione_IBM','errore_u_L2_rel','slip_rel','div_adim','residuo_u','residuo_M'];
+  const loc=['E_1','E_16','E_256','E_arricchito','theta_arricchito_gradi','media_pct','rms_centrato_pct','min_pct','max_pct','salto_max_pct','salto_max_esatto_pct'];
+  let t=campi.concat(['fase_x','fase_y'],loc).join(',')+'\n';
+  for(const r of S.risultati){ const L=r.l, q=k=>L.righe[k];
+    t+=campi.map(k=>r.m[k]===undefined?'':r.m[k]).concat([r.P.fase[0],r.P.fase[1],q(0).max_pct,q(4).max_pct,q(8).max_pct,L.arricchito,L.thetaArricchito,q(8).media_pct,q(8).sigma_pct,L.minArr,L.maxArr,L.lato.salto,L.lato.saltoEsatto]).join(',')+'\n'; }
+  salva('couette-risultati.csv',new Blob([t],{type:'text/csv'}));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-png],[data-pdf]'); if(!b) return;
+  if(b.dataset.png) esportaPNG(b.dataset.png).then(()=>{ if(b.dataset.png==='locale') esportaPNG('picco'); });
+  else { esportaPDF(b.dataset.pdf).then(()=>{ if(b.dataset.pdf==='locale') esportaPDF('picco'); }); }
+});
+
+// ---- Registrazione video su una tela composta
+const REC={mr:null, cv:null, ctx:null, timer:null, pezzi:[], mime:'', ultimo:null, attesa:false, fondo:null, chiave:'', tDis:0, durata:0};
+function riquadro(ctx,x,y,w,h,titolo,fig){
+  ctx.fillStyle=CARTA; ctx.fillRect(x,y,w,h); ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.strokeRect(x+1,y+1,w-2,h-2);
+  ctx.fillStyle=INK; for(let k=3;k<22;k+=4) ctx.fillRect(x+2,y+k,w-4,2);
+  ctx.font='16px "Pixelify Sans","Trebuchet MS",sans-serif'; const tw=ctx.measureText(titolo).width;
+  ctx.fillStyle=CARTA; ctx.fillRect(x+10,y+2,tw+16,22); ctx.fillStyle=INK; ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillText(titolo,x+18,y+13);
+  ctx.fillRect(x+2,y+24,w-4,2);
+  if(fig){ ctx.save(); ctx.translate(x+8,y+32); ctx.beginPath(); ctx.rect(0,0,w-16,h-40); ctx.clip(); fig(PennaCanvas(ctx),w-16,h-40); ctx.restore(); }
+}
+function disegnaComposito(){
+  const W=REC.cv.width, H=REC.cv.height, k=W/1280, chiaveFondo=[REV,$('r-anim').checked,$('r-graf').checked,$('r-val').checked].join();
+  if(REC.chiave!==chiaveFondo){ REC.chiave=chiaveFondo; disegnaFondo(REC.fondo.getContext('2d'),W,k); }
+  REC.ctx.setTransform(1,0,0,1,0,0); REC.ctx.drawImage(REC.fondo,0,0);
+  if($('r-anim').checked){ REC.ctx.setTransform(k,0,0,k,0,0); riquadro(REC.ctx,12,54,Math.round(656*0.98),656,'Campo di velocità',disegnaCampo); }
+}
+function disegnaFondo(ctx,W,k){
+  ctx.setTransform(k,0,0,k,0,0); const w=1280, h=720;
+  ctx.fillStyle=CARTA; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle=INK; ctx.font='20px "Pixelify Sans","Trebuchet MS",sans-serif'; ctx.textBaseline='middle'; ctx.textAlign='left';
+  ctx.fillText('COUETTE CILINDRICO · IMMERSED BOUNDARY · TRE SONDE',16,22);
+  ctx.font='22px "VT323","Courier New",monospace'; ctx.textAlign='right'; ctx.fillText('Biagio Raucci',w-16,22);
+  ctx.fillRect(0,42,w,2);
+  const anim=$('r-anim').checked, graf=$('r-graf').checked, val=$('r-val').checked, y0=54, hh=h-y0-10;
+  const valori=(x,y,ww,hv)=>{
+    riquadro(ctx,x,y,ww,hv,'Valori',null);
+    const P=S.P||BASE, u=S.ultimo, {MC,MB}=coppiaCorrente(), rel=M=>M===null?'—':(100*Math.abs(M-M_ES)/Math.abs(M_ES)).toFixed(4)+' %';
+    const righe=[['livello',etichetta(P)],['passo',(S.vista?S.vista.passo:0)+'   t = '+(S.vista?S.vista.t:0).toFixed(2)+' s'],['residuo',u?fe(Math.max(u.resU,u.resM),2):'—'],['M′ C',MC===null?'—':MC.toFixed(5)+' N'],['errore C',rel(MC)],['errore B',rel(MB)]];
+    ctx.textBaseline='middle';
+    righe.forEach((r,i)=>{ const yy=y+44+i*((hv-52)/righe.length); ctx.textAlign='left'; ctx.font='15px "Pixelify Sans","Trebuchet MS",sans-serif'; ctx.fillStyle=INK; ctx.fillText(r[0],x+14,yy);
+      ctx.textAlign='right'; ctx.font='22px "VT323","Courier New",monospace'; ctx.fillText(r[1],x+ww-14,yy); });
+  };
+  const finale=S.regime && risultatoSel();
+  if(anim && graf){
+    const lw=Math.round(hh*0.98);   // il campo si disegna a parte
+    const x=12+lw+10, ww=w-x-12, hv=val?168:0, hg=(hh-hv-(val?10:0)-10)/2;
+    if(val) valori(x,y0,ww,hv);
+    const yg=y0+hv+(val?10:0);
+    riquadro(ctx,x,yg,ww,hg,'Verso il regime',disegnaRegime);
+    riquadro(ctx,x,yg+hg+10,ww,hg,finale?'Sforzo locale · prova C':'Profilo radiale',finale?disegnaLocale:disegnaProfilo);
+  } else if(anim){
+    const lw=Math.round(hh*0.98);   // il campo si disegna a parte
+    const x=12+lw+10, ww=w-x-12, hv=val?168:0;
+    if(val) valori(x,y0,ww,hv);
+    riquadro(ctx,x,y0+hv+(val?10:0),ww,hh-hv-(val?10:0),'Parete interna',disegnaParete);
+  } else {
+    const hv=val?150:0, yg=y0+hv+(val?10:0), hg=(h-yg-10-10)/2, ww=(w-24-10)/2;
+    if(val) valori(12,y0,w-24,hv);
+    if(graf){ riquadro(ctx,12,yg,ww,hg,'Verso il regime',disegnaRegime); riquadro(ctx,12+ww+10,yg,ww,hg,'Profilo radiale',disegnaProfilo);
+      riquadro(ctx,12,yg+hg+10,ww,hg,'Sforzo locale · prova C',disegnaLocale); riquadro(ctx,12+ww+10,yg+hg+10,ww,hg,'Convergenza',disegnaConv); }
+  }
+}
+// La ripresa comincia quando la simulazione è pronta a partire dalla quiete; la preparazione non viene registrata.
+function avviaRegistrazione(){
+  if(REC.mr || REC.attesa) return;
+  if(typeof MediaRecorder==='undefined' || !HTMLCanvasElement.prototype.captureStream){ S.messaggio='Questo browser non consente la registrazione video.'; aggiorna(); return; }
+  REC.attesa=true; statoRec(); $('rec-info').textContent='in attesa';
+  if(+$('p-rit').value<150){ $('p-rit').value=150; $('o-rit').textContent='150 ms'; invia({cmd:'ritmo',ms:150}); }
+  if(S.stato==='fermo') avvia(); else if(S.vista) iniziaRipresa();
+}
+function iniziaRipresa(){
+  REC.attesa=false;
+  const [W,H]=$('r-fmt').value.split('x').map(Number), tela=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; return c; };
+  REC.cv=tela(); REC.fondo=tela(); REC.chiave=''; REC.ctx=REC.cv.getContext('2d');
+  REC.mime=['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1.42E01E','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  disegnaComposito();
+  try{ REC.mr=new MediaRecorder(REC.cv.captureStream(30),REC.mime?{mimeType:REC.mime,videoBitsPerSecond:W>1300?12e6:8e6}:undefined); }
+  catch(err){ REC.mr=null; statoRec(); S.messaggio='Registrazione non disponibile: '+err.message; aggiorna(); return; }
+  REC.pezzi=[]; REC.mr.ondataavailable=e=>{ if(e.data && e.data.size) REC.pezzi.push(e.data); };
+  REC.mr.onstop=()=>{ const est=REC.mime.indexOf('mp4')>=0?'mp4':'webm'; const b=new Blob(REC.pezzi,{type:REC.mime||'video/webm'}); REC.mr=null; clearInterval(REC.timer); statoRec(); if(!b.size) return;
+    REC.ultimo={nome:'couette-simulazione.'+est,blob:b}; $('b-salva').hidden=false; $('rec-info').textContent=(b.size/1048576).toFixed(1)+' MB';
+    salva(REC.ultimo.nome,b).then(ok=>{ if(!ok){ S.messaggio='Video pronto: premi «Salva video».'; aggiorna(); } }); };
+  REC.mr.start(500); REC.durata=0; REC.tDis=performance.now();
+  // Se la scheda passa in secondo piano il ciclo di animazione si ferma: si continua a ridisegnare più di rado.
+  REC.timer=setInterval(()=>{ if(REC.mr && REC.mr.state==='recording' && performance.now()-REC.tDis>400) fotogramma(performance.now()); },250);
+  statoRec();
+}
+function fotogramma(t){
+  REC.durata+=Math.max(0,Math.min(1000,t-REC.tDis)); REC.tDis=t; disegnaComposito();
+  const s=(REC.durata/1000).toFixed(0)+' s'; if($('rec-info').textContent!==s) $('rec-info').textContent=s;
+}
+function sospendiRipresa(){ if(REC.mr && REC.mr.state==='recording') try{ REC.mr.pause(); }catch(err){} }
+function avviaOriprendi(){
+  if(REC.attesa) iniziaRipresa();
+  else if(REC.mr && REC.mr.state==='paused'){ REC.tDis=performance.now(); disegnaComposito(); try{ REC.mr.resume(); }catch(err){} }
+}
+function fermaRegistrazione(){ if(REC.attesa){ REC.attesa=false; statoRec(); } if(REC.mr && REC.mr.state!=='inactive') REC.mr.stop(); }
+function statoRec(){ const on=!!REC.mr || REC.attesa; $('b-rec').disabled=on; $('b-stop').disabled=!on; $('st-rec').hidden=!REC.mr; if(!on) $('rec-info').textContent=REC.ultimo?(REC.ultimo.blob.size/1048576).toFixed(1)+' MB':'pronta'; }
+function fineCoda(){
+  if(REC.attesa) fermaRegistrazione();
+  const mr=REC.mr; if(!mr || !$('r-auto').checked) return;
+  setTimeout(()=>{ if(REC.mr===mr) fermaRegistrazione(); },mr.state==='paused'?0:1000*(+$('r-coda').value));
+}
+$('b-rec').onclick=avviaRegistrazione; $('b-stop').onclick=fermaRegistrazione;
+$('b-salva').onclick=()=>{ if(REC.ultimo) salva(REC.ultimo.nome,REC.ultimo.blob); };
+
+// ============================================================ Menu, dialoghi, tastiera
+function chiudiMenu(){ for(const b of document.querySelectorAll('.menu>button')){ b.setAttribute('aria-expanded','false'); b.nextElementSibling.hidden=true; } }
+$('menubar').addEventListener('click',e=>{
+  const capo=e.target.closest('.menu>button');
+  if(capo){ const aperto=capo.getAttribute('aria-expanded')==='true'; chiudiMenu(); if(!aperto){ capo.setAttribute('aria-expanded','true'); capo.nextElementSibling.hidden=false; } e.stopPropagation(); return; }
+  const voce=e.target.closest('.mlist button'); if(!voce) return;
+  chiudiMenu();
+  if(voce.dataset.caso){ scegliCaso(voce.dataset.caso,true); istantanea(); }
+  else if(voce.dataset.op){ S.op[voce.dataset.op]=!S.op[voce.dataset.op]; if(voce.dataset.op==='colore' && S.op.colore) S.op.retino=false; if(voce.dataset.op==='retino' && S.op.retino) S.op.colore=false; segnaOpzioni(); aggiorna(); }
+  else azione(voce.dataset.az);
+});
+document.addEventListener('click',e=>{ if(!e.target.closest('.menu')) chiudiMenu(); const a=e.target.closest('.esp [data-az]'); if(a) azione(a.dataset.az); });
+function segnaOpzioni(){ for(const b of document.querySelectorAll('[data-op]')){ b.setAttribute('aria-checked',S.op[b.dataset.op]?'true':'false'); b.querySelector('.spunta').textContent=S.op[b.dataset.op]?'x':''; }
+  $('q-on').checked=S.op.part; $('q-scie').checked=S.op.scie; }
+$('q-on').addEventListener('change',()=>{ S.op.part=$('q-on').checked; segnaOpzioni(); aggiorna(); });
+$('q-scie').addEventListener('change',()=>{ S.op.scie=$('q-scie').checked; segnaOpzioni(); aggiorna(); });
+$('p-part').addEventListener('change',()=>{ const c=PART.coda; seminaParticelle(); PART.coda=c; aggiorna(); });
+$('b-semina').onclick=()=>{ const c=PART.coda; seminaParticelle(); PART.coda=c; $('q-info').textContent='t = 0.0 s'; aggiorna(); };
+$('p-vel').addEventListener('input',()=>{ $('o-vel').textContent='× '+(+$('p-vel').value).toFixed(2); istantanea(); });
+function azione(a){
+  if(a==='avvia') avvia(); else if(a==='pausa') pausa(); else if(a==='passo') unPasso(); else if(a==='annulla') annulla();
+  else if(a==='azzera'){ if(S.stato==='fermo'){ S.risultati=[]; S.sel=null; S.storia=[]; S.ultimo=null; S.messaggio='Risultati azzerati.'; aggiornaElenco(); aggiorna(); } }
+  else if(a==='csv') esportaCSV();
+  else if(a==='png-tutte'){ (async()=>{ for(const k in FIG) await esportaPNG(k); })(); }
+  else if(a==='registra'){ if(REC.mr) fermaRegistrazione(); else avviaRegistrazione(); }
+  else if(a==='info') dialogo('Informazioni',[
+    'COUETTE CILINDRICO · TRE SONDE — versione '+VERSIONE,
+    'Autore: Biagio Raucci.',
+    'Banco di prova dell\'articolo «Coppia viscosa nel moto di Couette cilindrico con il metodo Immersed boundary. Ricostruzione del gradiente di parete da tre sonde nel fluido».',
+    'Il solutore è lo stesso dell\'articolo: griglia periodica collocata, proiezione in Fourier, kernel di Peskin a quattro punti, vincolo di aderenza risolto con la matrice di mobilità. Le misure A, B, C e l\'analisi angolare seguono gli script del progetto.',
+    'Nel browser sono praticabili i livelli fino a N = 384. I livelli 512, 768 e 1024 dell\'articolo compaiono come valori di riferimento.']);
+  else if(a==='guida') dialogo('Guida rapida',[
+    '1. Scegli un caso dal menu Casi o dal pannello: ogni caso riproduce una tabella o una figura dell\'articolo.',
+    '2. Premi Avvia. La coda dei livelli viene calcolata in sequenza; Pausa e Passo permettono di avanzare un passo alla volta.',
+    '3. Al termine di ogni livello si aggiornano lo sforzo locale, i grafici di convergenza e le tabelle, con i valori dell\'articolo a confronto.',
+    '4. Ogni finestra esporta la propria figura in PNG a 300 dpi o in PDF vettoriale. La tabella si esporta in CSV.',
+    '5. «Registra e avvia» riprende la simulazione in un video, con le parti scelte nel pannello Registrazione.',
+    '6. Le particelle inerti sono traccianti senza massa: partono allineate lungo sei raggi, tracciati come linee materiali, e la rotazione differenziale li avvolge a spirale. A regime continuano a girare nel campo stazionario; «Ridisponi» le riporta alla disposizione iniziale.',
+    '7. I raggi e il punto nero disegnati nel cilindro interno ruotano con la parete, φ = Ω t. Nel metodo Immersed boundary i marcatori restano fermi e impongono al fluido la velocità di rotazione: per un cilindro circolare il moto della parete è lo stesso.',
+    'Tasti: Spazio avvia o mette in pausa, S un passo, R registrazione, C colore, T particelle, G cilindro rotante.']);
+}
+function dialogo(titolo,righe){
+  $('dlg-t').textContent=titolo; const c=$('dlg-c'); c.textContent='';
+  for(const r of righe){ const p=document.createElement('p'); p.textContent=r; c.appendChild(p); }
+  const d=$('dlg'); if(d.showModal) d.showModal(); else d.setAttribute('open','');
+}
+$('dlg-ok').onclick=()=>{ const d=$('dlg'); if(d.close) d.close(); else d.removeAttribute('open'); };
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ chiudiMenu(); return; }
+  if(e.target.closest('input,select,textarea,dialog') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k=e.key.toLowerCase();
+  if(e.key===' '){ if(e.target.closest('button')) return; e.preventDefault(); if(S.stato==='fermo') avvia(); else pausa(); }
+  else if(k==='p') pausa(); else if(k==='s') unPasso(); else if(k==='r') azione('registra');
+  else if(k==='c'){ S.op.colore=!S.op.colore; if(S.op.colore) S.op.retino=false; segnaOpzioni(); aggiorna(); }
+  else if(k==='t'){ S.op.part=!S.op.part; segnaOpzioni(); aggiorna(); }
+  else if(k==='g'){ S.op.rot=!S.op.rot; segnaOpzioni(); aggiorna(); }
+});
+{ const ul=$('menu-casi'); for(const c of CASI){ const li=document.createElement('li'), b=document.createElement('button'); b.dataset.caso=c.id; b.textContent=c.nome; li.appendChild(b); ul.appendChild(li); } }
+
+// Icona originale in pixel art: due anelli e tre sonde.
+{ const x=$('icona').getContext('2d'); x.fillStyle=CARTA; x.fillRect(0,0,16,16); x.fillStyle=INK;
+  const anello=(r)=>{ for(let a=0;a<64;a++){ const t=2*Math.PI*a/64; x.fillRect(Math.round(7.5+r*Math.cos(t)),Math.round(7.5+r*Math.sin(t)),1,1); } };
+  anello(7); anello(3); x.fillRect(11,4,1,1); x.fillRect(12,3,1,1); x.fillRect(13,2,1,1); x.fillRect(7,7,2,2); }
+
+// Stato conservato fra un ricaricamento e l'altro della pagina pubblicata.
+const hot=window.claude && window.claude.hot;
+function istantanea(){ if(hot && hot.snapshot) try{ hot.snapshot(()=>({caso:S.casoId,P:leggiControlli(),theta:S.theta,op:S.op,rit:+$('p-rit').value,part:$('p-part').value,vel:+$('p-vel').value,auto:$('q-auto').checked})); }catch(err){} }
+function avvioPagina(d){
+  d=d||{};
+  if(d.op) Object.assign(S.op,d.op);
+  if(d.part) $('p-part').value=d.part;
+  if(typeof d.auto==='boolean') $('q-auto').checked=d.auto;
+  if(typeof d.vel==='number'){ $('p-vel').value=d.vel; $('o-vel').textContent='× '+d.vel.toFixed(2); }
+  seminaParticelle(); requestAnimationFrame(cicloParticelle);
+  if(typeof d.theta==='number'){ S.theta=d.theta; $('p-th').value=d.theta; $('o-th').textContent=d.theta+'°'; }
+  if(typeof d.rit==='number'){ $('p-rit').value=d.rit; $('o-rit').textContent=d.rit+' ms'; }
+  scegliCaso(d.caso||'fig1',false);
+  if(d.caso==='libero' && d.P){ applica(Object.assign({},BASE,d.P)); limiteDh(); descriviCoda(); }
+  segnaOpzioni(); segnaSchede(); aggiornaElenco(); aggiorna();
+}
+if(hot && hot.ready) hot.ready(avvioPagina); else avvioPagina(hot && hot.data);
+window.__couette={S, FIG, PennaPDF, PART, giro:()=>GIRO, avanzaParticelle, seminaParticelle};
+})();
+
+</script>
+</body>
+</html>

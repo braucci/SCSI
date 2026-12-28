@@ -1757,6 +1757,38 @@ window.CORSO_CATALOG = {
       "featured": true
     },
     {
+      "id": "cfd-couette-tre-sonde",
+      "section": "cfd",
+      "area": "cfd",
+      "title": "Il moto di Couette cilindrico — la coppia viscosa da tre sonde nel fluido",
+      "code": "CFD · COUETTE",
+      "meta": "Web app interattiva · Navier–Stokes 2D · metodo Immersed boundary · prove dell'articolo",
+      "description": "Una web app che esegue nel browser le prove numeriche dell'articolo sulla coppia viscosa nel moto di Couette cilindrico. Un cilindro interno ruota dentro un cilindro esterno fermo, a <em>Re</em> = 1: le due pareti sono anelli di marcatori immersi in una griglia cartesiana periodica (<em>metodo Immersed boundary</em>, delta regolarizzata di Peskin a quattro punti) e il vincolo di aderenza è imposto a ogni passo insieme all'incomprimibilità. Sullo stesso campo si confrontano le ricostruzioni del gradiente di parete: quella che usa il valore alla parete e due sonde, e quella che estrapola da <em>tre sonde nel fluido</em>. A <em>N</em> = 64 l'errore sulla coppia passa dal 19,9% allo 0,35%. I casi dell'articolo sono pronti all'uso — serie di raffinamento, scomposizione dell'errore, passo dei marcatori, controlli numerici, sforzo locale lungo la circonferenza — con i valori pubblicati accanto a quelli calcolati, e un caso libero permette di variarne i parametri. L'animazione segue l'avvio dalla quiete: il cilindro gira e le particelle inerti, allineate lungo i raggi, si avvolgono a spirale per la <em>rotazione differenziale</em>. Registrazione video, figure in PDF vettoriale e PNG, dati in CSV. Nel browser si arriva a <em>N</em> = 384; i livelli più fini compaiono come valori di riferimento.",
+      "links": [
+        {
+          "label": "Apri la web app",
+          "url": "cfd/couette-tre-sonde/index.html"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "cfd-couette-articolo",
+      "section": "cfd",
+      "area": "cfd",
+      "title": "Coppia viscosa nel moto di Couette cilindrico con il metodo Immersed boundary",
+      "code": "CFD · COUETTE · ART",
+      "meta": "Articolo · 9 pp · ricostruzione del gradiente di parete da tre sonde nel fluido",
+      "description": "L'articolo che accompagna la web app sul moto di Couette cilindrico. Nei metodi <em>Immersed boundary</em> regolarizzati il campo vicino alla parete risente di entrambi i lati dell'interfaccia: una derivata che incorpora il dato di aderenza eredita un errore che non si riduce raffinando la griglia. Sul medesimo campo di velocità si confronta quella derivata con una ricostruzione da <em>tre sonde nel fluido</em>, che elimina l'errore additivo comune ai tre campioni: a <em>N</em> = 1024 passi nell'intercapedine l'errore relativo della coppia scende dal 20,57% allo 0,0747%. Seguono la scomposizione dell'errore nei contributi radiale, di interpolazione e del campo, l'effetto della distanza fra i marcatori e lo studio dello <em>sforzo locale</em> lungo la circonferenza, che distingue il raffinamento della griglia dall'infittimento angolare: la media angolare decresce, la parte oscillante no, e con sonde a distanza fissa in passi di griglia i dati non mostrano una convergenza uniforme dello sforzo.",
+      "links": [
+        {
+          "label": "Apri l'articolo",
+          "url": "pdf/Coppia_viscosa_Couette_Immersed_boundary.pdf"
+        }
+      ],
+      "featured": true
+    },
+    {
       "id": "doc-086",
       "section": "approfondimenti",
       "area": "approfondimenti",
