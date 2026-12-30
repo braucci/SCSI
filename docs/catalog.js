@@ -1789,6 +1789,38 @@ window.CORSO_CATALOG = {
       "featured": true
     },
     {
+      "id": "cfd-piano-trefftz",
+      "section": "cfd",
+      "area": "cfd",
+      "title": "Il piano di Trefftz — vortici di estremità e nascita della resistenza indotta",
+      "code": "CFD · TREFFTZ",
+      "meta": "Web app interattiva · equazione della vorticità 2D · volumi finiti fino al quarto ordine",
+      "description": "Una web app che segue nel browser la scia di un'ala finita nel <em>piano di Trefftz</em>: un piano normale alla rotta e fermo nell'aria, che il velivolo attraversa e si lascia alle spalle. Al passaggio dell'ala nasce uno strato di vorticità, che si avvolge alle estremità e forma i due vortici; il lavoro compiuto dall'ala resta nel fluido come energia cinetica: per ogni metro di volo, quell'energia è la <em>resistenza indotta</em>. L'<em>equazione di trasporto della vorticità</em> è risolta ai <em>volumi finiti</em> con quattro schemi a scelta: upwind, <em>MUSCL</em>, <em>WENO5-Z</em> e <em>FV4</em>, lo schema del quarto ordine costruito nell'articolo che accompagna la web app. Si varia l'<em>allungamento alare AR</em> da 3 a 35, a superficie o ad apertura costante, e si confrontano due allungamenti; si scelgono la distribuzione di carico (ellittica, rettangolare, trapezia, a campana), il <em>numero di Reynolds</em>, la griglia e il velivolo, dall'aliante al quadrigetto. A schermo: vorticità, energia, velocità verticale, linee di corrente e particelle, la scia in tre dimensioni, il bilancio dell'energia, il carico alare e la curva della resistenza indotta al variare di <em>AR</em>. Registrazione video MP4, figure a 300 dpi, dati in CSV. Il modello non comprende fusoliera, effetto suolo e instabilità tridimensionali dei vortici.",
+      "links": [
+        {
+          "label": "Apri la web app",
+          "url": "cfd/piano-trefftz/index.html"
+        }
+      ],
+      "featured": true
+    },
+    {
+      "id": "cfd-trefftz-articolo",
+      "section": "cfd",
+      "area": "cfd",
+      "title": "A conservative fourth-order finite-volume method for the vorticity equation in the Trefftz plane",
+      "code": "CFD · TREFFTZ · ART · EN",
+      "meta": "Articolo in inglese · 36 pp · analisi di stabilità, verifica, bilancio energetico della resistenza indotta",
+      "description": "L'articolo, in inglese, che accompagna la web app sul piano di Trefftz. Nel limite di scia snella il flusso dietro un'ala portante obbedisce all'<em>equazione bidimensionale della vorticità</em> in un piano trasversale: la distanza fa la parte del tempo e l'energia cinetica del moto trasversale, per unità di lunghezza, è la <em>resistenza indotta</em>. Dopo le ricostruzioni upwind, MUSCL e WENO5-Z si costruisce uno schema conservativo del <em>quarto ordine</em>, con ricostruzione lineare del settimo ordine e un limite sulla vorticità imposto a posteriori. L'analisi di <em>von Neumann</em> fornisce i simboli di Fourier in forma chiusa e una sola regola per il passo temporale, valida per avvezione e diffusione insieme. Con 256 celle e <em>Re</em> = 12 000 la dissipazione numerica del nuovo schema è lo 0,11% di quella viscosa, contro l'11% di WENO5-Z a pari costo per passo. La verifica si appoggia all'energia esatta e alla velocità iniziale di discesa di uno strato ellittico di spessore finito, ricavate nell'articolo, e a un calcolo indipendente con vortici a nucleo finito. Il confronto con <em>OpenFOAM</em> misura e prevede il <em>lavoro della pressione</em> su griglia collocata. I risultati descrivono la nascita della resistenza indotta, l'avvolgimento della scia e gli effetti di allungamento, distribuzione di carico e numero di Reynolds.",
+      "links": [
+        {
+          "label": "Open the article (English)",
+          "url": "pdf/Vorticity_equation_in_the_Trefftz_plane.pdf"
+        }
+      ],
+      "featured": true
+    },
+    {
       "id": "doc-086",
       "section": "approfondimenti",
       "area": "approfondimenti",
